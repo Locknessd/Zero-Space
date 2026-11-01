@@ -49,6 +49,13 @@ public static partial class BattleUrpPolishSetup
             AssetDatabase.CreateAsset(renderer, Folder + "/BattleRenderer.asset");
         }
         renderer.renderingMode = RenderingMode.Forward;
+        var postProcess = AssetDatabase.LoadAssetAtPath<PostProcessData>(
+            "Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset");
+        if (!postProcess)
+            throw new InvalidOperationException("The URP post-processing resources are missing.");
+        var rendererSettings = new SerializedObject(renderer);
+        rendererSettings.FindProperty("postProcessData").objectReferenceValue = postProcess;
+        rendererSettings.ApplyModifiedPropertiesWithoutUndo();
         var high = Pipeline("BattleHigh", renderer, 1, 4, 2048);
         var reduced = Pipeline("BattleReduced", renderer, .85f, 2, 1024);
         GraphicsSettings.defaultRenderPipeline = high;
@@ -155,7 +162,7 @@ public static partial class BattleUrpPolishSetup
         bloom.scatter.Override(.35f);
         if (!profile.TryGet<ColorAdjustments>(out var grade))
             grade = profile.Add<ColorAdjustments>();
-        grade.postExposure.Override(0);
+        grade.postExposure.Override(.75f);
         grade.contrast.Override(5);
         grade.saturation.Override(-4);
         if (!profile.TryGet<Tonemapping>(out var tone))

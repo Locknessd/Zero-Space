@@ -16,6 +16,7 @@ namespace FrankRetarget.Editor
         static float maximumReferenceStep;
         static float maximumReferenceTurn;
         static int referenceFrames;
+        static float minimumRecordedCameraY;
 
         static void ResetRecordedCameraCheck()
         {
@@ -23,6 +24,7 @@ namespace FrankRetarget.Editor
             recordedCameraDrift = 0;
             recordedLockedFrames = 0;
             referenceFrames = 0;
+            minimumRecordedCameraY = float.PositiveInfinity;
             maximumReferenceStep = 0;
             maximumReferenceTurn = 0;
             ResetRecordedBomIntro();
@@ -41,6 +43,9 @@ namespace FrankRetarget.Editor
             if (Mathf.Abs(director.SafetyDistance - planned) > .001f)
                 throw new InvalidOperationException("Output aspect changed the fitted sequence camera distance.");
             var camera = director.output.transform;
+            minimumRecordedCameraY = Mathf.Min(minimumRecordedCameraY, camera.position.y);
+            if (director.keepAboveStageFloor && camera.position.y < director.MinimumCameraY - .0001f)
+                throw new InvalidOperationException("A rendered trailer frame went below the camera floor clearance.");
             if (recordingBom && director.cinematicAttackReference)
             {
                 if (referenceFrames > 0)
@@ -83,6 +88,11 @@ namespace FrankRetarget.Editor
                 "PASS final static shot: " + recordedLockedFrames + " rendered frames, maximum camera drift=" +
                 recordedCameraDrift.ToString("F6") + "m.\n");
             if (recordingBom) WriteRecordedBomIntro();
+            if (playShowcase.director.keepAboveStageFloor)
+                File.AppendAllText(PepeShowcaseSetup.Output + "/BomRecordedCamera.txt",
+                    "PASS rendered camera floor clearance; minimum camera Y=" +
+                    minimumRecordedCameraY.ToString("F4") + "m; required Y=" +
+                    playShowcase.director.MinimumCameraY.ToString("F4") + "m.\n");
             if (recordingBom && playShowcase.director.cinematicAttackReference)
                 File.AppendAllText(PepeShowcaseSetup.Output + "/BomRecordedCamera.txt",
                     "PASS cinematic reference camera: " + referenceFrames + " rendered action frames; range=" +

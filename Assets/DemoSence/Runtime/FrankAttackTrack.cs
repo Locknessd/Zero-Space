@@ -68,7 +68,8 @@ namespace FrankRetarget
                         return Invalid($"Attack step {i} must start strictly after the previous step.", out error);
                     if (step.seconds > previousEnd)
                         return Invalid($"Attack step {i} leaves a gap after the previous step.", out error);
-                    if (step.blendSeconds > previousLength || step.seconds + step.blendSeconds >= previousEnd)
+                    if (step.blendSeconds > previousLength ||
+                        step.blendSeconds > 0 && step.seconds + step.blendSeconds >= previousEnd)
                         return Invalid($"Attack step {i} must finish blending before the previous trim ends.", out error);
                 }
                 if (i == steps.Length - 1 && end < latestEnd)

@@ -18,6 +18,7 @@ namespace ZeroSpace.Showcase
                 body.Encapsulate(bone.position);
             }
             float reach = Mathf.Max(1.65f, body.size.y * 1.25f);
+            showcase.EncapsulateRosterHead(ref bounds, rotation);
             foreach (var renderer in showcase.Actor.Pose.weaponRenderers)
             {
                 if (!renderer || !renderer.enabled || !renderer.gameObject.activeInHierarchy) continue;

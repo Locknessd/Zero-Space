@@ -22,7 +22,8 @@ namespace ZeroSpace.Showcase
         public float AttackTime { get; private set; }
         public bool Running { get; set; }
         public FrankTestActor Actor => actor;
-        public string CharacterName => CharacterIndex == 1 ? "MANKEY" : CharacterIndex == 2 ? "CUSTOM" : "PEPE";
+        public string CharacterName => RosterCharacterName ??
+            (CharacterIndex == 1 ? "MANKEY" : CharacterIndex == 2 ? "CUSTOM" : "PEPE");
         FrankTestActor actor;
         FrankTestDriver customDriver;
         Transform[] savedBones;
@@ -106,7 +107,7 @@ namespace ZeroSpace.Showcase
             nextCue = 0;
             var take = library.takes[index];
             var source = CharacterIndex == 1 ? take.mankeyDriver : take.pepeDriver;
-            if (CharacterIndex == 2)
+            if (CharacterIndex == 2 && !rosterCatalog)
             {
                 customDriver = Instantiate(source);
                 customDriver.gameObject.name = "Custom Humanoid calibration";
@@ -139,8 +140,10 @@ namespace ZeroSpace.Showcase
         {
             var take = library.takes[TakeIndex];
             actor.Evaluate(take.sourceStartSeconds + seconds);
+            var hips = actor.Pose.targetHips.position;
             ApplyGrounding(take, take.sourceStartSeconds + seconds);
             BlendContinuousEntry(seconds);
+            actor.ApplySourceWeaponDisplacement(actor.Pose.targetHips.position - hips);
         }
 
         void ApplyGrounding(PepeShowcaseLibrary.Take take, float seconds)

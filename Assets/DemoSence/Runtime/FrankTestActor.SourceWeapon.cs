@@ -10,6 +10,17 @@ namespace FrankRetarget
         Vector3 sourceWeaponLift;
         FrankPoseRetarget.Limb sourceWeaponGrip;
 
+        public const string WeaponTipName = "WeaponTip";
+
+        public bool TryGetSourceWeaponTip(out Vector3 position, out Vector3 direction)
+        {
+            var tip = sourceWeapon ? sourceWeapon.transform.Find(WeaponTipName) : null;
+            position = tip ? tip.position : Vector3.zero;
+            direction = tip ? tip.forward : Vector3.forward;
+            return tip && tip.gameObject.activeInHierarchy && float.IsFinite(position.sqrMagnitude) &&
+                float.IsFinite(direction.sqrMagnitude);
+        }
+
         public void ApplySourceWeaponEntryGrip(float seconds)
         {
             if (!sourceWeapon || sourceWeaponGrip == null) return;

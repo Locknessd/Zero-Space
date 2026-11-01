@@ -24,6 +24,7 @@ namespace ZeroSpace.Showcase
         public bool bomTrailer;
         public AnimationClip startupAnimation;
         public float startupPoseSeconds;
+        public FrankPairGrounding startupGrounding;
         public float slashPower = 1;
         public float slashAfterglow = .25f;
         public float airCutLifetime;

@@ -6,7 +6,7 @@ namespace ZeroSpace.Showcase
     {
         [Header("Cinematic attack reference (BOM trailer)")]
         public bool cinematicAttackReference;
-        [Range(5, 12)] public float referenceDistance = 6.5f;
+        [Range(3, 12)] public float referenceDistance = 6.5f;
         [Range(.08f, .3f)] public float referenceFollowSmoothing = .14f;
         [Range(0, 1.5f)] public float referenceOrbitStrength = 1;
         public bool ReferenceReady { get; private set; }
@@ -44,8 +44,11 @@ namespace ZeroSpace.Showcase
         Quaternion ShotRotation(PepeAttackShowcase showcase, float seconds, float lift)
         {
             var take = showcase.library.takes[showcase.TakeIndex];
+            if (UsesReference(showcase) && phantomBladeReference && take.lockCamera)
+                return PhantomLockedRotation();
             if (!UsesReference(showcase) || take.lockCamera)
                 return ViewRotation(take, take.lockCamera ? 0 : seconds / take.Duration);
+            if (phantomBladeReference) return PhantomRotation(showcase, seconds, lift);
             float progress = Mathf.Clamp01(seconds / take.Duration);
             int shot = Mathf.Min(showcase.TakeIndex, ReferenceYaws.Length - 1);
             var keys = ReferenceYaws[shot];

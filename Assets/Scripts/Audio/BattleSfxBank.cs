@@ -45,6 +45,10 @@ public sealed partial class BattleSfxBank : ScriptableObject
         public HumanBodyBones contactBone = HumanBodyBones.Chest;
         public Vector3 contactOffset;
         public string contactSource;
+        [Tooltip("Optional visual override for this contact only; audio and damage keep their existing cue.")]
+        public GameObject impactPrefab;
+        [Tooltip("Emit the visual override at the attacker's authored WeaponTip instead of the receiver.")]
+        public bool impactAtWeaponTip;
         public ContactAnchor[] avatarContacts = Array.Empty<ContactAnchor>();
         [Tooltip("A throw finisher deals its share of damage on the ground impact.")]
         public bool damageOnLanding;

@@ -59,6 +59,11 @@ namespace ZeroSpace.Showcase
 
         public void SetCharacter(int index)
         {
+            if (index != 2)
+            {
+                rosterCatalog = null;
+                rosterCharacterId = null;
+            }
             EndTrailerIntro();
             var prefab = index == 1 ? library.mankeyPrefab : index == 2 ? customCharacterPrefab : library.pepePrefab;
             if (!prefab) return;
@@ -75,6 +80,7 @@ namespace ZeroSpace.Showcase
             characterRoot.SetActive(false);
             Delete(characterRoot);
             replacement.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            ConfigureRosterAppearance(replacement);
             character = animator;
             characterRoot = replacement;
             CharacterIndex = index;

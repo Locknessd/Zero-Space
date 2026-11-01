@@ -125,6 +125,7 @@ namespace FrankRetarget
 
         bool ApplyBattle(float deltaTime, bool immediate)
         {
+            if (fixedBattleView) return ApplyFixedBattleView(deltaTime, immediate);
             if (!cinematic || !library || !battle.leftCombat || !battle.rightCombat) return false;
             if (!battleCamera) battleCamera = GetComponent<Camera>();
             if (!battleCamera) return false;

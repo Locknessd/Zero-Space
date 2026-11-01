@@ -15,9 +15,9 @@ Prefab dùng trong game có trục root chuẩn hóa, T-Pose hợp lệ, FlatKit
 
 - `Humanoid.txt`: 4 Avatar hợp lệ, mỗi Avatar 52 mapping gồm 30 xương ngón tay.
 - `Validation.txt`: 312 lượt / 12.456 mẫu pose; kiểm tra hai phía với cả 6 nhân vật.
-- Độ lệch grip lớn nhất ngoài đoạn chuyển từ Idle: 0,032855 m; ngưỡng kiểm tra 0,04 m.
+- Độ lệch grip lớn nhất ngoài đoạn chuyển từ Idle: 0,012549 m; ngưỡng kiểm tra 0,04 m.
 - `ControllerClips.txt`: 680 mẫu Idle/Walk/Victory và toàn bộ clip đứng dậy được đăng ký.
-- `Calibration.txt`: 776 điểm chạm được đo trên bề mặt model tại thời điểm của timeline hiện tại.
+- `Calibration.txt`: 1.164 điểm chạm được đo trên bề mặt model tại thời điểm của timeline hiện tại.
 - `ExtraStatus.txt`: đã bổ sung ground correction cho các Avatar mới trong clip đứng dậy.
 - `RuntimeCheck.txt`: PASS đổi ngay, đổi đang chờ, attack/reaction/get-up, VFX,
   giữ HP/vị trí, đổi lại Mankey/Pepe và từ chối ID không hợp lệ.

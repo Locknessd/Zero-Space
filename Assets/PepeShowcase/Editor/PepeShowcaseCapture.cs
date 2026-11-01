@@ -59,7 +59,9 @@ namespace FrankRetarget.Editor
 
         internal static void StartPlayRecording(PepeAttackShowcase showcase)
         {
+            if (PepeShowcaseWarmupPreview.TryStart(showcase)) return;
             if (encoder != null) throw new InvalidOperationException("A recording is already running.");
+            ConfigureRosterRecording(showcase);
             // Play mode may reload the domain after Begin, so derive the destination from the loaded scene.
             recordingComplete = showcase.library.continuous;
             recordingBom = showcase.library.bomTrailer;
@@ -68,6 +70,11 @@ namespace FrankRetarget.Editor
             Video = PepeShowcaseSetup.Output + (recordingBom ? "/BOM_Pepe_CharacterTrailer.mp4" :
                 recordingComplete ? "/PepeCompleteCombo.mp4" :
                 recordingCombo ? "/PepeAssassinLongCombo.mp4" : "/PepeAttackShowcase.mp4");
+            if (RosterTrailerBatch.CurrentId != "")
+                Video = RosterTrailerBatch.VideoPath(RosterTrailerBatch.CurrentId);
+            if (PepeCameraPreview.Active) Video = PepeCameraPreview.Destination;
+            if (PhantomRosterTrailerBatch.CurrentId != "")
+                Video = PhantomRosterTrailerBatch.VideoPath(PhantomRosterTrailerBatch.CurrentId);
             string executable = FindEncoder();
             Directory.CreateDirectory(PepeShowcaseSetup.Output);
             try
@@ -156,7 +163,9 @@ namespace FrankRetarget.Editor
             encoder = null;
             using (var mux = StartEncoder(FindEncoder(), "-y -loglevel error -i " + Quote(Video + ".video.mp4") +
                 " -i " + Quote(PepeShowcaseSetup.Output + "/ShowcaseAudio.wav") +
-                " -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart " + Quote(Video), false))
+                " -c:v copy -c:a aac -b:a 192k -af apad -t " +
+                (count / (double)Rate).ToString("F6", System.Globalization.CultureInfo.InvariantCulture) +
+                " -movflags +faststart " + Quote(Video), false))
             {
                 if (!mux.WaitForExit(60000)) throw new TimeoutException("Audio mux did not finish.");
                 if (mux.ExitCode != 0) throw new IOException(mux.StandardError.ReadToEnd());
@@ -166,13 +175,15 @@ namespace FrankRetarget.Editor
             File.WriteAllText(PepeShowcaseSetup.Output + reportName,
                 "1920x1080, 60 fps, H.264 video, AAC 48 kHz stereo audio.\n" +
                 "Frames: " + count + "; duration: " + (count / (float)Rate).ToString("F3") + " s.\n" +
-                "One visible Pepe; " + playShowcase.library.takes.Length +
+                "One visible " + playShowcase.CharacterName + "; " + playShowcase.library.takes.Length +
                 (recordingComplete ? " distinct connected attacks; no repeats; no receiver/hit reaction.\n" :
                 recordingCombo ? " continuous combo; no receiver/hit reaction.\n" :
                     " full attacker clips; no receiver/hit reaction.\n") +
                 "Captured after Unity rendering in isolated Play mode; one body/weapon pose per frame.\n" +
                 "Render elapsed: " + timer.Elapsed + "\n");
             WriteRecordedCameraReport();
+            ArchiveRosterRecording(Video);
+            PepeCameraPreview.Archive();
             if (!recordingCombo)
             {
                 File.Copy(Video, PepeShowcaseSetup.Output + "/PepeAttackShowcase_Fixed.mp4", true);
@@ -244,6 +255,7 @@ namespace FrankRetarget.Editor
 
         internal static void AbortPlayRecording()
         {
+            if (PepeShowcaseWarmupPreview.Abort()) return;
             Status("ERROR: Play recording interrupted before completion.");
             Cleanup();
         }

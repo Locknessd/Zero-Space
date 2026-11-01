@@ -12,6 +12,9 @@ namespace ZeroSpace.Showcase
         RectTransform titlePanel;
         Image transition;
         Text characterTitle;
+        Text trailerCaption;
+        Text enteredCaption;
+        string shownCharacterName;
 
         void BuildLayout(Camera camera)
         {
@@ -40,7 +43,8 @@ namespace ZeroSpace.Showcase
             Label(titlePanel, "BOM", new Vector2(-9, 7), 260, new Color(.05f, .85f, 1));
             Label(titlePanel, "BOM", Vector2.zero, 260, Color.white);
             Label(titlePanel, "Battle of meme", new Vector2(0, -170), 54, Color.white);
-            Label(titlePanel, "P E P E   /   C H A R A C T E R   T R A I L E R",
+            string name = string.Join(" ", showcase.CharacterName.ToCharArray());
+            trailerCaption = Label(titlePanel, name + "   /   C H A R A C T E R   T R A I L E R",
                 new Vector2(0, -272), 23, new Color(.36f, .91f, 1));
             Flat(titlePanel, "Title underline", new Vector2(0, -225), new Vector2(220, 4),
                 new Color(1, .18f, .48f));
@@ -50,15 +54,34 @@ namespace ZeroSpace.Showcase
             var graphic = paint.gameObject.AddComponent<BomTrailerGraphics>();
             graphic.nameCard = true;
             characterTitle = Label(namePanel, "PEPE", new Vector2(470, -95), 200, Color.white);
+            if (showcase.CharacterName.Length > 7)
+            {
+                characterTitle.rectTransform.sizeDelta = new Vector2(900, 320);
+                characterTitle.resizeTextForBestFit = true;
+                characterTitle.resizeTextMinSize = 72;
+                characterTitle.resizeTextMaxSize = 200;
+            }
             characterTitle.rectTransform.localRotation = Quaternion.Euler(0, 0, 9);
             Label(namePanel, "BOM  /  Battle of meme", new Vector2(480, -275), 31, Color.white);
-            Label(namePanel, "P E P E   H A S   E N T E R E D   T H E   A R E N A",
+            enteredCaption = Label(namePanel, name + "   H A S   E N T E R E D   T H E   A R E N A",
                 new Vector2(440, -346), 19, new Color(.55f, .95f, 1));
             transition = Flat(layout.transform, "Transition", Vector2.zero, new Vector2(1920, 1080), Color.black);
         }
 
         void DisplayLayout(float seconds)
         {
+            if (shownCharacterName != showcase.CharacterName)
+            {
+                shownCharacterName = showcase.CharacterName;
+                string name = string.Join(" ", shownCharacterName.ToCharArray());
+                trailerCaption.text = name + "   /   C H A R A C T E R   T R A I L E R";
+                enteredCaption.text = name + "   H A S   E N T E R E D   T H E   A R E N A";
+                bool longName = shownCharacterName.Length > 7;
+                characterTitle.rectTransform.sizeDelta = new Vector2(longName ? 900 : 1600, 320);
+                characterTitle.resizeTextForBestFit = longName;
+                characterTitle.resizeTextMinSize = 72;
+                characterTitle.resizeTextMaxSize = 200;
+            }
             float titleIn = Mathf.SmoothStep(0, 1, Mathf.Clamp01(seconds / .45f));
             float titleOut = 1 - Mathf.SmoothStep(0, 1, Mathf.Clamp01((seconds - 3.3f) / .7f));
             titleGroup.alpha = titleOut;

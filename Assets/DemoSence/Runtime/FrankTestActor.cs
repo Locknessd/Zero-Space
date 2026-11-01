@@ -121,6 +121,7 @@ namespace FrankRetarget
             activeDriver=Instantiate(driver,transform,false);
             activeDriver.name=(attacking?"Active":"Passive")+" animation skeleton";
             activeDriver.transform.SetLocalPositionAndRotation(Vector3.zero,Quaternion.identity);
+            PrepareHumanoidClip(animation);
             activeDriver.Bind(character, preserveCharacterScale);
             clip=animation;
             activeDriver.pose.isAttacker=attacking;
@@ -132,6 +133,25 @@ namespace FrankRetarget
                 if (renderer is SkinnedMeshRenderer skin) skin.updateWhenOffscreen = true;
             }
             StartGraph();
+        }
+        void PrepareHumanoidClip(AnimationClip animation)
+        {
+            if (!animation.humanMotion) return;
+            var pose = activeDriver.pose;
+            var avatar = pose.sourceHumanAvatar;
+            if (!avatar || !avatar.isValid || !avatar.isHuman)
+                throw new InvalidOperationException("Humanoid clips need a valid source calibration Avatar.");
+            // Legacy Vol10 clips animate transform paths on a Generic Animator.
+            // Muscle clips must bind the same Humanoid Avatar used by the pose reader.
+            if (pose.driver.avatar == avatar) return;
+            var root = pose.driver.transform;
+            var position = root.localPosition;
+            var rotation = root.localRotation;
+            var scale = root.localScale;
+            pose.driver.avatar = avatar;
+            pose.driver.Rebind();
+            root.SetLocalPositionAndRotation(position, rotation);
+            root.localScale = scale;
         }
         void StartGraph()
         {

@@ -99,15 +99,18 @@ namespace FrankRetarget.Editor
             if (EditorApplication.isPlayingOrWillChangePlaymode || SessionState.GetInt(Key, 0) != 0)
                 throw new InvalidOperationException("Start the Play check in Edit mode.");
             Directory.CreateDirectory(PepeShowcaseSetup.Output);
+            var dirtyScenes = new List<string>();
             for (int i = 0; i < SceneManager.sceneCount; i++)
             {
                 var scene = SceneManager.GetSceneAt(i);
                 if (!scene.isDirty) continue;
+                dirtyScenes.Add(scene.path);
                 string folder = PepeShowcaseSetup.Output + "/UnsavedScenes/" + DateTime.Now.ToString("yyyyMMdd_HHmmss");
                 Directory.CreateDirectory(folder);
                 if (!EditorSceneManager.SaveScene(scene, folder + "/" + i + "_" + scene.name + ".unity", true))
                     throw new IOException("Could not preserve unsaved scene " + scene.name);
             }
+            SessionState.SetString(Key + ".dirtyScenes", string.Join("\n", dirtyScenes));
             string copy = PepeShowcaseSetup.Root + "/Editor/PlayCheck-" + Guid.NewGuid().ToString("N") + ".unity";
             if (!AssetDatabase.CopyAsset(scenePath, copy))
                 throw new IOException("Could not copy showcase scene.");
@@ -140,6 +143,12 @@ namespace FrankRetarget.Editor
                 SessionState.GetString(Key + ".previous", ""));
             AssetDatabase.DeleteAsset(SessionState.GetString(Key + ".copy", ""));
             SessionState.SetInt(Key, 0);
+            foreach (string dirtyPath in SessionState.GetString(Key + ".dirtyScenes", "").Split('\n'))
+            {
+                if (string.IsNullOrEmpty(dirtyPath)) continue;
+                var dirtyScene = SceneManager.GetSceneByPath(dirtyPath);
+                if (dirtyScene.IsValid() && dirtyScene.isLoaded) EditorSceneManager.MarkSceneDirty(dirtyScene);
+            }
             showcase = null;
             if (mesh) Object.DestroyImmediate(mesh);
             mesh = null;

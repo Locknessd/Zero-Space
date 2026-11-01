@@ -174,6 +174,8 @@ namespace FrankRetarget
 
         public void ResetView()
         {
+            fixedViewInitialized = false;
+            fixedViewVelocity = Vector3.zero;
             initialized = false;
             ActiveShot = null;
             currentKey = null;

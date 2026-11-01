@@ -1,4 +1,4 @@
-# Meme Colosseum — hướng dẫn tích hợp
+﻿# Meme Colosseum — hướng dẫn tích hợp
 
 Bộ dựng dành cho project ZeroSpace, Unity 6000.4.0f1 / URP 17.5.
 Các asset mới nằm trong `Assets/MemeArena`. Sau khi được duyệt ngày 18/10/2026,
@@ -12,7 +12,21 @@ Danh mục và nguồn: `Documentation/RobinhoodMemeCatalog.md`; art gốc, atla
 
 ## Mở và dùng
 
+Bản chỉnh sửa cho hai mèo: `GeneratedAssets/CharacterTrailers/LatestCatTrailers.txt`.
 Tên hiển thị hiện tại là Cash Cat và Ninja Cat; ID/prefab/anim vẫn giữ tham chiếu cũ.
+Menu `Prepare Cash Cat and Ninja Cat trailers` tạo scene camera cao hơn, kiểm soát độ cao trên sàn
+và ẩn giao diện lúc đánh; `Record Cash Cat and Ninja Cat trailers` quay đúng hai nhân vật.
+Job `ValidateCatTrailerRevision` kiểm tra camera ở mọi frame hành động cùng VFX; sau khi quay xong,
+`GeneratedAssets/CharacterTrailers/FinalizeCatTrailers.ps1` xuất MP4, giải mã kiểm tra và tạo ZIP.
+
+Trailer 6 nhân vật trên sân mới: đường dẫn output gần nhất ở
+`GeneratedAssets/CharacterTrailers/LatestMemeColosseumTrailer.txt` (tính từ thư mục project).
+Menu `Tools > Meme Arena > Prepare six character trailers` tạo bản sao scene camera đã duyệt,
+thay môi trường/ánh sáng bằng Colosseum hiện tại; `Record six character trailers` quay lần lượt cả sáu.
+Job `ValidateMemeColosseumCharacterTrailers` kiểm tra intro, camera và VFX trước khi quay.
+Scene BattleScene và các library animation gốc được giữ nguyên; mỗi lượt Prepare tạo phiên bản mới.
+Sau khi Status.txt báo COMPLETE ALL SIX, chạy `GeneratedAssets/CharacterTrailers/FinalizeMemeColosseum.ps1`
+để kiểm tra giải mã hình/tiếng, đóng gói sáu MP4 và ghép video tổng.
 
 1. Mở `Tools > Meme Arena > Generate Test Arena`.
 2. Chọn hoặc tạo `MemeArenaSettings`, sửa kích thước sân, bán kính, số tầng ghế,

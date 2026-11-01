@@ -1,0 +1,230 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0dcfa8577ab5249259fa110adbb5792e, type: 3}
+  m_Name: Heavy_Eragon_Standing
+  m_EditorClassIdentifier: Assembly-CSharp::CombatActionDefinition
+  lethalPairVariant:
+    rid: -2
+  actionId: Heavy_Eragon_Standing
+  displayName: Eragon Standing Heavy
+  gameplayTrigger: Random heavy pool, exact animationId, EnqueueCombatAction and
+    animation browser.
+  entryAndInterruption: Humanoid pair with a capsule held in the attacker's right
+    hand. The existing shared source clock owns both actors. Pair cancellation restores
+    both actors and equipment.
+  recovery: Repeat both source clips five times on one 2.5-second action clock, then
+    blend living fighters back to standing idle once.
+  presentation: Each of five heavy contacts emits white blood from the capsule's
+    WeaponTip, with existing heavy impact audio. The accepted server exchange owns
+    damage.
+  presentationProfile:
+    rid: 644431488258932851
+  authoredAttackSources: []
+  contacts:
+  - strikeId: Heavy_Eragon_Standing/01
+    attack: {fileID: 7400000, guid: 61a55e836defe8649901c860f089b07b, type: 2}
+    reaction: {fileID: 7400000, guid: ce79751190938474b9b0ab533fc8b8d8, type: 2}
+    seconds: 0.25
+    activeWindowSeconds: {x: 0.23333333, y: 0.26666668}
+    strikingLimb: 18
+    targetRegion: Torso
+    directionInVictimSpace: {x: 0, y: 0, z: 1}
+    reactionPolicy: 0
+    result: 0
+    presentationGroup: heavy_hit
+    nonDamagingInteraction: 0
+    continuation: Continue this cycle on the shared five-cycle clock; the accepted
+      server damage total is shared across all five contacts.
+  - strikeId: Heavy_Eragon_Standing/02
+    attack: {fileID: 7400000, guid: 61a55e836defe8649901c860f089b07b, type: 2}
+    reaction: {fileID: 7400000, guid: ce79751190938474b9b0ab533fc8b8d8, type: 2}
+    seconds: 0.75
+    activeWindowSeconds: {x: 0.73333335, y: 0.76666665}
+    strikingLimb: 18
+    targetRegion: Torso
+    directionInVictimSpace: {x: 0, y: 0, z: 1}
+    reactionPolicy: 0
+    result: 0
+    presentationGroup: heavy_hit
+    nonDamagingInteraction: 0
+    continuation: Continue this cycle on the shared five-cycle clock; the accepted
+      server damage total is shared across all five contacts.
+  - strikeId: Heavy_Eragon_Standing/03
+    attack: {fileID: 7400000, guid: 61a55e836defe8649901c860f089b07b, type: 2}
+    reaction: {fileID: 7400000, guid: ce79751190938474b9b0ab533fc8b8d8, type: 2}
+    seconds: 1.25
+    activeWindowSeconds: {x: 1.2333333, y: 1.2666667}
+    strikingLimb: 18
+    targetRegion: Torso
+    directionInVictimSpace: {x: 0, y: 0, z: 1}
+    reactionPolicy: 0
+    result: 0
+    presentationGroup: heavy_hit
+    nonDamagingInteraction: 0
+    continuation: Continue this cycle on the shared five-cycle clock; the accepted
+      server damage total is shared across all five contacts.
+  - strikeId: Heavy_Eragon_Standing/04
+    attack: {fileID: 7400000, guid: 61a55e836defe8649901c860f089b07b, type: 2}
+    reaction: {fileID: 7400000, guid: ce79751190938474b9b0ab533fc8b8d8, type: 2}
+    seconds: 1.75
+    activeWindowSeconds: {x: 1.7333333, y: 1.7666667}
+    strikingLimb: 18
+    targetRegion: Torso
+    directionInVictimSpace: {x: 0, y: 0, z: 1}
+    reactionPolicy: 0
+    result: 0
+    presentationGroup: heavy_hit
+    nonDamagingInteraction: 0
+    continuation: Continue this cycle on the shared five-cycle clock; the accepted
+      server damage total is shared across all five contacts.
+  - strikeId: Heavy_Eragon_Standing/05
+    attack: {fileID: 7400000, guid: 61a55e836defe8649901c860f089b07b, type: 2}
+    reaction: {fileID: 7400000, guid: ce79751190938474b9b0ab533fc8b8d8, type: 2}
+    seconds: 2.25
+    activeWindowSeconds: {x: 2.2333333, y: 2.2666667}
+    strikingLimb: 18
+    targetRegion: Torso
+    directionInVictimSpace: {x: 0, y: 0, z: 1}
+    reactionPolicy: 0
+    result: 0
+    presentationGroup: heavy_hit
+    nonDamagingInteraction: 0
+    continuation: Continue this cycle on the shared five-cycle clock; the accepted
+      server damage total is shared across all five contacts.
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 644431488258932851
+      type: {class: BattleSfxBank/Move, ns: , asm: Assembly-CSharp}
+      data:
+        label: Heavy_Eragon_Standing
+        fighter: 0
+        attack: {fileID: 7400000, guid: 61a55e836defe8649901c860f089b07b, type: 2}
+        reaction: {fileID: 7400000, guid: ce79751190938474b9b0ab533fc8b8d8, type: 2}
+        cues:
+        - seconds: 0.1
+          group: heavy_swing
+          finalLanding: 0
+          hasContactPoint: 0
+          contactBone: 8
+          contactOffset: {x: 0, y: 0, z: 0}
+          contactSource: 
+          impactPrefab: {fileID: 0}
+          impactAtWeaponTip: 0
+          avatarContacts: []
+          damageOnLanding: 0
+        - seconds: 0.25
+          group: heavy_hit
+          finalLanding: 0
+          hasContactPoint: 1
+          contactBone: 8
+          contactOffset: {x: 0, y: 0, z: 0}
+          contactSource: RightHand
+          impactPrefab: {fileID: 3528697814944740814, guid: 2e7133fb8e396f545ad4354773b32792,
+            type: 3}
+          impactAtWeaponTip: 1
+          avatarContacts: []
+          damageOnLanding: 0
+        - seconds: 0.6
+          group: heavy_swing
+          finalLanding: 0
+          hasContactPoint: 0
+          contactBone: 8
+          contactOffset: {x: 0, y: 0, z: 0}
+          contactSource: 
+          impactPrefab: {fileID: 0}
+          impactAtWeaponTip: 0
+          avatarContacts: []
+          damageOnLanding: 0
+        - seconds: 0.75
+          group: heavy_hit
+          finalLanding: 0
+          hasContactPoint: 1
+          contactBone: 8
+          contactOffset: {x: 0, y: 0, z: 0}
+          contactSource: RightHand
+          impactPrefab: {fileID: 3528697814944740814, guid: 2e7133fb8e396f545ad4354773b32792,
+            type: 3}
+          impactAtWeaponTip: 1
+          avatarContacts: []
+          damageOnLanding: 0
+        - seconds: 1.1
+          group: heavy_swing
+          finalLanding: 0
+          hasContactPoint: 0
+          contactBone: 8
+          contactOffset: {x: 0, y: 0, z: 0}
+          contactSource: 
+          impactPrefab: {fileID: 0}
+          impactAtWeaponTip: 0
+          avatarContacts: []
+          damageOnLanding: 0
+        - seconds: 1.25
+          group: heavy_hit
+          finalLanding: 0
+          hasContactPoint: 1
+          contactBone: 8
+          contactOffset: {x: 0, y: 0, z: 0}
+          contactSource: RightHand
+          impactPrefab: {fileID: 3528697814944740814, guid: 2e7133fb8e396f545ad4354773b32792,
+            type: 3}
+          impactAtWeaponTip: 1
+          avatarContacts: []
+          damageOnLanding: 0
+        - seconds: 1.6
+          group: heavy_swing
+          finalLanding: 0
+          hasContactPoint: 0
+          contactBone: 8
+          contactOffset: {x: 0, y: 0, z: 0}
+          contactSource: 
+          impactPrefab: {fileID: 0}
+          impactAtWeaponTip: 0
+          avatarContacts: []
+          damageOnLanding: 0
+        - seconds: 1.75
+          group: heavy_hit
+          finalLanding: 0
+          hasContactPoint: 1
+          contactBone: 8
+          contactOffset: {x: 0, y: 0, z: 0}
+          contactSource: RightHand
+          impactPrefab: {fileID: 3528697814944740814, guid: 2e7133fb8e396f545ad4354773b32792,
+            type: 3}
+          impactAtWeaponTip: 1
+          avatarContacts: []
+          damageOnLanding: 0
+        - seconds: 2.1
+          group: heavy_swing
+          finalLanding: 0
+          hasContactPoint: 0
+          contactBone: 8
+          contactOffset: {x: 0, y: 0, z: 0}
+          contactSource: 
+          impactPrefab: {fileID: 0}
+          impactAtWeaponTip: 0
+          avatarContacts: []
+          damageOnLanding: 0
+        - seconds: 2.25
+          group: heavy_hit
+          finalLanding: 0
+          hasContactPoint: 1
+          contactBone: 8
+          contactOffset: {x: 0, y: 0, z: 0}
+          contactSource: RightHand
+          impactPrefab: {fileID: 3528697814944740814, guid: 2e7133fb8e396f545ad4354773b32792,
+            type: 3}
+          impactAtWeaponTip: 1
+          avatarContacts: []
+          damageOnLanding: 0

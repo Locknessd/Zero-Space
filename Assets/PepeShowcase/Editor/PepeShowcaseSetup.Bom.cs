@@ -37,11 +37,7 @@ namespace FrankRetarget.Editor
             library.slashPower = 1.7f;
             library.slashAfterglow = .32f;
             library.airCutLifetime = .72f;
-            library.startupAnimation = AssetDatabase.LoadAllAssetsAtPath("Assets/pepe/source/pepFBX@Taunt.fbx")
-                .OfType<AnimationClip>().Single(clip => !clip.name.StartsWith("__preview__"));
-            if (!library.startupAnimation.isHumanMotion)
-                throw new InvalidOperationException("Pepe startup must be a Humanoid animation.");
-            library.startupPoseSeconds = library.startupAnimation.length * .6f;
+            ConfigureBoxingStartup(library);
             library.motionAccentMaterial = CompleteMotionMaterial();
             foreach (var take in library.takes)
             {

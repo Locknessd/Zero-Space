@@ -41,9 +41,10 @@ namespace ZeroSpace.Showcase
                 rotations[i] = ShotRotation(showcase, i * trackStep, raw[i].y - raw[0].y);
                 frames[i] = FramingBounds(showcase);
                 if (viewFrames != null)
-                    viewFrames[i] = BomViewBounds(showcase, rotations[i]);
+                    viewFrames[i] = phantomBladeReference && UsesReference(showcase) ?
+                        PhantomViewBounds(showcase, rotations[i]) : BomViewBounds(showcase, rotations[i]);
             }
-            var lockedFocus = PlanLockedFocus(showcase, raw, frames);
+            var lockedFocus = PlanLockedFocus(showcase, raw, frames, viewFrames, rotations[0]);
             focusTrack = new Vector3[samples];
             float smoothing = UsesReference(showcase) ? referenceFollowSmoothing : .25f;
             int radius = Mathf.CeilToInt(smoothing * 2.4f / trackStep);
@@ -102,6 +103,7 @@ namespace ZeroSpace.Showcase
                 if (bone) bounds.Encapsulate(bone.position);
             }
             bounds.Expand(.12f);
+            showcase.EncapsulateRosterHead(ref bounds, Quaternion.identity);
             Vector3 desiredFocus = bounds.center;
             float weaponReach = Mathf.Max(1.65f, bounds.size.y * 1.25f);
             foreach (var renderer in showcase.Actor.Pose.weaponRenderers)
@@ -142,6 +144,7 @@ namespace ZeroSpace.Showcase
                 ViewRotation(take, take.lockCamera ? 0 : showcase.AttackTime / take.Duration);
             output.fieldOfView = fieldOfView;
             output.transform.SetPositionAndRotation(focus - rotation * Vector3.forward * SafetyDistance, rotation);
+            KeepCameraAboveFloor(focus);
         }
     }
 }

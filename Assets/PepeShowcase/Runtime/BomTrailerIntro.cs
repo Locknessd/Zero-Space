@@ -38,6 +38,7 @@ namespace ZeroSpace.Showcase
             graph = PlayableGraph.Create("BOM Pepe startup and freeze frame");
             graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
             playable = AnimationClipPlayable.Create(graph, owner.library.startupAnimation);
+            playable.SetSpeed(0);
             playable.SetApplyFootIK(true);
             playable.SetApplyPlayableIK(false);
             var output = AnimationPlayableOutput.Create(graph, "Pepe startup", owner.character);
@@ -54,6 +55,9 @@ namespace ZeroSpace.Showcase
         {
             float motion = Mathf.Clamp01((seconds - TitleEnd) / (FreezeStart - TitleEnd));
             SampleTime = motion * showcase.library.startupPoseSeconds;
+            var clip = showcase.library.startupAnimation;
+            // Play one complete warmup, then hold its final guard pose until the reveal.
+            SampleTime = Mathf.Clamp(SampleTime, 0, Mathf.Max(0, clip.length - .00001f));
             Frozen = seconds >= FreezeStart && seconds < FadeStart;
             playable.SetTime(SampleTime);
             graph.Evaluate(0);
@@ -63,6 +67,8 @@ namespace ZeroSpace.Showcase
             var feet = showcase.character.GetBoneTransform(HumanBodyBones.LeftFoot);
             var other = showcase.character.GetBoneTransform(HumanBodyBones.RightFoot);
             hips.position += Vector3.up * Mathf.Max(0, .025f - Mathf.Min(feet.position.y, other.position.y));
+            if (showcase.library.startupGrounding)
+                showcase.library.startupGrounding.Apply(SampleTime, showcase.character, null);
             // Hold the complete pose and camera once the name card lands.
             float cameraProgress = Mathf.SmoothStep(0, 1, motion);
             var focus = Vector3.Lerp(hips.position, head.position, Mathf.Lerp(.15f, .7f, cameraProgress));

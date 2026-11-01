@@ -14,6 +14,7 @@ namespace FrankRetarget.Editor
             if (!director.ReferenceReady) throw new InvalidOperationException("Reference camera was not prepared.");
             float maximumStep = 0;
             float maximumTurn = 0;
+            string maximumStepLocation = "";
             float minimumDistance = float.MaxValue;
             float maximumDistance = 0;
             for (int take = 0; take < library.takes.Length; take++)
@@ -34,8 +35,12 @@ namespace FrankRetarget.Editor
                     maximumDistance = Mathf.Max(maximumDistance, distance);
                     if (frame > 0)
                     {
-                        maximumStep = Mathf.Max(maximumStep,
-                            Vector3.Distance(previous, camera.transform.position));
+                        float step = Vector3.Distance(previous, camera.transform.position);
+                        if (step > maximumStep)
+                        {
+                            maximumStep = step;
+                            maximumStepLocation = entry.title + " at " + (frame / 60f).ToString("F3") + "s";
+                        }
                         maximumTurn = Mathf.Max(maximumTurn,
                             Quaternion.Angle(previousRotation, camera.transform.rotation));
                     }
@@ -63,7 +68,7 @@ namespace FrankRetarget.Editor
             }
             if (maximumStep > .65f || maximumTurn > 4 || maximumDistance - minimumDistance < .25f)
                 throw new InvalidOperationException("Reference camera has abrupt motion or no dolly: " +
-                    maximumStep + "m/frame, " + maximumTurn + "deg/frame.");
+                    maximumStep + "m/frame, " + maximumTurn + "deg/frame; " + maximumStepLocation);
             report.AppendLine("PASS " + showcase.CharacterName + " cinematic reference camera: framing, dolly, " +
                 "smooth motion and deterministic seeking; distance=" + minimumDistance.ToString("F3") + ".." +
                 maximumDistance.ToString("F3") + "m; max step=" + maximumStep.ToString("F4") +

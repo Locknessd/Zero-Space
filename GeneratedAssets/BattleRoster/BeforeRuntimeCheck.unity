@@ -38953,8 +38953,8 @@ Transform:
   m_GameObject: {fileID: 920872194}
   serializedVersion: 2
   m_LocalRotation: {x: 0.5, y: 0.5, z: 0.5, w: 0.5}
-  m_LocalPosition: {x: -4.666163, y: 13.998478, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: -4.115409, y: 12.346216, z: 0}
+  m_LocalScale: {x: 0.8819685, y: 0.8819685, z: 0.8819685}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1976327712}
@@ -40638,7 +40638,8 @@ MonoBehaviour:
       getUp: {fileID: 1783586326346866118, guid: 3f1b177ffbc845d495792ddeae5216ff,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 0}
+      recoveryGrounding: {fileID: 11400000, guid: 175b2655d1c846b4ba34db1804ad5398,
+        type: 2}
       recoveryBlendSeconds: 0
       standingRecoverySeconds: 0
       standingRecoverySpacing: 0
@@ -40683,7 +40684,8 @@ MonoBehaviour:
       getUp: {fileID: 1783586326346866118, guid: 3f1b177ffbc845d495792ddeae5216ff,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 0}
+      recoveryGrounding: {fileID: 11400000, guid: 97e7200968a7ac84daed6ac9cec784a8,
+        type: 2}
       recoveryBlendSeconds: 0
       standingRecoverySeconds: 0
       standingRecoverySpacing: 0
@@ -40728,7 +40730,8 @@ MonoBehaviour:
       getUp: {fileID: 1783586326346866118, guid: 3f1b177ffbc845d495792ddeae5216ff,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 0}
+      recoveryGrounding: {fileID: 11400000, guid: c812e64985bded7489b390cd117e6ec1,
+        type: 2}
       recoveryBlendSeconds: 0
       standingRecoverySeconds: 0
       standingRecoverySpacing: 0
@@ -40859,7 +40862,8 @@ MonoBehaviour:
       getUp: {fileID: 1783586326346866118, guid: 3f1b177ffbc845d495792ddeae5216ff,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 0}
+      recoveryGrounding: {fileID: 11400000, guid: a8bd922d305fdc54fb981cc80ece5c3c,
+        type: 2}
       recoveryBlendSeconds: 0
       standingRecoverySeconds: 0
       standingRecoverySpacing: 0
@@ -41882,7 +41886,8 @@ MonoBehaviour:
       getUp: {fileID: 1783586326346866118, guid: 3f1b177ffbc845d495792ddeae5216ff,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 0}
+      recoveryGrounding: {fileID: 11400000, guid: ab8ba8690a61939428dff817fbcff7c7,
+        type: 2}
       recoveryBlendSeconds: 0
       standingRecoverySeconds: 0
       standingRecoverySpacing: 0
@@ -42576,7 +42581,8 @@ MonoBehaviour:
       getUp: {fileID: 1783586326346866118, guid: 3f1b177ffbc845d495792ddeae5216ff,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 0}
+      recoveryGrounding: {fileID: 11400000, guid: 8dcbd14ca8d14464188c210dbf478436,
+        type: 2}
       recoveryBlendSeconds: 0
       standingRecoverySeconds: 0
       standingRecoverySpacing: 0
@@ -43609,7 +43615,7 @@ MonoBehaviour:
     hitAnim: {fileID: 8993902097722301239, guid: ab20a2bd36bd2b59358ce4e03e934069,
       type: 3}
     getUpAnim: {fileID: 0}
-    attackRange: 0.8
+    attackRange: 1
     weapon: 0
     skill: 0
     sourcePair:
@@ -43633,7 +43639,7 @@ MonoBehaviour:
       transferReceiverFingers: 1
       constrainDepthAfterSpacing: 0
       maximumAlignmentError: 0.15
-      receiverOffset: {x: 0, y: 0, z: 0.8}
+      receiverOffset: {x: 0, y: 0, z: 1}
       receiverRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
       spacing: {fileID: 0}
       bodySpacing: 0
@@ -43645,7 +43651,7 @@ MonoBehaviour:
       attackerWeaponSocket: 
       reactionDelay: 0
       receiverFloorLift: []
-    grounding: {fileID: 11400000, guid: 1ba8477f214d8974eaddccf53661dc18, type: 2}
+    grounding: {fileID: 11400000, guid: a3046896cc0e8334984a6b3171410959, type: 2}
     grapple: {fileID: 0}
     grappleOutcome: 0
     requiresExplicitSelection: 1
@@ -43656,7 +43662,7 @@ MonoBehaviour:
     hitAnim: {fileID: 8993902097722301239, guid: 8ae91d8a5acd3a1f64feaad62ff62a6d,
       type: 3}
     getUpAnim: {fileID: 0}
-    attackRange: 0.8
+    attackRange: 1
     weapon: 0
     skill: 0
     sourcePair:
@@ -43680,7 +43686,7 @@ MonoBehaviour:
       transferReceiverFingers: 1
       constrainDepthAfterSpacing: 0
       maximumAlignmentError: 0.15
-      receiverOffset: {x: 0, y: 0, z: 0.8}
+      receiverOffset: {x: 0, y: 0, z: 1}
       receiverRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
       spacing: {fileID: 0}
       bodySpacing: 0
@@ -43692,7 +43698,7 @@ MonoBehaviour:
       attackerWeaponSocket: 
       reactionDelay: 0
       receiverFloorLift: []
-    grounding: {fileID: 11400000, guid: 34cdf39f3a9aa2b53a2b777c61bae99c, type: 2}
+    grounding: {fileID: 11400000, guid: ca9b838159e8326438145f6bc4bf231e, type: 2}
     grapple: {fileID: 0}
     grappleOutcome: 0
     requiresExplicitSelection: 1
@@ -43718,7 +43724,8 @@ MonoBehaviour:
       getUp: {fileID: 1783586326346866118, guid: 3f1b177ffbc845d495792ddeae5216ff,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 0}
+      recoveryGrounding: {fileID: 11400000, guid: fe8f32d1286157845ba1c2c4fa9ad325,
+        type: 2}
       recoveryBlendSeconds: 0
       standingRecoverySeconds: 0
       standingRecoverySpacing: 0
@@ -43763,7 +43770,8 @@ MonoBehaviour:
       getUp: {fileID: 1783586326346866118, guid: 3f1b177ffbc845d495792ddeae5216ff,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 0}
+      recoveryGrounding: {fileID: 11400000, guid: a681796c236ccd743841fd45a0f6dc47,
+        type: 2}
       recoveryBlendSeconds: 0
       standingRecoverySeconds: 0
       standingRecoverySpacing: 0
@@ -43808,7 +43816,8 @@ MonoBehaviour:
       getUp: {fileID: 1783586326346866118, guid: 3f1b177ffbc845d495792ddeae5216ff,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 0}
+      recoveryGrounding: {fileID: 11400000, guid: ba29bf4b8a3ddbb4480f31a8673d0c70,
+        type: 2}
       recoveryBlendSeconds: 0
       standingRecoverySeconds: 0
       standingRecoverySpacing: 0
@@ -43853,7 +43862,8 @@ MonoBehaviour:
       getUp: {fileID: 1783586326346866118, guid: 3f1b177ffbc845d495792ddeae5216ff,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 0}
+      recoveryGrounding: {fileID: 11400000, guid: 1b658672a8dae264f955371138c86700,
+        type: 2}
       recoveryBlendSeconds: 0
       standingRecoverySeconds: 0
       standingRecoverySpacing: 0
@@ -43898,7 +43908,8 @@ MonoBehaviour:
       getUp: {fileID: 1783586326346866118, guid: 3f1b177ffbc845d495792ddeae5216ff,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 0}
+      recoveryGrounding: {fileID: 11400000, guid: bcfbacfe16269144bb557a9a826a4c91,
+        type: 2}
       recoveryBlendSeconds: 0
       standingRecoverySeconds: 0
       standingRecoverySpacing: 0
@@ -43943,7 +43954,8 @@ MonoBehaviour:
       getUp: {fileID: 1783586326346866118, guid: 3f1b177ffbc845d495792ddeae5216ff,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 0}
+      recoveryGrounding: {fileID: 11400000, guid: 1d0008c856d9b2a43a01127a777c4efd,
+        type: 2}
       recoveryBlendSeconds: 0
       standingRecoverySeconds: 0
       standingRecoverySpacing: 0
@@ -43988,7 +44000,8 @@ MonoBehaviour:
       getUp: {fileID: 1783586326346866118, guid: 3f1b177ffbc845d495792ddeae5216ff,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 0}
+      recoveryGrounding: {fileID: 11400000, guid: faf9e72f0b7ac404ebee4a0c286f182a,
+        type: 2}
       recoveryBlendSeconds: 0
       standingRecoverySeconds: 0
       standingRecoverySpacing: 0
@@ -44033,7 +44046,7 @@ MonoBehaviour:
       getUp: {fileID: 1827226128182048838, guid: 157da7dff6b3b3148a29246060747ce5,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 11400000, guid: 0d0aabc89bdf54140b86a011839e0d23,
+      recoveryGrounding: {fileID: 11400000, guid: 4ae4466a912102a42b1da84a1ddfe0ae,
         type: 2}
       recoveryBlendSeconds: 0.12
       standingRecoverySeconds: 0
@@ -44055,7 +44068,7 @@ MonoBehaviour:
       attackerWeaponSocket: root/ik_hand_root/ik_hand_gun/ik_hand_r
       reactionDelay: 0
       receiverFloorLift: []
-    grounding: {fileID: 11400000, guid: fef268d12ea0dad86ae1f6cbedfee525, type: 2}
+    grounding: {fileID: 11400000, guid: b300b7912562d4f40be79eacfa5eae47, type: 2}
     grapple: {fileID: 0}
     grappleOutcome: 0
     requiresExplicitSelection: 0
@@ -44080,7 +44093,7 @@ MonoBehaviour:
       getUp: {fileID: 1827226128182048838, guid: 157da7dff6b3b3148a29246060747ce5,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 11400000, guid: 0d0aabc89bdf54140b86a011839e0d23,
+      recoveryGrounding: {fileID: 11400000, guid: 855dd14aef212894baef599bbe4a2995,
         type: 2}
       recoveryBlendSeconds: 0.12
       standingRecoverySeconds: 0
@@ -44102,7 +44115,7 @@ MonoBehaviour:
       attackerWeaponSocket: root/ik_hand_root/ik_hand_gun/ik_hand_r
       reactionDelay: 0
       receiverFloorLift: []
-    grounding: {fileID: 11400000, guid: 6fcb043d896e4e4f4b56d7b733085564, type: 2}
+    grounding: {fileID: 11400000, guid: c517c2df073a8bf408ab80fc6dc1a65a, type: 2}
     grapple: {fileID: 0}
     grappleOutcome: 0
     requiresExplicitSelection: 0
@@ -44127,7 +44140,7 @@ MonoBehaviour:
       getUp: {fileID: 1827226128182048838, guid: f83ba830485ff2b46ba1d67ec650f1e0,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 11400000, guid: 0e3315c06eebc2f62b838fffb249aca3,
+      recoveryGrounding: {fileID: 11400000, guid: e6d1792dfe480e54ea5f73cbccde03dc,
         type: 2}
       recoveryBlendSeconds: 0.12
       standingRecoverySeconds: 0
@@ -44149,7 +44162,7 @@ MonoBehaviour:
       attackerWeaponSocket: root/ik_hand_root/ik_hand_gun/ik_hand_r
       reactionDelay: 0
       receiverFloorLift: []
-    grounding: {fileID: 11400000, guid: 0d41f65247565d20abe5bfa353311876, type: 2}
+    grounding: {fileID: 11400000, guid: ee505a02d4a20944281b4d4a50a99f5f, type: 2}
     grapple: {fileID: 0}
     grappleOutcome: 0
     requiresExplicitSelection: 0
@@ -44174,7 +44187,7 @@ MonoBehaviour:
       getUp: {fileID: 1827226128182048838, guid: f83ba830485ff2b46ba1d67ec650f1e0,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 11400000, guid: 0e3315c06eebc2f62b838fffb249aca3,
+      recoveryGrounding: {fileID: 11400000, guid: a7c8cb3f8a4850b42aa7559dc62cd335,
         type: 2}
       recoveryBlendSeconds: 0.12
       standingRecoverySeconds: 0
@@ -44196,7 +44209,7 @@ MonoBehaviour:
       attackerWeaponSocket: root/ik_hand_root/ik_hand_gun/ik_hand_r
       reactionDelay: 0
       receiverFloorLift: []
-    grounding: {fileID: 11400000, guid: 5a1865786440346f4a37f398729966c2, type: 2}
+    grounding: {fileID: 11400000, guid: e01e122192e72b346beed6447871d4c3, type: 2}
     grapple: {fileID: 0}
     grappleOutcome: 0
     requiresExplicitSelection: 0
@@ -44221,7 +44234,7 @@ MonoBehaviour:
       getUp: {fileID: 1827226128182048838, guid: 157da7dff6b3b3148a29246060747ce5,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 11400000, guid: 0d0aabc89bdf54140b86a011839e0d23,
+      recoveryGrounding: {fileID: 11400000, guid: 188c44effef0eb84f925db73ab7fb541,
         type: 2}
       recoveryBlendSeconds: 0.12
       standingRecoverySeconds: 0
@@ -44242,7 +44255,7 @@ MonoBehaviour:
       attackerWeaponSocket: 
       reactionDelay: 0
       receiverFloorLift: []
-    grounding: {fileID: 11400000, guid: 3e9468be3cf45ed178f6ffec095afaa3, type: 2}
+    grounding: {fileID: 11400000, guid: 3d280be0b816cad42a0c0cc6db52f64a, type: 2}
     grapple: {fileID: 0}
     grappleOutcome: 0
     requiresExplicitSelection: 1
@@ -44267,7 +44280,7 @@ MonoBehaviour:
       getUp: {fileID: 1827226128182048838, guid: f83ba830485ff2b46ba1d67ec650f1e0,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 11400000, guid: 0e3315c06eebc2f62b838fffb249aca3,
+      recoveryGrounding: {fileID: 11400000, guid: d24b61e299105c64aa67e270afd75fa3,
         type: 2}
       recoveryBlendSeconds: 0.12
       standingRecoverySeconds: 0
@@ -44288,7 +44301,7 @@ MonoBehaviour:
       attackerWeaponSocket: 
       reactionDelay: 0
       receiverFloorLift: []
-    grounding: {fileID: 11400000, guid: 54888ce163d25b68b81efc494e6b1403, type: 2}
+    grounding: {fileID: 11400000, guid: 818c5a9efa88d2145a7df73db7cfcd20, type: 2}
     grapple: {fileID: 0}
     grappleOutcome: 0
     requiresExplicitSelection: 1
@@ -44313,7 +44326,8 @@ MonoBehaviour:
       getUp: {fileID: 1783586326346866118, guid: 3f1b177ffbc845d495792ddeae5216ff,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 0}
+      recoveryGrounding: {fileID: 11400000, guid: 469bb480121288d4d837d598669bbc0b,
+        type: 2}
       recoveryBlendSeconds: 0
       standingRecoverySeconds: 0
       standingRecoverySpacing: 0
@@ -44333,7 +44347,7 @@ MonoBehaviour:
       attackerWeaponSocket: 
       reactionDelay: 0
       receiverFloorLift: []
-    grounding: {fileID: 11400000, guid: ead0ecd2cd82fd6499261ef3fb602ac3, type: 2}
+    grounding: {fileID: 11400000, guid: 3068358e3440a7649a152547a05fdd36, type: 2}
     grapple: {fileID: 0}
     grappleOutcome: 0
     requiresExplicitSelection: 0
@@ -44358,7 +44372,8 @@ MonoBehaviour:
       getUp: {fileID: 1783586326346866118, guid: 3f1b177ffbc845d495792ddeae5216ff,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 0}
+      recoveryGrounding: {fileID: 11400000, guid: f43b075ee425aa1418e61c2b37008d9a,
+        type: 2}
       recoveryBlendSeconds: 0
       standingRecoverySeconds: 0
       standingRecoverySpacing: 0
@@ -44378,7 +44393,7 @@ MonoBehaviour:
       attackerWeaponSocket: 
       reactionDelay: 0
       receiverFloorLift: []
-    grounding: {fileID: 11400000, guid: cf56544049c6dfe41adc4eed5161f031, type: 2}
+    grounding: {fileID: 11400000, guid: 94f5701a96e511e489bef481060d0e68, type: 2}
     grapple: {fileID: 0}
     grappleOutcome: 0
     requiresExplicitSelection: 0
@@ -44403,7 +44418,8 @@ MonoBehaviour:
       getUp: {fileID: 1783586326346866118, guid: 3f1b177ffbc845d495792ddeae5216ff,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 0}
+      recoveryGrounding: {fileID: 11400000, guid: 9b73de5cbbaba9f46a10be9f7f6afd61,
+        type: 2}
       recoveryBlendSeconds: 0
       standingRecoverySeconds: 0
       standingRecoverySpacing: 0
@@ -44423,7 +44439,7 @@ MonoBehaviour:
       attackerWeaponSocket: 
       reactionDelay: 0
       receiverFloorLift: []
-    grounding: {fileID: 11400000, guid: b96e0f467e0a4544d8d35c1d3b9f4371, type: 2}
+    grounding: {fileID: 11400000, guid: aebf436c4b8f2a344833738aa133d028, type: 2}
     grapple: {fileID: 0}
     grappleOutcome: 0
     requiresExplicitSelection: 0
@@ -44447,7 +44463,7 @@ Animator:
   m_GameObject: {fileID: 978362325}
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: 757d9d3f1766533aa895e81a07aa5197, type: 3}
-  m_Controller: {fileID: 1462616543}
+  m_Controller: {fileID: 1749916463}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -44469,7 +44485,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
   m_LocalPosition: {x: -1, y: 0, z: -0.5}
-  m_LocalScale: {x: 0.1, y: 0.1, z: 0.1}
+  m_LocalScale: {x: 0.113382734, y: 0.113382734, z: 0.113382734}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1356480756}
@@ -44849,7 +44865,7 @@ Transform:
   m_GameObject: {fileID: 995497302}
   serializedVersion: 2
   m_LocalRotation: {x: -0.3208199, y: 0.27752766, z: 0.6351406, w: -0.645484}
-  m_LocalPosition: {x: -0.07965244, y: 0.97710454, z: -0.05256019}
+  m_LocalPosition: {x: -0.07965234, y: 0.9771044, z: -0.052560043}
   m_LocalScale: {x: 1.0000002, y: 1.0000002, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -49951,27 +49967,6 @@ MonoBehaviour:
   multiplierText: {fileID: 2124120841}
   finalTotalsText: {fileID: 749073088}
   textEffects: {fileID: 548356364}
---- !u!221 &1133800608
-AnimatorOverrideController:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: Mankey Combat Overrides
-  m_Controller: {fileID: 9100000, guid: fa94eee224779fd478087a0594d47928, type: 2}
-  m_Clips:
-  - m_OriginalClip: {fileID: 7400000, guid: fa94eee224779fd478087a0594d47928, type: 2}
-    m_OverrideClip: {fileID: 7400000, guid: 62661c191dd0fa849bcfed91f93f8eed, type: 3}
-  - m_OriginalClip: {fileID: 7400001, guid: fa94eee224779fd478087a0594d47928, type: 2}
-    m_OverrideClip: {fileID: 7400000, guid: 9946fb9e3f5857c43a376f783f1f8950, type: 3}
-  - m_OriginalClip: {fileID: 7400002, guid: fa94eee224779fd478087a0594d47928, type: 2}
-    m_OverrideClip: {fileID: 0}
-  - m_OriginalClip: {fileID: 7400003, guid: fa94eee224779fd478087a0594d47928, type: 2}
-    m_OverrideClip: {fileID: 0}
-  - m_OriginalClip: {fileID: 7400004, guid: fa94eee224779fd478087a0594d47928, type: 2}
-    m_OverrideClip: {fileID: 0}
-  - m_OriginalClip: {fileID: 7400005, guid: fa94eee224779fd478087a0594d47928, type: 2}
-    m_OverrideClip: {fileID: 0}
 --- !u!1 &1134026596
 GameObject:
   m_ObjectHideFlags: 0
@@ -58396,8 +58391,8 @@ Transform:
   m_GameObject: {fileID: 1296294203}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: 0.61814404, y: 1.8544308, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0.6110984, y: 1.8332938, z: 0}
+  m_LocalScale: {x: 0.9886019, y: 0.9886019, z: 0.9886019}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1420293256}
@@ -59400,7 +59395,8 @@ MonoBehaviour:
       getUp: {fileID: 1783586326346866118, guid: 3f1b177ffbc845d495792ddeae5216ff,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 0}
+      recoveryGrounding: {fileID: 11400000, guid: 2b6f1179234bfc34e87f3cbe8cbf13c5,
+        type: 2}
       recoveryBlendSeconds: 0
       standingRecoverySeconds: 0
       standingRecoverySpacing: 0
@@ -59445,7 +59441,8 @@ MonoBehaviour:
       getUp: {fileID: 1783586326346866118, guid: 3f1b177ffbc845d495792ddeae5216ff,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 0}
+      recoveryGrounding: {fileID: 11400000, guid: fcdf5d314159d6b46849c655618393ad,
+        type: 2}
       recoveryBlendSeconds: 0
       standingRecoverySeconds: 0
       standingRecoverySpacing: 0
@@ -59490,7 +59487,8 @@ MonoBehaviour:
       getUp: {fileID: 1783586326346866118, guid: 3f1b177ffbc845d495792ddeae5216ff,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 0}
+      recoveryGrounding: {fileID: 11400000, guid: 3a6a82dcccfcad0478068717cf428404,
+        type: 2}
       recoveryBlendSeconds: 0
       standingRecoverySeconds: 0
       standingRecoverySpacing: 0
@@ -59621,7 +59619,8 @@ MonoBehaviour:
       getUp: {fileID: 1783586326346866118, guid: 3f1b177ffbc845d495792ddeae5216ff,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 0}
+      recoveryGrounding: {fileID: 11400000, guid: 365ee51856256804cab5a38e7475509d,
+        type: 2}
       recoveryBlendSeconds: 0
       standingRecoverySeconds: 0
       standingRecoverySpacing: 0
@@ -60644,7 +60643,8 @@ MonoBehaviour:
       getUp: {fileID: 1783586326346866118, guid: 3f1b177ffbc845d495792ddeae5216ff,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 0}
+      recoveryGrounding: {fileID: 11400000, guid: 9ddaf712053217245b21356a0d3a9652,
+        type: 2}
       recoveryBlendSeconds: 0
       standingRecoverySeconds: 0
       standingRecoverySpacing: 0
@@ -61338,7 +61338,8 @@ MonoBehaviour:
       getUp: {fileID: 1783586326346866118, guid: 3f1b177ffbc845d495792ddeae5216ff,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 0}
+      recoveryGrounding: {fileID: 11400000, guid: 0017d73ce3d5b03438bc046634f4deba,
+        type: 2}
       recoveryBlendSeconds: 0
       standingRecoverySeconds: 0
       standingRecoverySpacing: 0
@@ -62371,7 +62372,7 @@ MonoBehaviour:
     hitAnim: {fileID: 8993902097722301239, guid: ab20a2bd36bd2b59358ce4e03e934069,
       type: 3}
     getUpAnim: {fileID: 0}
-    attackRange: 0.8
+    attackRange: 1
     weapon: 0
     skill: 0
     sourcePair:
@@ -62395,7 +62396,7 @@ MonoBehaviour:
       transferReceiverFingers: 1
       constrainDepthAfterSpacing: 0
       maximumAlignmentError: 0.15
-      receiverOffset: {x: 0, y: 0, z: 0.8}
+      receiverOffset: {x: 0, y: 0, z: 1}
       receiverRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
       spacing: {fileID: 0}
       bodySpacing: 0
@@ -62407,7 +62408,7 @@ MonoBehaviour:
       attackerWeaponSocket: 
       reactionDelay: 0
       receiverFloorLift: []
-    grounding: {fileID: 11400000, guid: 1ba8477f214d8974eaddccf53661dc18, type: 2}
+    grounding: {fileID: 11400000, guid: 97cecd803eb59e64885995e75cb9b9d1, type: 2}
     grapple: {fileID: 0}
     grappleOutcome: 0
     requiresExplicitSelection: 1
@@ -62418,7 +62419,7 @@ MonoBehaviour:
     hitAnim: {fileID: 8993902097722301239, guid: 8ae91d8a5acd3a1f64feaad62ff62a6d,
       type: 3}
     getUpAnim: {fileID: 0}
-    attackRange: 0.8
+    attackRange: 1
     weapon: 0
     skill: 0
     sourcePair:
@@ -62442,7 +62443,7 @@ MonoBehaviour:
       transferReceiverFingers: 1
       constrainDepthAfterSpacing: 0
       maximumAlignmentError: 0.15
-      receiverOffset: {x: 0, y: 0, z: 0.8}
+      receiverOffset: {x: 0, y: 0, z: 1}
       receiverRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
       spacing: {fileID: 0}
       bodySpacing: 0
@@ -62454,7 +62455,7 @@ MonoBehaviour:
       attackerWeaponSocket: 
       reactionDelay: 0
       receiverFloorLift: []
-    grounding: {fileID: 11400000, guid: 34cdf39f3a9aa2b53a2b777c61bae99c, type: 2}
+    grounding: {fileID: 11400000, guid: bd996059747d5d94595b0f7c1b4df1b1, type: 2}
     grapple: {fileID: 0}
     grappleOutcome: 0
     requiresExplicitSelection: 1
@@ -62480,7 +62481,8 @@ MonoBehaviour:
       getUp: {fileID: 1783586326346866118, guid: 3f1b177ffbc845d495792ddeae5216ff,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 0}
+      recoveryGrounding: {fileID: 11400000, guid: af88212d2b8320e408dd5bf3d74bf564,
+        type: 2}
       recoveryBlendSeconds: 0
       standingRecoverySeconds: 0
       standingRecoverySpacing: 0
@@ -62525,7 +62527,8 @@ MonoBehaviour:
       getUp: {fileID: 1783586326346866118, guid: 3f1b177ffbc845d495792ddeae5216ff,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 0}
+      recoveryGrounding: {fileID: 11400000, guid: dfd65a319bce9f44e87324d2fe30468e,
+        type: 2}
       recoveryBlendSeconds: 0
       standingRecoverySeconds: 0
       standingRecoverySpacing: 0
@@ -62570,7 +62573,8 @@ MonoBehaviour:
       getUp: {fileID: 1783586326346866118, guid: 3f1b177ffbc845d495792ddeae5216ff,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 0}
+      recoveryGrounding: {fileID: 11400000, guid: 2a9c1c1faa9115c4397f7b5d7d14106a,
+        type: 2}
       recoveryBlendSeconds: 0
       standingRecoverySeconds: 0
       standingRecoverySpacing: 0
@@ -62615,7 +62619,8 @@ MonoBehaviour:
       getUp: {fileID: 1783586326346866118, guid: 3f1b177ffbc845d495792ddeae5216ff,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 0}
+      recoveryGrounding: {fileID: 11400000, guid: 200efffd4d182744785edb9b3a87b0e5,
+        type: 2}
       recoveryBlendSeconds: 0
       standingRecoverySeconds: 0
       standingRecoverySpacing: 0
@@ -62660,7 +62665,8 @@ MonoBehaviour:
       getUp: {fileID: 1783586326346866118, guid: 3f1b177ffbc845d495792ddeae5216ff,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 0}
+      recoveryGrounding: {fileID: 11400000, guid: 7ff60d70c7305b34da9aa3543bb3ffd7,
+        type: 2}
       recoveryBlendSeconds: 0
       standingRecoverySeconds: 0
       standingRecoverySpacing: 0
@@ -62705,7 +62711,8 @@ MonoBehaviour:
       getUp: {fileID: 1783586326346866118, guid: 3f1b177ffbc845d495792ddeae5216ff,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 0}
+      recoveryGrounding: {fileID: 11400000, guid: 73862809ba1173e428cc3454c58dcfcf,
+        type: 2}
       recoveryBlendSeconds: 0
       standingRecoverySeconds: 0
       standingRecoverySpacing: 0
@@ -62750,7 +62757,8 @@ MonoBehaviour:
       getUp: {fileID: 1783586326346866118, guid: 3f1b177ffbc845d495792ddeae5216ff,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 0}
+      recoveryGrounding: {fileID: 11400000, guid: f151b796c833e0f488d7f43c8901f3cc,
+        type: 2}
       recoveryBlendSeconds: 0
       standingRecoverySeconds: 0
       standingRecoverySpacing: 0
@@ -62795,7 +62803,7 @@ MonoBehaviour:
       getUp: {fileID: 1827226128182048838, guid: 157da7dff6b3b3148a29246060747ce5,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 11400000, guid: 0d0aabc89bdf54140b86a011839e0d23,
+      recoveryGrounding: {fileID: 11400000, guid: 637f63d4f95fbc6478ed108bf1975aa6,
         type: 2}
       recoveryBlendSeconds: 0.12
       standingRecoverySeconds: 0
@@ -62817,7 +62825,7 @@ MonoBehaviour:
       attackerWeaponSocket: root/ik_hand_root/ik_hand_gun/ik_hand_r
       reactionDelay: 0
       receiverFloorLift: []
-    grounding: {fileID: 11400000, guid: fef268d12ea0dad86ae1f6cbedfee525, type: 2}
+    grounding: {fileID: 11400000, guid: 4d6832ba2c2dd4c4b9511b234a636f8d, type: 2}
     grapple: {fileID: 0}
     grappleOutcome: 0
     requiresExplicitSelection: 0
@@ -62842,7 +62850,7 @@ MonoBehaviour:
       getUp: {fileID: 1827226128182048838, guid: 157da7dff6b3b3148a29246060747ce5,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 11400000, guid: 0d0aabc89bdf54140b86a011839e0d23,
+      recoveryGrounding: {fileID: 11400000, guid: 25d073fa48529e84ea7db5553d6cdec9,
         type: 2}
       recoveryBlendSeconds: 0.12
       standingRecoverySeconds: 0
@@ -62864,7 +62872,7 @@ MonoBehaviour:
       attackerWeaponSocket: root/ik_hand_root/ik_hand_gun/ik_hand_r
       reactionDelay: 0
       receiverFloorLift: []
-    grounding: {fileID: 11400000, guid: 6fcb043d896e4e4f4b56d7b733085564, type: 2}
+    grounding: {fileID: 11400000, guid: 2d93dfcc9be06254fa42e6bb33516879, type: 2}
     grapple: {fileID: 0}
     grappleOutcome: 0
     requiresExplicitSelection: 0
@@ -62889,7 +62897,7 @@ MonoBehaviour:
       getUp: {fileID: 1827226128182048838, guid: f83ba830485ff2b46ba1d67ec650f1e0,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 11400000, guid: 0e3315c06eebc2f62b838fffb249aca3,
+      recoveryGrounding: {fileID: 11400000, guid: bf25369f0237dbb48b9948e2a366bdb8,
         type: 2}
       recoveryBlendSeconds: 0.12
       standingRecoverySeconds: 0
@@ -62911,7 +62919,7 @@ MonoBehaviour:
       attackerWeaponSocket: root/ik_hand_root/ik_hand_gun/ik_hand_r
       reactionDelay: 0
       receiverFloorLift: []
-    grounding: {fileID: 11400000, guid: 0d41f65247565d20abe5bfa353311876, type: 2}
+    grounding: {fileID: 11400000, guid: 40f0b82a73d3f434696f923e248a24e6, type: 2}
     grapple: {fileID: 0}
     grappleOutcome: 0
     requiresExplicitSelection: 0
@@ -62936,7 +62944,7 @@ MonoBehaviour:
       getUp: {fileID: 1827226128182048838, guid: f83ba830485ff2b46ba1d67ec650f1e0,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 11400000, guid: 0e3315c06eebc2f62b838fffb249aca3,
+      recoveryGrounding: {fileID: 11400000, guid: c62c0f1e6c93bd042b341ae760b5018d,
         type: 2}
       recoveryBlendSeconds: 0.12
       standingRecoverySeconds: 0
@@ -62958,7 +62966,7 @@ MonoBehaviour:
       attackerWeaponSocket: root/ik_hand_root/ik_hand_gun/ik_hand_r
       reactionDelay: 0
       receiverFloorLift: []
-    grounding: {fileID: 11400000, guid: 5a1865786440346f4a37f398729966c2, type: 2}
+    grounding: {fileID: 11400000, guid: 8287cbb875667bb44aedad87cf9c0954, type: 2}
     grapple: {fileID: 0}
     grappleOutcome: 0
     requiresExplicitSelection: 0
@@ -62983,7 +62991,7 @@ MonoBehaviour:
       getUp: {fileID: 1827226128182048838, guid: 157da7dff6b3b3148a29246060747ce5,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 11400000, guid: 0d0aabc89bdf54140b86a011839e0d23,
+      recoveryGrounding: {fileID: 11400000, guid: 00df4b3d63038034a8e87cba63a2d417,
         type: 2}
       recoveryBlendSeconds: 0.12
       standingRecoverySeconds: 0
@@ -63004,7 +63012,7 @@ MonoBehaviour:
       attackerWeaponSocket: 
       reactionDelay: 0
       receiverFloorLift: []
-    grounding: {fileID: 11400000, guid: 3e9468be3cf45ed178f6ffec095afaa3, type: 2}
+    grounding: {fileID: 11400000, guid: 2dfc69fd6b2805d41b1f7796d2733552, type: 2}
     grapple: {fileID: 0}
     grappleOutcome: 0
     requiresExplicitSelection: 1
@@ -63029,7 +63037,7 @@ MonoBehaviour:
       getUp: {fileID: 1827226128182048838, guid: f83ba830485ff2b46ba1d67ec650f1e0,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 11400000, guid: 0e3315c06eebc2f62b838fffb249aca3,
+      recoveryGrounding: {fileID: 11400000, guid: c460ca3adaa0e89458d4f05d8b369a20,
         type: 2}
       recoveryBlendSeconds: 0.12
       standingRecoverySeconds: 0
@@ -63050,7 +63058,7 @@ MonoBehaviour:
       attackerWeaponSocket: 
       reactionDelay: 0
       receiverFloorLift: []
-    grounding: {fileID: 11400000, guid: 54888ce163d25b68b81efc494e6b1403, type: 2}
+    grounding: {fileID: 11400000, guid: 95634a320009dfc44a5c9dc5ba19d66c, type: 2}
     grapple: {fileID: 0}
     grappleOutcome: 0
     requiresExplicitSelection: 1
@@ -63075,7 +63083,8 @@ MonoBehaviour:
       getUp: {fileID: 1783586326346866118, guid: 3f1b177ffbc845d495792ddeae5216ff,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 0}
+      recoveryGrounding: {fileID: 11400000, guid: f0b7f6d6cfd04f74dba6eea964fc562a,
+        type: 2}
       recoveryBlendSeconds: 0
       standingRecoverySeconds: 0
       standingRecoverySpacing: 0
@@ -63095,7 +63104,7 @@ MonoBehaviour:
       attackerWeaponSocket: 
       reactionDelay: 0
       receiverFloorLift: []
-    grounding: {fileID: 11400000, guid: ead0ecd2cd82fd6499261ef3fb602ac3, type: 2}
+    grounding: {fileID: 11400000, guid: e8d8da4cc07a114429040f55a0345016, type: 2}
     grapple: {fileID: 0}
     grappleOutcome: 0
     requiresExplicitSelection: 0
@@ -63120,7 +63129,8 @@ MonoBehaviour:
       getUp: {fileID: 1783586326346866118, guid: 3f1b177ffbc845d495792ddeae5216ff,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 0}
+      recoveryGrounding: {fileID: 11400000, guid: 4e616bac293aad145b7adb560fb2680d,
+        type: 2}
       recoveryBlendSeconds: 0
       standingRecoverySeconds: 0
       standingRecoverySpacing: 0
@@ -63140,7 +63150,7 @@ MonoBehaviour:
       attackerWeaponSocket: 
       reactionDelay: 0
       receiverFloorLift: []
-    grounding: {fileID: 11400000, guid: cf56544049c6dfe41adc4eed5161f031, type: 2}
+    grounding: {fileID: 11400000, guid: d78d2c0d7f4f3a641ba5c77bebba6710, type: 2}
     grapple: {fileID: 0}
     grappleOutcome: 0
     requiresExplicitSelection: 0
@@ -63165,7 +63175,8 @@ MonoBehaviour:
       getUp: {fileID: 1783586326346866118, guid: 3f1b177ffbc845d495792ddeae5216ff,
         type: 3}
       attackerGetUp: {fileID: 0}
-      recoveryGrounding: {fileID: 0}
+      recoveryGrounding: {fileID: 11400000, guid: be80923eb5eacfc4682227861a5f2d04,
+        type: 2}
       recoveryBlendSeconds: 0
       standingRecoverySeconds: 0
       standingRecoverySpacing: 0
@@ -63185,7 +63196,7 @@ MonoBehaviour:
       attackerWeaponSocket: 
       reactionDelay: 0
       receiverFloorLift: []
-    grounding: {fileID: 11400000, guid: b96e0f467e0a4544d8d35c1d3b9f4371, type: 2}
+    grounding: {fileID: 11400000, guid: bd3391a119c2c7142a10b9d33c25f8f5, type: 2}
     grapple: {fileID: 0}
     grappleOutcome: 0
     requiresExplicitSelection: 0
@@ -63209,7 +63220,7 @@ Animator:
   m_GameObject: {fileID: 1339689619}
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: 59dc3f26824c72872aa4cf6baeec671e, type: 3}
-  m_Controller: {fileID: 1133800608}
+  m_Controller: {fileID: 1412119355}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -63231,7 +63242,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
   m_LocalPosition: {x: 1, y: 0, z: -0.5}
-  m_LocalScale: {x: 0.7, y: 0.7, z: 0.7}
+  m_LocalScale: {x: 0.70807064, y: 0.70807064, z: 0.70807064}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1748049652}
@@ -63525,7 +63536,7 @@ Transform:
   m_GameObject: {fileID: 1356480755}
   serializedVersion: 2
   m_LocalRotation: {x: -0.049289342, y: -0.3419511, z: -0.014899928, w: -0.9383059}
-  m_LocalPosition: {x: -0.3942163, y: 8.79487, z: -0.021246541}
+  m_LocalPosition: {x: -0.3942162, y: 8.79487, z: -0.021246709}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -64727,6 +64738,27 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1404579089}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!221 &1412119355
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Mankey Combat Overrides
+  m_Controller: {fileID: 9100000, guid: fa94eee224779fd478087a0594d47928, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400002, guid: fa94eee224779fd478087a0594d47928, type: 2}
+    m_OverrideClip: {fileID: 0}
+  - m_OriginalClip: {fileID: 7400003, guid: fa94eee224779fd478087a0594d47928, type: 2}
+    m_OverrideClip: {fileID: 0}
+  - m_OriginalClip: {fileID: 7400004, guid: fa94eee224779fd478087a0594d47928, type: 2}
+    m_OverrideClip: {fileID: 0}
+  - m_OriginalClip: {fileID: 7400000, guid: fa94eee224779fd478087a0594d47928, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 62661c191dd0fa849bcfed91f93f8eed, type: 3}
+  - m_OriginalClip: {fileID: 7400001, guid: fa94eee224779fd478087a0594d47928, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 9946fb9e3f5857c43a376f783f1f8950, type: 3}
+  - m_OriginalClip: {fileID: 7400005, guid: fa94eee224779fd478087a0594d47928, type: 2}
+    m_OverrideClip: {fileID: 0}
 --- !u!1 &1412954286
 GameObject:
   m_ObjectHideFlags: 0
@@ -70641,27 +70673,6 @@ Transform:
   - {fileID: 690501443}
   m_Father: {fileID: 1424564871}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!221 &1462616543
-AnimatorOverrideController:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: Pepe Combat Overrides
-  m_Controller: {fileID: 9100000, guid: fa94eee224779fd478087a0594d47928, type: 2}
-  m_Clips:
-  - m_OriginalClip: {fileID: 7400000, guid: fa94eee224779fd478087a0594d47928, type: 2}
-    m_OverrideClip: {fileID: 7400000, guid: 62661c191dd0fa849bcfed91f93f8eed, type: 3}
-  - m_OriginalClip: {fileID: 7400001, guid: fa94eee224779fd478087a0594d47928, type: 2}
-    m_OverrideClip: {fileID: 7400000, guid: 9946fb9e3f5857c43a376f783f1f8950, type: 3}
-  - m_OriginalClip: {fileID: 7400002, guid: fa94eee224779fd478087a0594d47928, type: 2}
-    m_OverrideClip: {fileID: 0}
-  - m_OriginalClip: {fileID: 7400003, guid: fa94eee224779fd478087a0594d47928, type: 2}
-    m_OverrideClip: {fileID: 0}
-  - m_OriginalClip: {fileID: 7400004, guid: fa94eee224779fd478087a0594d47928, type: 2}
-    m_OverrideClip: {fileID: 0}
-  - m_OriginalClip: {fileID: 7400005, guid: fa94eee224779fd478087a0594d47928, type: 2}
-    m_OverrideClip: {fileID: 0}
 --- !u!1 &1463030396
 GameObject:
   m_ObjectHideFlags: 0
@@ -75846,6 +75857,27 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1749023841}
   m_CullTransparentMesh: 0
+--- !u!221 &1749916463
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Pepe Combat Overrides
+  m_Controller: {fileID: 9100000, guid: fa94eee224779fd478087a0594d47928, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400002, guid: fa94eee224779fd478087a0594d47928, type: 2}
+    m_OverrideClip: {fileID: 0}
+  - m_OriginalClip: {fileID: 7400003, guid: fa94eee224779fd478087a0594d47928, type: 2}
+    m_OverrideClip: {fileID: 0}
+  - m_OriginalClip: {fileID: 7400004, guid: fa94eee224779fd478087a0594d47928, type: 2}
+    m_OverrideClip: {fileID: 0}
+  - m_OriginalClip: {fileID: 7400000, guid: fa94eee224779fd478087a0594d47928, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 62661c191dd0fa849bcfed91f93f8eed, type: 3}
+  - m_OriginalClip: {fileID: 7400001, guid: fa94eee224779fd478087a0594d47928, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 9946fb9e3f5857c43a376f783f1f8950, type: 3}
+  - m_OriginalClip: {fileID: 7400005, guid: fa94eee224779fd478087a0594d47928, type: 2}
+    m_OverrideClip: {fileID: 0}
 --- !u!1 &1756318288
 GameObject:
   m_ObjectHideFlags: 0

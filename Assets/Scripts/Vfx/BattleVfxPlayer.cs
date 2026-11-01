@@ -269,15 +269,13 @@ public sealed partial class BattleVfxPlayer : MonoBehaviour
                 case "light_hit":
                 case "stab_hit":
                     Vector3 lightPoint = ContactPoint(cue);
-                    Spawn(ContactPrefab(cue, false), lightPoint, ContactRotation(cue),
-                        sequenceImpactScale * lightContactScale, "light_hit");
+                    PlayContactEffect(cue, lightPoint, false);
                     ContactCount++;
                     PublishContact(ContactKind.Light, lightPoint, cue);
                     break;
                 case "heavy_hit":
                     Vector3 heavyPoint = ContactPoint(cue);
-                    Spawn(ContactPrefab(cue, true), heavyPoint, ContactRotation(cue),
-                        sequenceImpactScale * heavyContactScale, "heavy_hit");
+                    PlayContactEffect(cue, heavyPoint, true);
                     ContactCount++;
                     PublishContact(ContactKind.Heavy, heavyPoint, cue);
                     break;

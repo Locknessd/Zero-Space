@@ -14,19 +14,19 @@ OcclusionCullingSettings:
 RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
-  m_Fog: 1
-  m_FogColor: {r: 0.55, g: 0.49, b: 0.43, a: 1}
+  m_Fog: 0
+  m_FogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   m_FogMode: 3
-  m_FogDensity: 0.008
+  m_FogDensity: 0.01
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.38, g: 0.4, b: 0.47, a: 1}
+  m_AmbientSkyColor: {r: 0.35, g: 0.43, b: 0.58, a: 1}
   m_AmbientEquatorColor: {r: 0.24, g: 0.29, b: 0.38, a: 1}
   m_AmbientGroundColor: {r: 0.14, g: 0.12, b: 0.16, a: 1}
   m_AmbientIntensity: 1
-  m_AmbientMode: 3
+  m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
-  m_SkyboxMaterial: {fileID: 2100000, guid: 4f8fb09240b115b4fa744d846abf86eb, type: 2}
+  m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -3057,6 +3057,11 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 6156374248246758898, guid: a3cf786b6474c5949a61c434988c2e82,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 349174466797174415, guid: a3cf786b6474c5949a61c434988c2e82,
         type: 3}
       propertyPath: ui
@@ -19778,7 +19783,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!108 &410087040
 Light:
   m_ObjectHideFlags: 0
@@ -28938,7 +28943,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &754285495
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -31016,7 +31021,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &832575519
 Transform:
   m_ObjectHideFlags: 0
@@ -44538,6 +44543,50 @@ MonoBehaviour:
       reactionDelay: 0
       receiverFloorLift: []
     grounding: {fileID: 11400000, guid: aebf436c4b8f2a344833738aa133d028, type: 2}
+    grapple: {fileID: 0}
+    grappleOutcome: 0
+    requiresExplicitSelection: 0
+  - moveName: Heavy_Eragon_Standing
+    actionDefinition: {fileID: 11400000, guid: 4dcec4d55ab6b5d48949e81a88380ddd, type: 2}
+    attackAnim: {fileID: 7400000, guid: 61a55e836defe8649901c860f089b07b, type: 2}
+    hitAnim: {fileID: 7400000, guid: ce79751190938474b9b0ab533fc8b8d8, type: 2}
+    getUpAnim: {fileID: 0}
+    attackRange: 1
+    weapon: 0
+    skill: 0
+    sourcePair:
+      attackerDriver: {fileID: 8035043399380846674, guid: d3ff4cfc98ab527acb177b539dc6c053,
+        type: 3}
+      receiverDriver: {fileID: 7504886526908891812, guid: 4a3d9385b9050006dae07a46414f20ac,
+        type: 3}
+      attack: {fileID: 7400000, guid: 61a55e836defe8649901c860f089b07b, type: 2}
+      reaction: {fileID: 7400000, guid: ce79751190938474b9b0ab533fc8b8d8, type: 2}
+      attacks: {fileID: 11400000, guid: 4d3eb6ac26c437d49a85c41f52d0744f, type: 2}
+      reactions: {fileID: 11400000, guid: 37954586ae8e36a4fb30264c4177d1ef, type: 2}
+      getUp: {fileID: 0}
+      attackerGetUp: {fileID: 0}
+      recoveryGrounding: {fileID: 0}
+      recoveryBlendSeconds: 0
+      standingRecoverySeconds: 0.2
+      standingRecoverySpacing: 1.6
+      entryBlendSeconds: 0.08
+      transferReceiverFingers: 1
+      constrainDepthAfterSpacing: 0
+      maximumAlignmentError: 0.15
+      receiverOffset: {x: 0, y: 0, z: 1}
+      receiverRotation: {x: 0, y: 0, z: 0, w: 1}
+      spacing: {fileID: 0}
+      bodySpacing: 0
+      unarmedIndex: -1
+      pepeAttacks: 1
+      cameraKey: 
+      showWeapon: 1
+      attackerWeaponPrefab: {fileID: 1674829592276342325, guid: e007666a4d4562949b2c510417de39ae,
+        type: 3}
+      attackerWeaponSocket: Character1_Reference/Character1_Hips/Character1_Spine/Character1_Spine1/Character1_Spine2/Character1_RightShoulder/Character1_RightArm/Character1_RightForeArm/Character1_RightHand
+      reactionDelay: 0
+      receiverFloorLift: []
+    grounding: {fileID: 0}
     grapple: {fileID: 0}
     grappleOutcome: 0
     requiresExplicitSelection: 0
@@ -63398,6 +63447,50 @@ MonoBehaviour:
       reactionDelay: 0
       receiverFloorLift: []
     grounding: {fileID: 11400000, guid: bd3391a119c2c7142a10b9d33c25f8f5, type: 2}
+    grapple: {fileID: 0}
+    grappleOutcome: 0
+    requiresExplicitSelection: 0
+  - moveName: Heavy_Eragon_Standing
+    actionDefinition: {fileID: 11400000, guid: fa3c3899469d3ce4fb0cc39743ce5d3e, type: 2}
+    attackAnim: {fileID: 7400000, guid: 61a55e836defe8649901c860f089b07b, type: 2}
+    hitAnim: {fileID: 7400000, guid: ce79751190938474b9b0ab533fc8b8d8, type: 2}
+    getUpAnim: {fileID: 0}
+    attackRange: 1
+    weapon: 0
+    skill: 0
+    sourcePair:
+      attackerDriver: {fileID: 7504886526908891812, guid: 4a3d9385b9050006dae07a46414f20ac,
+        type: 3}
+      receiverDriver: {fileID: 8035043399380846674, guid: d3ff4cfc98ab527acb177b539dc6c053,
+        type: 3}
+      attack: {fileID: 7400000, guid: 61a55e836defe8649901c860f089b07b, type: 2}
+      reaction: {fileID: 7400000, guid: ce79751190938474b9b0ab533fc8b8d8, type: 2}
+      attacks: {fileID: 11400000, guid: 4d3eb6ac26c437d49a85c41f52d0744f, type: 2}
+      reactions: {fileID: 11400000, guid: 37954586ae8e36a4fb30264c4177d1ef, type: 2}
+      getUp: {fileID: 0}
+      attackerGetUp: {fileID: 0}
+      recoveryGrounding: {fileID: 0}
+      recoveryBlendSeconds: 0
+      standingRecoverySeconds: 0.2
+      standingRecoverySpacing: 1.6
+      entryBlendSeconds: 0.08
+      transferReceiverFingers: 1
+      constrainDepthAfterSpacing: 0
+      maximumAlignmentError: 0.15
+      receiverOffset: {x: 0, y: 0, z: 1}
+      receiverRotation: {x: 0, y: 0, z: 0, w: 1}
+      spacing: {fileID: 0}
+      bodySpacing: 0
+      unarmedIndex: -1
+      pepeAttacks: 0
+      cameraKey: 
+      showWeapon: 1
+      attackerWeaponPrefab: {fileID: 9138130137458502082, guid: 93884c183f2df2d4db680a268ccfe9b4,
+        type: 3}
+      attackerWeaponSocket: Character1_Reference/Character1_Hips/Character1_Spine/Character1_Spine1/Character1_Spine2/Character1_RightShoulder/Character1_RightArm/Character1_RightForeArm/Character1_RightHand
+      reactionDelay: 0
+      receiverFloorLift: []
+    grounding: {fileID: 0}
     grapple: {fileID: 0}
     grappleOutcome: 0
     requiresExplicitSelection: 0
@@ -92276,6 +92369,74 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2145698995}
   m_CullTransparentMesh: 0
+--- !u!1001 &256168777
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3201469633231180038, guid: 72b636224f3fb6248aa3d3e9624d04ce,
+        type: 3}
+      propertyPath: m_Name
+      value: Original Street - brick walls and neon
+      objectReference: {fileID: 0}
+    - target: {fileID: 4918980366205061648, guid: 72b636224f3fb6248aa3d3e9624d04ce,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4918980366205061648, guid: 72b636224f3fb6248aa3d3e9624d04ce,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4918980366205061648, guid: 72b636224f3fb6248aa3d3e9624d04ce,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4918980366205061648, guid: 72b636224f3fb6248aa3d3e9624d04ce,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4918980366205061648, guid: 72b636224f3fb6248aa3d3e9624d04ce,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4918980366205061648, guid: 72b636224f3fb6248aa3d3e9624d04ce,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4918980366205061648, guid: 72b636224f3fb6248aa3d3e9624d04ce,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4918980366205061648, guid: 72b636224f3fb6248aa3d3e9624d04ce,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4918980366205061648, guid: 72b636224f3fb6248aa3d3e9624d04ce,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4918980366205061648, guid: 72b636224f3fb6248aa3d3e9624d04ce,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 72b636224f3fb6248aa3d3e9624d04ce, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -92295,3 +92456,4 @@ SceneRoots:
   - {fileID: 1590283503}
   - {fileID: 997292120}
   - {fileID: 148802415}
+  - {fileID: 256168777}
