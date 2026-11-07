@@ -3057,11 +3057,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 6156374248246758898, guid: a3cf786b6474c5949a61c434988c2e82,
-        type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 349174466797174415, guid: a3cf786b6474c5949a61c434988c2e82,
         type: 3}
       propertyPath: ui
@@ -3141,6 +3136,11 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: MemeColosseum_Stage
+      objectReference: {fileID: 0}
+    - target: {fileID: 6156374248246758898, guid: a3cf786b6474c5949a61c434988c2e82,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 9191197990802163972, guid: a3cf786b6474c5949a61c434988c2e82,
         type: 3}
@@ -11018,6 +11018,74 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1139750407}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &256168777
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3201469633231180038, guid: 72b636224f3fb6248aa3d3e9624d04ce,
+        type: 3}
+      propertyPath: m_Name
+      value: Original Street - brick walls and neon
+      objectReference: {fileID: 0}
+    - target: {fileID: 4918980366205061648, guid: 72b636224f3fb6248aa3d3e9624d04ce,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4918980366205061648, guid: 72b636224f3fb6248aa3d3e9624d04ce,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4918980366205061648, guid: 72b636224f3fb6248aa3d3e9624d04ce,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4918980366205061648, guid: 72b636224f3fb6248aa3d3e9624d04ce,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4918980366205061648, guid: 72b636224f3fb6248aa3d3e9624d04ce,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4918980366205061648, guid: 72b636224f3fb6248aa3d3e9624d04ce,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4918980366205061648, guid: 72b636224f3fb6248aa3d3e9624d04ce,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4918980366205061648, guid: 72b636224f3fb6248aa3d3e9624d04ce,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4918980366205061648, guid: 72b636224f3fb6248aa3d3e9624d04ce,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4918980366205061648, guid: 72b636224f3fb6248aa3d3e9624d04ce,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 72b636224f3fb6248aa3d3e9624d04ce, type: 3}
 --- !u!1 &256774347
 GameObject:
   m_ObjectHideFlags: 0
@@ -13327,6 +13395,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e81fe230c1a744088db532eae62f6440, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FrankRetarget.FrankCinematicCamera
+  fixedBattleView: 0
+  fixedViewEuler: {x: 6, y: 180, z: 0}
+  fixedFocusOffset: {x: 0, y: 1.8, z: 0}
+  fixedViewDistance: 6.8
+  fixedFieldOfView: 42
+  fixedFollowSeconds: 0.16
+  streetStage: {fileID: 0}
   tester: {fileID: 0}
   battle: {fileID: 1096794216}
   battleIdleDistance: 5
@@ -39530,6 +39605,68 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 935731658}
   m_CullTransparentMesh: 0
+--- !u!1 &946846996
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 946846998}
+  - component: {fileID: 946846997}
+  m_Layer: 0
+  m_Name: LiveKitPublisher
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &946846997
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 946846996}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6303b81a42192849991b3458e9c98ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LiveKitPublisher
+  serverUrl: ws://127.0.0.1:7880
+  roomName: unity-local-test
+  accessToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJkZXZrZXkiLCJzdWIiOiJ1bml0eS11bml0eS1sb2NhbC10ZXN0IiwibmJmIjoxNzkzOTA4MTM0LCJleHAiOjE3OTM5MTUzNDQsInZpZGVvIjp7InJvb21Kb2luIjp0cnVlLCJyb29tIjoidW5pdHktbG9jYWwtdGVzdCIsImNhblB1Ymxpc2giOnRydWUsImNhblN1YnNjcmliZSI6ZmFsc2UsImNhblB1Ymxpc2hEYXRhIjpmYWxzZSwiY2FuUHVibGlzaFNvdXJjZXMiOlsiY2FtZXJhIl19fQ.PZ5D00ahesQ5xqAOnKR_Jn1PvfcrMWjIdz80COCfXXQ
+  tokenEndpoint: 
+  publisherIdentity: 
+  readEnvironmentVariables: 1
+  streamCamera: {fileID: 330585545}
+  videoResolution: {x: 1280, y: 960}
+  framesPerSecond: 60
+  bitrateKbps: 2000
+  codec: 0
+  autoConnect: 1
+  autoReconnect: 1
+  operationTimeoutSeconds: 30
+  sdkReconnectTimeoutSeconds: 30
+  initialReconnectDelaySeconds: 1
+  maxReconnectDelaySeconds: 30
+  maxReconnectAttempts: 10
+--- !u!4 &946846998
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 946846996}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &954599889
 GameObject:
   m_ObjectHideFlags: 0
@@ -92369,74 +92506,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2145698995}
   m_CullTransparentMesh: 0
---- !u!1001 &256168777
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 3201469633231180038, guid: 72b636224f3fb6248aa3d3e9624d04ce,
-        type: 3}
-      propertyPath: m_Name
-      value: Original Street - brick walls and neon
-      objectReference: {fileID: 0}
-    - target: {fileID: 4918980366205061648, guid: 72b636224f3fb6248aa3d3e9624d04ce,
-        type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4918980366205061648, guid: 72b636224f3fb6248aa3d3e9624d04ce,
-        type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4918980366205061648, guid: 72b636224f3fb6248aa3d3e9624d04ce,
-        type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4918980366205061648, guid: 72b636224f3fb6248aa3d3e9624d04ce,
-        type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4918980366205061648, guid: 72b636224f3fb6248aa3d3e9624d04ce,
-        type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4918980366205061648, guid: 72b636224f3fb6248aa3d3e9624d04ce,
-        type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4918980366205061648, guid: 72b636224f3fb6248aa3d3e9624d04ce,
-        type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4918980366205061648, guid: 72b636224f3fb6248aa3d3e9624d04ce,
-        type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4918980366205061648, guid: 72b636224f3fb6248aa3d3e9624d04ce,
-        type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4918980366205061648, guid: 72b636224f3fb6248aa3d3e9624d04ce,
-        type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 72b636224f3fb6248aa3d3e9624d04ce, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -92457,3 +92526,4 @@ SceneRoots:
   - {fileID: 997292120}
   - {fileID: 148802415}
   - {fileID: 256168777}
+  - {fileID: 946846998}

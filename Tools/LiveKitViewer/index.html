@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kiểm tra stream Unity · LiveKit</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/livekit-client.umd.min.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">UNITY → LIVEKIT → TRÌNH DUYỆT</p>
+      <h1>Kiểm tra stream trận đấu</h1>
+      <p>Xem video trực tiếp từ Unity. Chưa cần tích hợp website hoặc Backend token.</p>
+    </header>
+    <section id="local-setup" hidden aria-labelledby="setup-title">
+      <h2 id="setup-title">1. Cấu hình Unity cho phiên test local này</h2>
+      <p>Trong BattleScene, chọn LiveKitPublisher, điền các giá trị dưới đây rồi lưu scene.</p>
+      <div class="grid">
+        <label>Server Url
+          <input id="unity-url" readonly>
+        </label>
+        <label>Room Name
+          <input id="unity-room" readonly>
+        </label>
+      </div>
+      <label>Access Token cho Unity
+        <input id="unity-token" type="password" readonly autocomplete="off">
+      </label>
+      <button id="copy-publisher" type="button">Copy token Unity</button>
+      <p id="copy-status" class="hint" aria-live="polite"></p>
+      <p class="hint">Để Token Endpoint trống, bật Auto Connect. Token của phiên test có hạn 2 giờ.</p>
+      <p>Mở lại LoadingScene và nhấn Play như bình thường. Khi vào trận đấu, giữ tab Game đang hiển thị.</p>
+    </section>
+    <section aria-labelledby="connection-title">
+      <h2 id="connection-title">Kết nối người xem</h2>
+      <form id="connect-form">
+        <label>LiveKit Server URL
+          <input id="server-url" type="text" required autocomplete="off" spellcheck="false">
+        </label>
+        <label>Token người xem
+          <input id="viewer-token" type="password" required autocomplete="off" spellcheck="false">
+        </label>
+        <label>Tên video track
+          <input id="track-name" value="battle-camera" required spellcheck="false">
+        </label>
+        <div class="actions">
+          <button id="connect" type="submit">Kết nối xem</button>
+          <button id="disconnect" type="button" class="secondary" disabled>Ngắt kết nối</button>
+        </div>
+      </form>
+      <p id="status" role="status" aria-live="polite">Chưa kết nối.</p>
+      <p id="error" role="alert" hidden></p>
+    </section>
+    <section class="player" aria-label="Video từ Unity">
+      <video id="video" autoplay muted playsinline controls></video>
+      <p id="video-status">Chưa nhận khung hình video.</p>
+      <dl class="grid">
+        <div><dt>Room thực tế</dt><dd id="room">—</dd></div>
+        <div><dt>Publisher / track</dt><dd id="publisher">—</dd></div>
+        <div><dt>Kích thước video</dt><dd id="resolution">—</dd></div>
+        <div><dt>Khung hình đã giải mã</dt><dd id="frames">0</dd></div>
+      </dl>
+    </section>
+    <footer>
+      <p>“Đã vào phòng” chỉ xác nhận kết nối LiveKit. Video và bộ đếm khung hình tăng mới xác nhận đang nhận hình.</p>
+      <p>Luồng khởi động trận đấu qua Backend vẫn hoạt động như trước; trang này chỉ xem video.</p>
+    </footer>
+  </main>
+</body>
+</html>

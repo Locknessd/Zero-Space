@@ -1,0 +1,81 @@
+LiveKit publisher validation — 2026-11-05
+
+Environment
+Unity 6000.4.0f1, Windows Editor, LiveKit package metadata 2.1.1, native FFI tag v0.13.2.
+Linux player build support is not installed on this workstation.
+
+Compilation
+The main Unity project completed a Tundra script build during integration.
+The final SDK patch, publisher and Editor tools were also compiled with this installation's
+Unity Roslyn compiler and real project response files/references. No C# errors.
+Publisher compilation with Windows Standalone and Linux Standalone defines passed.
+Existing SDK/project deprecation warnings remain; unrelated files were not rewritten.
+This is not a completed Windows/Linux player build or a Unity Play Mode test.
+
+Managed offline checks — PASS
+15 assertions passed against the compiled publisher and the patched real SDK assembly:
+- Accept matching room and camera publish grant.
+- Reject malformed JWT, mismatched room, subscriber token, expired JWT and wrong publish source.
+- Verify actual SDK VideoEncoding contains 2,000,000 bits/s and 60 FPS.
+- Verify simulcast disabled and actual VP8/H264 enum values.
+- Verify exponential backoff at 1, 2, 16 and the 30-second cap, including a very large retry count.
+- Verify offline state does not report connected or publishing.
+- Verify both failed and malformed SDK publish callbacks lacking Publication complete as errors
+  without throwing NullReferenceException.
+These fixtures do not contact any room and are not usable connection credentials.
+
+Not executed / not verified
+- Unity Editor GPU letterbox/capture and native LocalVideoTrack creation/cleanup checks.
+  The open Editor stalled during domain reload; an isolated temporary Unity Editor also spent
+  an extended time in import/compilation before tests ran. Only that temporary process was stopped.
+  The user's original Editor was not force-closed and scenes were not saved or replaced.
+  Run Tools > Streaming > Validate LiveKit Publisher (Offline) after the Editor is ready.
+- Join/publish acknowledgement on the VPS, live network loss/recovery and multiple web viewers:
+  actual server URL and publisher/subscriber credentials were not supplied.
+- Sustained 60 FPS, visual orientation/colors and end-to-end latency on deployment hardware.
+
+Preservation
+Git diff checks show no changes to GameManager.cs, WebSocketManager.cs,
+BattleScene.unity, BattleImageScene.unity or BattleStreetScene.unity.
+Scene integration is provided by the Add LiveKit Publisher to Active Scene menu; no scene was auto-edited.
+All serialized server URL, room, token and endpoint defaults remain empty.
+
+SDK patch to retain on upgrade
+Assets/client-sdk-unity-main/Runtime/Scripts/Core/Participant.cs:
+PublishTrackInstruction.OnPublish rejects missing publication and completes after publication state is installed.
+No SDK API signatures were changed.
+
+Local viewer tool verification — 2026-11-05
+Tools/LiveKitViewer now supplies a real loopback LiveKit Server and browser subscriber.
+The PowerShell files parsed successfully; HTTP page/session responses were verified.
+Chrome headless checks against LiveKit Server 1.13.11 and JS SDK 2.23.0 passed:
+- Authenticate a subscriber using a token produced locally, with no FE/BE integration.
+- Keep video/frame state empty when a room has no publisher.
+- Receive actual WebRTC frames from an explicitly synthetic canvas publisher, with measured dimensions.
+- Join a second viewer later without disconnecting the first viewer.
+- Clear stale frames when the publisher leaves and reset controls after explicit disconnect.
+This verifies the test viewer/server path, not Unity camera capture or VPS deployment.
+The temporary QA browser, viewer server and LiveKit Server were stopped after verification.
+
+Loading-flow scene repair — 2026-11-06
+The user's configured publisher was present in BattleScene, but LoadingScene loads BattleStreetScene.
+Added one publisher GameObject/component/Transform to BattleStreetScene using those existing settings.
+Its camera reference resolves to BattleStreetScene's Main Camera. The copied token granted camera publishing
+in unity-local-test and was still valid during inspection. No credentials were printed by the repair.
+Verified unique object IDs and the new SceneRoots reference. Removing the three inserted YAML documents
+and root reference reproduces the original target scene text exactly. A backup is in Temp/LiveKitPublisherFix.
+The active Play session must be restarted from LoadingScene to load the repaired scene asset.
+This repair does not claim that the running Unity session has connected or delivered video yet.
+
+Vertical orientation correction — 2026-11-06
+Added publisher Inspector option Flip Video Vertically, enabled by default for the observed capture path.
+The output texture copy reverses only source Y coordinates before the SDK's existing readback step.
+No camera transform, game simulation or browser CSS was changed.
+The runtime compiled with the real SDK under Windows and Linux Standalone defines; Editor tools compiled too.
+The full project Unity script build also completed successfully.
+Offline GPU validation ran in Unity on Direct3D11 using an asymmetric four-color RenderTexture pattern.
+Reading the actual SDK NativeArray confirmed that enabled compensation exchanges top/bottom sample rows
+and preserves the left/right columns. This verifies the corrective vertical inversion, without assuming
+that a Texture2D's pixel-index convention is the same as the displayed Game View's orientation.
+Report: Temp/LiveKitPublisherOrientation.txt.
+Not reverified in this check: browser playback of the real battle or orientation on other graphics backends.

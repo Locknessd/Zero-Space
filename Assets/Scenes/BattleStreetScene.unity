@@ -64530,6 +64530,68 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2145698995}
   m_CullTransparentMesh: 0
+--- !u!1 &946846996
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 946846998}
+  - component: {fileID: 946846997}
+  m_Layer: 0
+  m_Name: LiveKitPublisher
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &946846997
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 946846996}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6303b81a42192849991b3458e9c98ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LiveKitPublisher
+  serverUrl: ws://127.0.0.1:7880
+  roomName: unity-local-test
+  accessToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJkZXZrZXkiLCJzdWIiOiJ1bml0eS11bml0eS1sb2NhbC10ZXN0IiwibmJmIjoxNzkzOTA4MTM0LCJleHAiOjE3OTM5MTUzNDQsInZpZGVvIjp7InJvb21Kb2luIjp0cnVlLCJyb29tIjoidW5pdHktbG9jYWwtdGVzdCIsImNhblB1Ymxpc2giOnRydWUsImNhblN1YnNjcmliZSI6ZmFsc2UsImNhblB1Ymxpc2hEYXRhIjpmYWxzZSwiY2FuUHVibGlzaFNvdXJjZXMiOlsiY2FtZXJhIl19fQ.PZ5D00ahesQ5xqAOnKR_Jn1PvfcrMWjIdz80COCfXXQ
+  tokenEndpoint: 
+  publisherIdentity: 
+  readEnvironmentVariables: 1
+  streamCamera: {fileID: 330585545}
+  videoResolution: {x: 1280, y: 960}
+  framesPerSecond: 60
+  bitrateKbps: 2000
+  codec: 0
+  autoConnect: 1
+  autoReconnect: 1
+  operationTimeoutSeconds: 30
+  sdkReconnectTimeoutSeconds: 30
+  initialReconnectDelaySeconds: 1
+  maxReconnectDelaySeconds: 30
+  maxReconnectAttempts: 10
+--- !u!4 &946846998
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 946846996}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -64546,3 +64608,4 @@ SceneRoots:
   - {fileID: 1634512777}
   - {fileID: 754285496}
   - {fileID: 185475657}
+  - {fileID: 946846998}
