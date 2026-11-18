@@ -1,0 +1,823 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3feaf37395c4434aa3de7261e2b65844, type: 3}
+  m_Name: ApprovedHudSkin
+  m_EditorClassIdentifier: Assembly-CSharp::BomApprovedHudSkin
+  sprites:
+  - key: avatar_frame_left
+    sprite: {fileID: 21300000, guid: aa3f812112f63314e8b2329cec54f05c, type: 3}
+    logicalSize: {x: 176, y: 176}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: avatar_frame_right
+    sprite: {fileID: 21300000, guid: 34337664f6fab5d4595ba3eb7dd3cb19, type: 3}
+    logicalSize: {x: 176, y: 176}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: avatar_mask
+    sprite: {fileID: 21300000, guid: 1a0eed26a71de204aa05175506562bca, type: 3}
+    logicalSize: {x: 176, y: 176}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: nameplate_left
+    sprite: {fileID: 21300000, guid: eb69f961853646148865e344b6e406ab, type: 3}
+    logicalSize: {x: 600, y: 52}
+    textRect:
+      serializedVersion: 2
+      x: 50
+      y: 7
+      width: 495
+      height: 38
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: rescues_chip_left
+    sprite: {fileID: 21300000, guid: ceb273b785495174cb5319d83f6bd753, type: 3}
+    logicalSize: {x: 176, y: 44}
+    textRect:
+      serializedVersion: 2
+      x: 43
+      y: 6
+      width: 115
+      height: 32
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: nameplate_right
+    sprite: {fileID: 21300000, guid: a05f60570a654c44ca5ff46484bda00b, type: 3}
+    logicalSize: {x: 600, y: 52}
+    textRect:
+      serializedVersion: 2
+      x: 50
+      y: 7
+      width: 495
+      height: 38
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: rescues_chip_right
+    sprite: {fileID: 21300000, guid: 47539eb82e91eea43b181955336f9474, type: 3}
+    logicalSize: {x: 176, y: 44}
+    textRect:
+      serializedVersion: 2
+      x: 43
+      y: 6
+      width: 115
+      height: 32
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: turn_panel_center
+    sprite: {fileID: 21300000, guid: 5667aa41c1f96894ea6898cc7203808d, type: 3}
+    logicalSize: {x: 216, y: 64}
+    textRect:
+      serializedVersion: 2
+      x: 24
+      y: 11
+      width: 168
+      height: 44
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: rescue_heart
+    sprite: {fileID: 21300000, guid: e14dc4d8a8b51544a8e49454013ca9db, type: 3}
+    logicalSize: {x: 28, y: 28}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: hp_bg
+    sprite: {fileID: 21300000, guid: 19adf8f859eed98419863fec1b80ec61, type: 3}
+    logicalSize: {x: 600, y: 56}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 12
+      y: 8
+      width: 576
+      height: 40
+  - key: hp_frame_left
+    sprite: {fileID: 21300000, guid: 66f8375f0d1c68e4f841f6cb768bdf22, type: 3}
+    logicalSize: {x: 600, y: 56}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 12
+      y: 8
+      width: 576
+      height: 40
+  - key: hp_frame_right
+    sprite: {fileID: 21300000, guid: ef48d752c8ba67245aa7f0f81fbeeb86, type: 3}
+    logicalSize: {x: 600, y: 56}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 12
+      y: 8
+      width: 576
+      height: 40
+  - key: hp_fill_left
+    sprite: {fileID: 21300000, guid: 18107b8d33d500a4381eb96fe2aa6950, type: 3}
+    logicalSize: {x: 600, y: 56}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 12
+      y: 8
+      width: 576
+      height: 40
+  - key: hp_fill_right
+    sprite: {fileID: 21300000, guid: b1e000601e0d24c4e81208a5b5fba8f7, type: 3}
+    logicalSize: {x: 600, y: 56}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 12
+      y: 8
+      width: 576
+      height: 40
+  - key: shield_bg
+    sprite: {fileID: 21300000, guid: 47f4ce38ed3a7a24a8043b935abc3e06, type: 3}
+    logicalSize: {x: 280, y: 44}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 10
+      y: 7
+      width: 260
+      height: 30
+  - key: shield_frame_left
+    sprite: {fileID: 21300000, guid: 9d0ccf871ade4994db1ce6f5648a97c9, type: 3}
+    logicalSize: {x: 280, y: 44}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 10
+      y: 7
+      width: 260
+      height: 30
+  - key: shield_frame_right
+    sprite: {fileID: 21300000, guid: 0f0ea12127a7e6249b1557201a964fad, type: 3}
+    logicalSize: {x: 280, y: 44}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 10
+      y: 7
+      width: 260
+      height: 30
+  - key: shield_fill_blue
+    sprite: {fileID: 21300000, guid: d0df7b34b7c9dd445b46ecaf977eb516, type: 3}
+    logicalSize: {x: 280, y: 44}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 10
+      y: 7
+      width: 260
+      height: 30
+  - key: ult_bg
+    sprite: {fileID: 21300000, guid: 9b8569da5c94f224598607a61afe6c61, type: 3}
+    logicalSize: {x: 308, y: 44}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 10
+      y: 7
+      width: 288
+      height: 30
+  - key: ult_frame_left
+    sprite: {fileID: 21300000, guid: e048f5c758e79134781624b5751b14bd, type: 3}
+    logicalSize: {x: 308, y: 44}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 10
+      y: 7
+      width: 288
+      height: 30
+  - key: ult_frame_right
+    sprite: {fileID: 21300000, guid: c0157a25afb02654ca4d04df8bb3cd83, type: 3}
+    logicalSize: {x: 308, y: 44}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 10
+      y: 7
+      width: 288
+      height: 30
+  - key: ult_fill_yellow
+    sprite: {fileID: 21300000, guid: b50a3f9f3c6868544885fecaaa7e5732, type: 3}
+    logicalSize: {x: 308, y: 44}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 10
+      y: 7
+      width: 288
+      height: 30
+  - key: ult_ready_highlight
+    sprite: {fileID: 21300000, guid: a426f0535228e014ca40c1056e84e32f, type: 3}
+    logicalSize: {x: 308, y: 44}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 10
+      y: 7
+      width: 288
+      height: 30
+  - key: buff_chip
+    sprite: {fileID: 21300000, guid: 1762dbdc9d8d2dd43ae96e89bf3a44a6, type: 3}
+    logicalSize: {x: 400, y: 64}
+    textRect:
+      serializedVersion: 2
+      x: 63
+      y: 10
+      width: 318
+      height: 44
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: debuff_chip
+    sprite: {fileID: 21300000, guid: 3141ecd9a2ac3af40917a4363180b5c7, type: 3}
+    logicalSize: {x: 400, y: 64}
+    textRect:
+      serializedVersion: 2
+      x: 63
+      y: 10
+      width: 318
+      height: 44
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: neutral_chip
+    sprite: {fileID: 21300000, guid: dcc659060b7ed1b4fa1c28e142da69e1, type: 3}
+    logicalSize: {x: 400, y: 64}
+    textRect:
+      serializedVersion: 2
+      x: 63
+      y: 10
+      width: 318
+      height: 44
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: weakened
+    sprite: {fileID: 21300000, guid: d5e85fb74482c9e449d2a32283a87dce, type: 3}
+    logicalSize: {x: 64, y: 64}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: vulnerable
+    sprite: {fileID: 21300000, guid: 1ac6bf672ba17664a8c7bbf765adc122, type: 3}
+    logicalSize: {x: 64, y: 64}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: healing_reduced
+    sprite: {fileID: 21300000, guid: 64517b9951e1dc94eadbd6b1399edc39, type: 3}
+    logicalSize: {x: 64, y: 64}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: burning
+    sprite: {fileID: 21300000, guid: 109bb11f779df05499b401d67912e3dd, type: 3}
+    logicalSize: {x: 64, y: 64}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: poisoned
+    sprite: {fileID: 21300000, guid: 70ce49175a4395a4e8d7d36d82ca9011, type: 3}
+    logicalSize: {x: 64, y: 64}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: bleeding
+    sprite: {fileID: 21300000, guid: ca3c86bf2e2c37c43a20aa489bbddb26, type: 3}
+    logicalSize: {x: 64, y: 64}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: armor_broken
+    sprite: {fileID: 21300000, guid: 60b0ac27c3d846d479192c8fda12c4b2, type: 3}
+    logicalSize: {x: 64, y: 64}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: armor_pierced
+    sprite: {fileID: 21300000, guid: 678d6219cdc37d24f8ba245e83d7aca4, type: 3}
+    logicalSize: {x: 64, y: 64}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: shield_broken
+    sprite: {fileID: 21300000, guid: 519df749b2b08c049b7b61ec4a7078b4, type: 3}
+    logicalSize: {x: 64, y: 64}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: energy_drained
+    sprite: {fileID: 21300000, guid: 3edd9c9d863eeb14ca81d3adc8b4ee90, type: 3}
+    logicalSize: {x: 64, y: 64}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: energy_gained
+    sprite: {fileID: 21300000, guid: b11acabe020ee92459e296a62f771612, type: 3}
+    logicalSize: {x: 64, y: 64}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: crit_boost
+    sprite: {fileID: 21300000, guid: ab81ceb3ef0e20c479e9eef2842729a3, type: 3}
+    logicalSize: {x: 64, y: 64}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: critical_hit
+    sprite: {fileID: 21300000, guid: ce861b7dc8cd7ec49abb6de8c3c8fb67, type: 3}
+    logicalSize: {x: 64, y: 64}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: blind
+    sprite: {fileID: 21300000, guid: cb0816514123bb64da3cc2d77a804704, type: 3}
+    logicalSize: {x: 64, y: 64}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: healed
+    sprite: {fileID: 21300000, guid: cdd9d451d42af0d47bbd4665a11be673, type: 3}
+    logicalSize: {x: 64, y: 64}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: shield_gained
+    sprite: {fileID: 21300000, guid: 7fe316ce13c199f4698a8c8d43a735ec, type: 3}
+    logicalSize: {x: 64, y: 64}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: revived
+    sprite: {fileID: 21300000, guid: f946227df1da5c24da3f6b7e284678f8, type: 3}
+    logicalSize: {x: 64, y: 64}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: ultimate_ready
+    sprite: {fileID: 21300000, guid: 7a3b04d6e8c695b4381c374b81ca3ba9, type: 3}
+    logicalSize: {x: 64, y: 64}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: stunned
+    sprite: {fileID: 21300000, guid: e507d33e84508c14c8511884dfbbc397, type: 3}
+    logicalSize: {x: 64, y: 64}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: miss
+    sprite: {fileID: 21300000, guid: 59e3c16f060358549b2f0bd7880fc713, type: 3}
+    logicalSize: {x: 64, y: 64}
+    textRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: notice_neutral
+    sprite: {fileID: 21300000, guid: 30b6ae073cfab9c429c7a272728905d9, type: 3}
+    logicalSize: {x: 640, y: 80}
+    textRect:
+      serializedVersion: 2
+      x: 70
+      y: 12
+      width: 495
+      height: 54
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: notice_win_left
+    sprite: {fileID: 21300000, guid: fc7d94351cb79f449ab86592030c1545, type: 3}
+    logicalSize: {x: 640, y: 80}
+    textRect:
+      serializedVersion: 2
+      x: 70
+      y: 12
+      width: 495
+      height: 54
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: notice_win_right
+    sprite: {fileID: 21300000, guid: 300d47253b6ebed459f97bf8ea27fa8e, type: 3}
+    logicalSize: {x: 640, y: 80}
+    textRect:
+      serializedVersion: 2
+      x: 70
+      y: 12
+      width: 495
+      height: 54
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: notice_danger
+    sprite: {fileID: 21300000, guid: 35ffc857f4219de41b48bebbc98fce69, type: 3}
+    logicalSize: {x: 640, y: 80}
+    textRect:
+      serializedVersion: 2
+      x: 70
+      y: 12
+      width: 495
+      height: 54
+    fillRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  factionFillShader: {fileID: 4800000, guid: a73bdbe729a648f387704b1ef3bc6d06, type: 3}
+  schemaVersion: 2
+  font: {fileID: 12800000, guid: e3265ab4bf004d28a9537516768c1c75, type: 3}
+  statusBottomInset: 128
+  avatar:
+    serializedVersion: 2
+    x: 28
+    y: 24
+    width: 176
+    height: 176
+  nameplate:
+    serializedVersion: 2
+    x: 220
+    y: 24
+    width: 600
+    height: 52
+  hp:
+    serializedVersion: 2
+    x: 220
+    y: 84
+    width: 600
+    height: 56
+  shield:
+    serializedVersion: 2
+    x: 220
+    y: 148
+    width: 280
+    height: 44
+  ultimate:
+    serializedVersion: 2
+    x: 512
+    y: 148
+    width: 308
+    height: 44
+  rescues:
+    serializedVersion: 2
+    x: 28
+    y: 208
+    width: 176
+    height: 44
+  condition:
+    serializedVersion: 2
+    x: 220
+    y: 200
+    width: 600
+    height: 44
+  turn:
+    serializedVersion: 2
+    x: 852
+    y: 24
+    width: 216
+    height: 64
+  notice:
+    serializedVersion: 2
+    x: 640
+    y: 272
+    width: 640
+    height: 80

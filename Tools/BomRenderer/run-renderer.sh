@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+renderer_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+cd "$renderer_dir"
+config_path="${BOM_RENDERER_ENV:-$renderer_dir/renderer.env}"
+source "$renderer_dir/load-renderer-env.sh"
+bom_load_renderer_env "$config_path"
+export BOM_RENDERER_MODE=1
+# This unattended renderer needs no IME. Avoid SDL's Fcitx init dereferencing a missing D-Bus context.
+if [[ "${BOM_RENDERER_DISABLE_IME:-1}" == 1 ]]; then
+  export SDL_IM_MODULE=none
+  export XMODIFIERS='@im=none'
+fi
+export BOM_SOCKET_URL="${BOM_SOCKET_URL:-https://bom.0space.ai}"
+export LIVEKIT_TOKEN_ENDPOINT="${LIVEKIT_TOKEN_ENDPOINT:-https://bom.0space.ai/api/livekit/publisher-token}"
+export BOM_RENDERER_QUALITY="${BOM_RENDERER_QUALITY:-high}"
+export BOM_ADAPTIVE_RENDER_SCALE="${BOM_ADAPTIVE_RENDER_SCALE:-1}"
+export LIVEKIT_VIDEO_WIDTH="${LIVEKIT_VIDEO_WIDTH:-2560}"
+export LIVEKIT_VIDEO_HEIGHT="${LIVEKIT_VIDEO_HEIGHT:-1440}"
+export LIVEKIT_VIDEO_FPS="${LIVEKIT_VIDEO_FPS:-60}"
+export LIVEKIT_VIDEO_BITRATE_KBPS="${LIVEKIT_VIDEO_BITRATE_KBPS:-12000}"
+export LIVEKIT_VIDEO_CODEC="${LIVEKIT_VIDEO_CODEC:-H264}"
+export LIVEKIT_VIDEO_ENCODER="${LIVEKIT_VIDEO_ENCODER:-NVENC}"
+export LIVEKIT_REQUIRE_HARDWARE="${LIVEKIT_REQUIRE_HARDWARE:-1}"
+export BOM_HUD_BOTTOM_INSET="${BOM_HUD_BOTTOM_INSET:-128}"
+export LIVEKIT_AUDIO_ENABLED="${LIVEKIT_AUDIO_ENABLED:-1}"
+export LIVEKIT_READBACK_RING_SIZE="${LIVEKIT_READBACK_RING_SIZE:-8}"
+export LIVEKIT_MAX_FRAME_AGE_MS="${LIVEKIT_MAX_FRAME_AGE_MS:-150}"
+export LIVEKIT_MAX_RECONNECT_ATTEMPTS="${LIVEKIT_MAX_RECONNECT_ATTEMPTS:-0}"
+export LIVEKIT_MAX_RECONNECT_DELAY_SECONDS="${LIVEKIT_MAX_RECONNECT_DELAY_SECONDS:-15}"
+# Auto uses three custom layers only when the matching native extension is installed.
+export LIVEKIT_VIDEO_SIMULCAST="${LIVEKIT_VIDEO_SIMULCAST:-auto}"
+if [[ -z "${BOM_RENDERER_TOKEN:-}" ]]; then unset BOM_RENDERER_TOKEN; fi
+if [[ -z "${RENDERER_TOKEN:-}" ]]; then unset RENDERER_TOKEN; fi
+if [[ -z "${BOM_RENDERER_TOKEN:-${RENDERER_TOKEN:-}}" && ! -f "$renderer_dir/BomRenderer.local.json" ]]; then
+  echo "Missing renderer credential. Set BOM_RENDERER_TOKEN in renderer.env or use a local JSON config." >&2
+  exit 1
+fi
+if [[ -z "${DISPLAY:-}" ]]; then
+  echo "Missing DISPLAY. Start a GPU-backed X11 display and configure DISPLAY/XAUTHORITY for this user." >&2
+  exit 1
+fi
+if [[ ! -x "$renderer_dir/BomRenderer.x86_64" ]]; then
+  echo "Missing executable BomRenderer.x86_64. Upload the complete Linux player build and chmod +x it." >&2
+  exit 1
+fi
+for argument in "$@"; do
+  if [[ "$argument" == "-nographics" || "$argument" == "-nosound" || "$argument" == "-quit" ]]; then
+    echo "This renderer requires graphics, game audio and a persistent player; refused incompatible flag." >&2
+    exit 1
+  fi
+done
+if ! command -v flock >/dev/null 2>&1; then
+  echo "Install util-linux (flock) to enforce a single renderer instance." >&2
+  exit 1
+fi
+exec 9>"$renderer_dir/renderer.lock"
+if ! flock -n 9; then
+  echo "Another renderer already owns this build directory." >&2
+  exit 1
+fi
+mkdir -p "$renderer_dir/logs"
+printf '[BOM launch] target=%sx%s fps=%s bitrateKbps=%s codec=%s requestedEncoder=%s; not verified yet\n' \
+  "$LIVEKIT_VIDEO_WIDTH" "$LIVEKIT_VIDEO_HEIGHT" "$LIVEKIT_VIDEO_FPS" "$LIVEKIT_VIDEO_BITRATE_KBPS" \
+  "$LIVEKIT_VIDEO_CODEC" "$LIVEKIT_VIDEO_ENCODER"
+player=("$renderer_dir/BomRenderer.x86_64" -force-glcore
+  -screen-width "${LIVEKIT_VIDEO_WIDTH:-1280}"
+  -screen-height "${LIVEKIT_VIDEO_HEIGHT:-720}" -screen-fullscreen 0
+  -logFile "$renderer_dir/logs/Player.log")
+if [[ "${BOM_RENDERER_USE_VIRTUALGL:-0}" == 1 ]]; then
+  if ! command -v vglrun >/dev/null 2>&1 || [[ -z "${BOM_RENDERER_VGL_DISPLAY:-}" ]]; then
+    echo "Configure vglrun and BOM_RENDERER_VGL_DISPLAY after validating the actual NVIDIA GL/EGL display." >&2
+    exit 1
+  fi
+  exec vglrun -d "$BOM_RENDERER_VGL_DISPLAY" "${player[@]}" "$@"
+fi
+exec "${player[@]}" "$@"

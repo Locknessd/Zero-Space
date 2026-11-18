@@ -1,0 +1,233 @@
+using System;
+using System.Globalization;
+using LiveKit.Proto;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+public sealed partial class LiveKitPublisher
+{
+    public enum StreamingPreset { Custom, HD720p30, HD720p60, FullHD1080p60, QHD1440p60 }
+    [Header("Renderer performance")]
+    [SerializeField] private StreamingPreset streamingPreset = StreamingPreset.QHD1440p60;
+    [SerializeField] private VideoEncoderBackend encoderBackend = VideoEncoderBackend.EncoderBackendNvenc;
+    [SerializeField] private bool manageRenderFrameRate = true;
+    [SerializeField] private bool requireHardwareRendering = true;
+    [Tooltip("Enforce an actual NVIDIA H264 encoder from WebRTC statistics, not the requested name.")]
+    [SerializeField] private bool requireHardwareEncoding = true;
+    [Range(2, 8)] [SerializeField] private int readbackRingSize = 8;
+    [Min(20)] [SerializeField] private float maxVideoFrameAgeMilliseconds = 150;
+    [Min(2)] [SerializeField] private float performanceLogInterval = 5;
+    [SerializeField] private bool collectFrameTimings = true;
+    private long _busyDrops;
+    private long _scheduleDrops;
+    private double _nextPerformanceLog;
+    private double _performanceWindow;
+    private int _previousRenderFrames;
+    private int _previousCollections;
+    private long _previousCaptured;
+    private long _previousSubmitted;
+    private long _previousReadbacks;
+    private double _previousReadbackMs;
+    private double _previousReadbackBlockingMs;
+    private double _captureCopyMilliseconds;
+    private double _previousCaptureCopyMilliseconds;
+    private double _maxCaptureCopyMilliseconds;
+    private double _previousSubmissionMs;
+    private double _previousCaptureToSubmitMs;
+    private double _maxFrameIntervalMs;
+    private int _originalTargetFps;
+    private int _originalVSync;
+    private bool _ownsFrameSettings;
+    private readonly FrameTiming[] _frameTimings = new FrameTiming[1];
+
+    private void ApplyStreamingProfile()
+    {
+        if (streamingPreset != StreamingPreset.Custom)
+        {
+            videoResolution = streamingPreset == StreamingPreset.QHD1440p60 ? new Vector2Int(2560, 1440) :
+                streamingPreset == StreamingPreset.FullHD1080p60 ? new Vector2Int(1920, 1080) : new Vector2Int(1280, 720);
+            framesPerSecond = streamingPreset == StreamingPreset.HD720p30 ? 30 : 60;
+            if (streamingPreset == StreamingPreset.QHD1440p60) bitrateKbps = 12000;
+        }
+        if (BomRendererSettings.Enabled && BomRendererQuality.HighRequested)
+        {
+            videoResolution = new Vector2Int(2560, 1440);
+            framesPerSecond = 60;
+            bitrateKbps = 12000;
+            codec = PublisherCodec.H264;
+            collectFrameTimings = true;
+        }
+        if (readEnvironmentVariables)
+        {
+            maxReconnectAttempts = ReadInteger("LIVEKIT_MAX_RECONNECT_ATTEMPTS", maxReconnectAttempts, 0, 100000);
+            maxReconnectDelaySeconds = ReadInteger("LIVEKIT_MAX_RECONNECT_DELAY_SECONDS",
+                (int)maxReconnectDelaySeconds, 1, 300);
+            videoResolution.x = ReadInteger("LIVEKIT_VIDEO_WIDTH", videoResolution.x, 2, 7680);
+            videoResolution.y = ReadInteger("LIVEKIT_VIDEO_HEIGHT", videoResolution.y, 2, 4320);
+            framesPerSecond = ReadInteger("LIVEKIT_VIDEO_FPS", framesPerSecond, 1, 60);
+            bitrateKbps = ReadInteger("LIVEKIT_VIDEO_BITRATE_KBPS", bitrateKbps, 100, 50000);
+            string requestedCodec = Environment.GetEnvironmentVariable("LIVEKIT_VIDEO_CODEC");
+            if (Enum.TryParse(requestedCodec, true, out PublisherCodec selectedCodec)) codec = selectedCodec;
+            string requestedEncoder = Environment.GetEnvironmentVariable("LIVEKIT_VIDEO_ENCODER");
+            requestedEncoder = requestedEncoder?.Trim().ToUpperInvariant();
+            if (requestedEncoder == "NVENC") encoderBackend = VideoEncoderBackend.EncoderBackendNvenc;
+            else if (requestedEncoder == "SOFTWARE") encoderBackend = VideoEncoderBackend.EncoderBackendSoftware;
+            else if (requestedEncoder == "AUTO") encoderBackend = VideoEncoderBackend.EncoderBackendAuto;
+            string audio = Environment.GetEnvironmentVariable("LIVEKIT_AUDIO_ENABLED");
+            if (audio != null) publishGameAudio = audio == "1";
+            string hardware = Environment.GetEnvironmentVariable("LIVEKIT_REQUIRE_HARDWARE");
+            if (hardware != null)
+            {
+                requireHardwareRendering = hardware == "1";
+                requireHardwareEncoding = hardware == "1";
+            }
+            readbackRingSize = ReadInteger("LIVEKIT_READBACK_RING_SIZE", readbackRingSize, 2, 8);
+            maxVideoFrameAgeMilliseconds = ReadInteger("LIVEKIT_MAX_FRAME_AGE_MS",
+                (int)maxVideoFrameAgeMilliseconds, 20, 250);
+        }
+        ApplySimulcastProfile();
+        if (!Application.isEditor && (!streamCamera || !streamCamera.targetTexture))
+            Screen.SetResolution(videoResolution.x, videoResolution.y, false);
+        if (manageRenderFrameRate && !Application.isEditor)
+        {
+            _originalTargetFps = Application.targetFrameRate;
+            _originalVSync = QualitySettings.vSyncCount;
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = framesPerSecond;
+            _ownsFrameSettings = true;
+        }
+        Diagnostic("Graphics", "name=" + SystemInfo.graphicsDeviceName + " vendor=" +
+            SystemInfo.graphicsDeviceVendor + " type=" + SystemInfo.graphicsDeviceType +
+            " memoryMB=" + SystemInfo.graphicsMemorySize + " version=" + SystemInfo.graphicsDeviceVersion +
+            " asyncReadback=" + SystemInfo.supportsAsyncGPUReadback + " softwareDetected=" +
+            IsSoftwareGraphics(SystemInfo.graphicsDeviceName, SystemInfo.graphicsDeviceVendor));
+        Diagnostic("Profile", videoResolution + " captureFps=" + framesPerSecond + " renderTargetFps=" +
+            Application.targetFrameRate + " vSync=" + QualitySettings.vSyncCount + " codec=" + codec +
+            " requestedEncoder=" + encoderBackend + " requireHardwareRendering=" + requireHardwareRendering +
+            " requireHardwareEncoding=" + requireHardwareEncoding + " (actual encoder is verified by stats)");
+        Diagnostic("Capture.Ring", "slots=" + readbackRingSize + " maxFrameAgeMs=" +
+            maxVideoFrameAgeMilliseconds + " GPU-to-CPU transfer; no zero-copy claim.");
+        ResetPerformanceWindow();
+    }
+
+    private static int ReadInteger(string name, int fallback, int minimum, int maximum)
+    {
+        string value = Environment.GetEnvironmentVariable(name);
+        return int.TryParse(value, out int parsed) && parsed >= minimum && parsed <= maximum ? parsed : fallback;
+    }
+
+    internal static bool IsSoftwareGraphics(string name, string vendor)
+    {
+        string identity = ((name ?? "") + " " + (vendor ?? "")).ToLowerInvariant();
+        return identity.Contains("llvmpipe") || identity.Contains("softpipe") || identity.Contains("swrast") ||
+            identity.Contains("swiftshader") || identity.Contains("software rasterizer") ||
+            identity.Contains("microsoft basic render");
+    }
+
+    private void ResetPerformanceWindow()
+    {
+        _performanceWindow = Time.realtimeSinceStartupAsDouble;
+        _nextPerformanceLog = _performanceWindow + Math.Max(2, performanceLogInterval);
+        _previousRenderFrames = Time.renderedFrameCount;
+        _previousCollections = GC.CollectionCount(0);
+        _previousCaptured = _previousSubmitted = 0;
+        _previousReadbacks = 0;
+        _previousReadbackMs = _previousSubmissionMs = _previousCaptureToSubmitMs = 0;
+        _previousReadbackBlockingMs = 0;
+        _captureCopyMilliseconds = _previousCaptureCopyMilliseconds = _maxCaptureCopyMilliseconds = 0;
+        _busyDrops = _scheduleDrops = 0;
+        _maxFrameIntervalMs = 0;
+    }
+
+    private void Update()
+    {
+        if (!_started || _shuttingDown) return;
+        _maxFrameIntervalMs = Math.Max(_maxFrameIntervalMs, Time.unscaledDeltaTime * 1000);
+        if (collectFrameTimings) FrameTimingManager.CaptureFrameTimings();
+        try
+        {
+            if (_videoSource != null && _videoPublished && _videoSource.SubmitReady(maxVideoFrameAgeMilliseconds) &&
+                !_firstSubmittedFrameLogged)
+            {
+                _firstSubmittedFrameLogged = true;
+                Diagnostic("Capture.FirstNativeFrame",
+                    "Acquired frame submitted after readback; not zero-copy.", false);
+            }
+            PumpGameAudio();
+            UpdateWebRtcStatistics();
+            if (Time.realtimeSinceStartupAsDouble >= _nextPerformanceLog) LogPerformanceWindow();
+        }
+        catch (Exception exception)
+        {
+            DiagnosticException(exception, "Streaming.Update");
+            _connectionLost = true;
+        }
+    }
+
+    private void LogPerformanceWindow()
+    {
+        double elapsed = Math.Max(.001, Time.realtimeSinceStartupAsDouble - _performanceWindow);
+        long captured = _videoSource?.Captured ?? 0;
+        long submitted = _videoSource?.Submitted ?? 0;
+        long captures = Math.Max(0, captured - _previousCaptured);
+        long sends = Math.Max(0, submitted - _previousSubmitted);
+        long readbacks = _videoSource?.ReadbacksCompleted ?? 0;
+        double readback = _videoSource?.ReadbackMilliseconds ?? 0;
+        double blocking = _videoSource?.ReadbackBlockingMilliseconds ?? 0;
+        double submission = _videoSource?.SubmissionMilliseconds ?? 0;
+        double age = _videoSource?.CaptureToSubmitMilliseconds ?? 0;
+        string timing = "cpuFrameMs=n/a gpuFrameMs=n/a";
+        if (collectFrameTimings && FrameTimingManager.GetLatestTimings(1, _frameTimings) > 0)
+            timing = "cpuFrameMs=" + Number(_frameTimings[0].cpuFrameTime) +
+                " gpuFrameMs=" + Number(_frameTimings[0].gpuFrameTime);
+        Debug.Log("[StreamingPerf] utc=" + DateTime.UtcNow.ToString("O") + " renderFps=" +
+            Number((Time.renderedFrameCount - _previousRenderFrames) / elapsed) + " captureFps=" +
+            Number(captures / elapsed) + " ffiSubmittedFps=" + Number(sends / elapsed) +
+            " readbackMs=" + Average(readback - _previousReadbackMs, Math.Max(0, readbacks - _previousReadbacks)) +
+            " maxReadbackMs=" + Number(_videoSource?.MaxReadbackMilliseconds ?? 0) +
+            " readbackBlockingMs=" + Average(blocking - _previousReadbackBlockingMs, captures) +
+            " maxReadbackBlockingMs=" + Number(_videoSource?.MaxReadbackBlockingMilliseconds ?? 0) +
+            " captureCopyMs=" + Average(_captureCopyMilliseconds - _previousCaptureCopyMilliseconds, captures) +
+            " maxCaptureCopyMs=" + Number(_maxCaptureCopyMilliseconds) +
+            " captureToSubmitMs=" + Average(age - _previousCaptureToSubmitMs, sends) +
+            " ffiSubmitMs=" + Average(submission - _previousSubmissionMs, sends) +
+            " busyDrops=" + _busyDrops + " scheduleDrops=" + _scheduleDrops +
+            " staleDrops=" + (_videoSource?.StaleDrops ?? 0) +
+            " supersededDrops=" + (_videoSource?.SupersededDrops ?? 0) +
+            " readbacksInFlight=" + (_videoSource?.InFlight ?? 0) + " ringSize=" + readbackRingSize +
+            " readbackErrors=" + (_videoSource?.ReadbackErrors ?? 0) +
+            " maxFrameIntervalMs=" + Number(_maxFrameIntervalMs) + " gen0Collections=" +
+            (GC.CollectionCount(0) - _previousCollections) + " " + timing +
+            " audioQueueMs=" + Number((_audioBuffer?.BufferedFrames ?? 0) * 1000.0 / GameAudioBuffer.Rate) +
+            " audioOverflowFrames=" + (_audioBuffer?.OverflowFrames ?? 0) +
+            " audioStaleFrames=" + (_audioBuffer?.StaleFrames ?? 0) + " audioCaptureGapEpisodes=" +
+            _audioGapEpisodes + " audioPackets=" + _audioPackets + " audioPeak=" +
+            Number(_audioBuffer?.Peak ?? 0) + " audioCallbacks=" + (_audioBuffer?.Callbacks ?? 0) +
+            " gpuName=" + SystemInfo.graphicsDeviceName);
+        _performanceWindow = Time.realtimeSinceStartupAsDouble;
+        _nextPerformanceLog = _performanceWindow + Math.Max(2, performanceLogInterval);
+        _previousRenderFrames = Time.renderedFrameCount;
+        _previousCollections = GC.CollectionCount(0);
+        _previousCaptured = captured;
+        _previousSubmitted = submitted;
+        _previousReadbacks = readbacks;
+        _previousReadbackMs = readback;
+        _previousReadbackBlockingMs = blocking;
+        _previousCaptureCopyMilliseconds = _captureCopyMilliseconds;
+        _maxCaptureCopyMilliseconds = 0;
+        _previousSubmissionMs = submission;
+        _previousCaptureToSubmitMs = age;
+        _maxFrameIntervalMs = 0;
+    }
+
+    private static string Number(double number) => number.ToString("0.00", CultureInfo.InvariantCulture);
+    private static string Average(double total, long count) => count > 0 ? Number(total / count) : "n/a";
+
+    private void RestoreFrameSettings()
+    {
+        if (!_ownsFrameSettings) return;
+        Application.targetFrameRate = _originalTargetFps;
+        QualitySettings.vSyncCount = _originalVSync;
+        _ownsFrameSettings = false;
+    }
+}

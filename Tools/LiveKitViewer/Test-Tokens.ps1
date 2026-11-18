@@ -20,7 +20,7 @@ function New-LiveKitTestToken {
         canPublishData = $false
     }
     if ($Publisher) {
-        $grant['canPublishSources'] = @('camera')
+        $grant['canPublishSources'] = @('camera', 'microphone')
     }
     $claims = [ordered]@{
         iss = $ApiKey

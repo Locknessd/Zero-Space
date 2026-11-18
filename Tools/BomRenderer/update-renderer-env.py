@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Update only streaming settings in an existing private host config; never print credentials."""
+import argparse
+import datetime
+import os
+from pathlib import Path
+import re
+import tempfile
+
+TARGET = {
+    "BOM_RENDERER_QUALITY": "high",
+    "BOM_ADAPTIVE_RENDER_SCALE": "1",
+    "LIVEKIT_VIDEO_WIDTH": "2560",
+    "LIVEKIT_VIDEO_HEIGHT": "1440",
+    "LIVEKIT_VIDEO_FPS": "60",
+    "LIVEKIT_VIDEO_BITRATE_KBPS": "12000",
+    "LIVEKIT_VIDEO_CODEC": "H264",
+    "LIVEKIT_VIDEO_ENCODER": "NVENC",
+    "LIVEKIT_REQUIRE_HARDWARE": "1",
+    "BOM_HUD_BOTTOM_INSET": "128",
+    "LIVEKIT_READBACK_RING_SIZE": "8",
+    "LIVEKIT_MAX_FRAME_AGE_MS": "150",
+    "LIVEKIT_AUDIO_ENABLED": "1",
+    "LIVEKIT_MAX_RECONNECT_ATTEMPTS": "0",
+    "LIVEKIT_MAX_RECONNECT_DELAY_SECONDS": "15",
+    "BOM_RENDERER_USE_VIRTUALGL": "1",
+    "BOM_RENDERER_VGL_DISPLAY": "egl0",
+    "BOM_RENDERER_DISABLE_IME": "1",
+    "SDL_IM_MODULE": "none",
+    "XMODIFIERS": "@im=none",
+}
+DEFAULTS = {
+    "LIVEKIT_VIDEO_SIMULCAST": "auto",
+    "DISPLAY": ":20",
+    "PULSE_SERVER": "unix:/run/user/1001/pulse/native",
+    "PULSE_SINK": "bom_stream",
+}
+ASSIGNMENT = re.compile(r"^\s*(?:export\s+)?([A-Za-z_][A-Za-z_0-9]*)=")
+
+
+def update(path):
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("Expected an existing regular renderer.env; no file or credentials were created.")
+    original = path.read_bytes()
+    text = original.decode("utf-8-sig")
+    lines = []
+    seen = set()
+    for line in text.splitlines():
+        match = ASSIGNMENT.match(line)
+        key = match.group(1) if match else None
+        if key in TARGET:
+            if key not in seen:
+                lines.append(key + "=" + TARGET[key])
+        else:
+            lines.append(line)
+        if key:
+            seen.add(key)
+    for key, value in {**TARGET, **DEFAULTS}.items():
+        if key not in seen:
+            lines.append(key + "=" + value)
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    backup = path.with_name(path.name + ".before-nvenc-" + stamp)
+    descriptor = os.open(backup, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(descriptor, "wb") as output:
+        output.write(original)
+    descriptor, temporary = tempfile.mkstemp(prefix=".renderer-env-", dir=path.parent)
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as output:
+            output.write("\n".join(lines) + "\n")
+            output.flush()
+            os.fsync(output.fileno())
+        os.chmod(temporary, 0o600)
+        if hasattr(os, "chown"):
+            info = path.stat()
+            os.chown(temporary, info.st_uid, info.st_gid)
+        os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+    print("Updated streaming settings; existing authentication, DISPLAY, PULSE and XAUTHORITY retained.")
+    print("Private backup: " + str(backup))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--path", type=Path, default=Path(__file__).resolve().parent / "renderer.env")
+    args = parser.parse_args()
+    try:
+        update(args.path.absolute())
+    except (OSError, UnicodeError, ValueError):
+        parser.exit(1, "Config update failed; verify file ownership, permissions and UTF-8 format. Values omitted.\n")
+
+
+if __name__ == "__main__":
+    main()

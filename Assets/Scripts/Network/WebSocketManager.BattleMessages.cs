@@ -22,6 +22,7 @@ public partial class WebSocketManager
         if (receiver == null || _battleMessages.Count == 0) return false;
         // A failed handoff leaves the message in the inbox, rather than losing it.
         receiver(_battleMessages.Peek());
+        AcknowledgeBomMessage(_battleMessages.Peek());
         _battleMessages.Dequeue();
         return true;
     }
@@ -37,6 +38,11 @@ public partial class WebSocketManager
     private void RetainBattleMessage(string json)
     {
         var message = JObject.Parse(json);
+        if (BomRendererSettings.Enabled)
+        {
+            RetainBomMessage(message);
+            return;
+        }
         string type = message.Value<string>("type");
         if (type == "meme_battle_event")
         {

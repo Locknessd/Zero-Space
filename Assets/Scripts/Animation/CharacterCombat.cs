@@ -71,6 +71,7 @@ public partial class CharacterCombat : MonoBehaviour
 
     public void BeginSourceSequence(FrankRetarget.FrankBattlePairPlayback playback, bool lethal)
     {
+        ClearServerDownPose();
         SourcePlayback = playback;
         PlaybackId++;
         IsBusy = true;
@@ -388,6 +389,8 @@ public partial class CharacterCombat : MonoBehaviour
 
     public void ResetCombat()
     {
+        if (!this) return;
+        ReleaseServerDownHold();
         if (SourcePlayback) SourcePlayback.Cancel();
         if (IsBusy) Finish(false);
         if (weaponRig != null) weaponRig.Release();
@@ -418,6 +421,7 @@ public partial class CharacterCombat : MonoBehaviour
 
     private void OnDestroy()
     {
+        ClearServerDownPose();
         if (_overrideController == null) return;
         if (animator != null && animator.runtimeAnimatorController == _overrideController)
             animator.runtimeAnimatorController = _originalController;

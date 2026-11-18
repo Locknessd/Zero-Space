@@ -10,6 +10,8 @@ let connectGeneration = 0;
 let lastFrameCount = 0;
 let lastFrameTime = 0;
 let frameBaseline = 0;
+let playbackMark = 0;
+let playbackCount = 0;
 
 function setError(message = '') {
   element('error').textContent = message;
@@ -23,6 +25,9 @@ function resetVideo() {
   lastFrameCount = 0;
   lastFrameTime = 0;
   frameBaseline = 0;
+  playbackMark = performance.now();
+  playbackCount = 0;
+  element('playback-fps').textContent = '—';
   element('frames').textContent = '0';
   element('resolution').textContent = '—';
   element('publisher').textContent = '—';
@@ -38,6 +43,14 @@ function updateFrames() {
     lastFrameTime = performance.now();
   }
   const received = Math.max(0, count - frameBaseline);
+  const quality = video.getVideoPlaybackQuality?.();
+  const rendered = quality ? quality.totalVideoFrames - quality.droppedVideoFrames : count;
+  const now = performance.now();
+  if (now > playbackMark && rendered >= playbackCount) {
+    element('playback-fps').textContent = ((rendered - playbackCount) * 1000 / (now - playbackMark)).toFixed(1);
+  }
+  playbackCount = rendered;
+  playbackMark = now;
   element('frames').textContent = String(received);
   element('resolution').textContent = video.videoWidth ? `${video.videoWidth} × ${video.videoHeight}` : '—';
   if (received > 0 && video.videoWidth > 0 && performance.now() - lastFrameTime < 3000) {
@@ -61,6 +74,7 @@ async function disconnect() {
   clearInterval(monitor);
   monitor = null;
   resetVideo();
+  window.LiveKitTestAudio?.reset();
   element('room').textContent = '—';
   element('status').textContent = 'Chưa kết nối.';
   idleControls();
@@ -94,6 +108,7 @@ element('connect-form').addEventListener('submit', async (event) => {
   element('disconnect').disabled = false;
   element('status').textContent = 'Đang kết nối LiveKit…';
   const attachTrack = (track, publication, participant) => {
+    if (activeRoom === room) window.LiveKitTestAudio?.attach(track, publication);
     if (activeRoom !== room || track.kind !== Track.Kind.Video || publication.trackName !== trackName) return;
     resetVideo();
     attachedTrack = track;
@@ -106,6 +121,7 @@ element('connect-form').addEventListener('submit', async (event) => {
   };
   room.on(RoomEvent.TrackSubscribed, attachTrack);
   room.on(RoomEvent.TrackUnsubscribed, (track) => {
+    if (activeRoom === room) window.LiveKitTestAudio?.detach(track);
     if (activeRoom === room && track === attachedTrack) resetVideo();
   });
   room.on(RoomEvent.Reconnecting, () => {
@@ -123,6 +139,7 @@ element('connect-form').addEventListener('submit', async (event) => {
     clearInterval(monitor);
     monitor = null;
     resetVideo();
+    window.LiveKitTestAudio?.reset();
     element('status').textContent = 'Đã ngắt kết nối LiveKit.';
     idleControls();
   });
@@ -138,7 +155,7 @@ element('connect-form').addEventListener('submit', async (event) => {
     // Also accept a track already available at the end of connect.
     room.remoteParticipants.forEach((participant) => {
       participant.trackPublications.forEach((publication) => {
-        if (!attachedTrack && publication.track && publication.trackName === trackName) {
+        if (publication.track && (publication.trackName === trackName || publication.trackName === 'battle-audio')) {
           attachTrack(publication.track, publication, participant);
         }
       });

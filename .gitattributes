@@ -1,4 +1,9 @@
 *.tga filter=lfs diff=lfs merge=lfs -text
 *.zip filter=lfs diff=lfs merge=lfs -text
+/Tools/BomRenderer/*.sh text eol=lf
+/Tools/BomRenderer/Native/*.sh text eol=lf
+/Tools/BomRenderer/Native/*.rs text eol=lf
+/Tools/BomRenderer/*.example text eol=lf
+/Tools/BomRenderer/*.service text eol=lf
 *.psd filter=lfs diff=lfs merge=lfs -text
 Assets/CombatExpansion/Animations/GreatSword_Ambush_Retreat.anim filter=lfs diff=lfs merge=lfs -text

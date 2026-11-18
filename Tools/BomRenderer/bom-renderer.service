@@ -1,0 +1,20 @@
+[Unit]
+Description=BOM Arena Unity renderer
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=bom-renderer
+WorkingDirectory=/opt/bom-renderer
+ExecStart=/bin/bash /opt/bom-renderer/run-renderer.sh
+Restart=on-failure
+RestartSec=15
+KillSignal=SIGTERM
+TimeoutStopSec=30
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

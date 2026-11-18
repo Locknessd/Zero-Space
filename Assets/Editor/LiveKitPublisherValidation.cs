@@ -94,16 +94,21 @@ public static class LiveKitPublisherValidation
     private static void CheckOptionsAndBackoff(LiveKitPublisher publisher)
     {
         var options = (TrackPublishOptions)Call(publisher, "CreatePublishOptions");
-        Require(options.VideoEncoding.MaxBitrate == 2000000 && options.VideoEncoding.MaxFramerate == 60,
-            "Installed SDK accepts 2 Mbps and 60 FPS encoding limits");
-        Require(options.VideoCodec == VideoCodec.Vp8 && !options.Simulcast &&
-            options.Source == TrackSource.SourceCamera, "One camera stream, VP8, simulcast disabled");
+        Require(options.VideoEncoding.MaxBitrate == 4500000 && options.VideoEncoding.MaxFramerate == 60,
+            "Installed SDK accepts the 4.5 Mbps and 60 FPS encoding limits");
+        Require(options.VideoCodec == VideoCodec.H264 && !options.Simulcast &&
+            options.VideoEncoder == VideoEncoderBackend.EncoderBackendNvenc &&
+            options.DegradationPreference == DegradationPreference.MaintainFramerateAndResolution &&
+            options.Source == TrackSource.SourceCamera, "One H264/NVENC camera stream, simulcast disabled");
+        Set(publisher, "codec", LiveKitPublisher.PublisherCodec.VP8);
+        Require(((TrackPublishOptions)Call(publisher, "CreatePublishOptions")).VideoCodec == VideoCodec.Vp8,
+            "Explicit VP8 still maps to the installed SDK enum");
         Set(publisher, "codec", LiveKitPublisher.PublisherCodec.H264);
         Require(((TrackPublishOptions)Call(publisher, "CreatePublishOptions")).VideoCodec == VideoCodec.H264,
             "H264 maps to the actual SDK enum");
         Require((double)Call(publisher, "ReconnectDelay", 1) == 1 &&
             (double)Call(publisher, "ReconnectDelay", 2) == 2 &&
-            (double)Call(publisher, "ReconnectDelay", 100) == 30, "Backoff grows exponentially and caps at 30s");
+            (double)Call(publisher, "ReconnectDelay", 100) == 15, "Backoff grows and caps at 15s");
     }
 
     private static void CheckLetterbox()

@@ -1,0 +1,49 @@
+BOM damage distribution — 2026-11-11
+
+Requested behavior:
+  Choose a compatible weapon animation independently of BE hit count.
+  Sum non-missed hpLoss/blockLoss from the original action and distribute each total evenly
+  across the selected animation's authored contacts. Preserve integer centi remainders exactly.
+
+PASS: full runtime C# compilation using the project's Unity 6000.4.0f1 references.
+      Existing obsolete API/unused event warnings remain; no C# errors.
+PASS: 2,040 managed assertions against the actual production damage plan and state model.
+      Includes one BE hit over nine visual contacts, all count ratios, remainder conservation,
+      HP/Block separation, MISS, overflow/malformed input, early/late/duplicate acknowledgements,
+      concurrent heal/shield grants, capped healing, interruption, snapshot reset and legacy prediction.
+PASS: distribution validated against all 52 entries in the actual A/B animation manifests.
+
+Protocol compatibility:
+  BE hit indices remain in 1..original hitTimeline.length.
+  At visual contact i of M, publish the increasing watermark floor(i*N/M), where N is BE hit count.
+  BE supports cumulative publication of skipped indices (integration document section 4.2).
+  animation_ended retains original N, and waits for both fighters' animation/recovery completion.
+  With N=1, BE/FE publication occurs at the last visual contact while the Unity HUD changes at every contact.
+  A normal action still requires server totals, a valid weapon/animation, authored contacts and enough deadline.
+
+Scope:
+  No backend match was created or production hit signals fabricated for these checks.
+  No source scene, animation asset or credential was changed.
+  No post-change native Play-mode battle or standalone player build has been verified in this turn.
+
+Manual check:
+  1. Stop Play, allow Unity to import/compile, then Play from LoadingScene.
+  2. Start a new match through BE/admin; old ended matches are not replayed.
+  3. Send one BE hit total for Dual Swords/Spear/Gun Sword.
+  4. Expect Selected weaponId plus Damage plan logs showing serverHits=1 and visualHits=9/8/3-or-5-or-7.
+  5. Observe HP changing at authored contacts; the total must match BE with no extra damage at ACK.
+  6. Verify recovery completes and BE receives animation_ended without normal-action TIMEOUT.
+
+Repeat managed checks from the project root:
+  dotnet run --project Tools/BomRenderer/Tests/BomDamageTests.csproj
+
+Evidence from this run (Temp can be removed by Unity):
+  Temp/BomDamageChecks/Runtime.rsp
+  Temp/BomDamageChecks/Runtime.log
+  Temp/BomDamageChecks/Managed.log
+
+Contract and source:
+  Docs/BOM_WEAPON_PROTOCOL.md
+  Assets/Scripts/Core/BomDamagePlan.cs
+  Assets/Scripts/Core/BomBattleState.DistributedDamage.cs
+  Tools/BomRenderer/Tests/

@@ -1,0 +1,99 @@
+{
+    "date":  "2026-11-13",
+    "unity":  "6000.4.0f1",
+    "sdk":  "2.1.1 with documented local managed hooks",
+    "offline":  {
+                    "utc":  "2026-11-13T13:48:13.2028555Z",
+                    "graphicsName":  "Radeon RX 570 Series",
+                    "graphicsVendor":  "ATI",
+                    "graphicsAPI":  "Direct3D11",
+                    "scope":  "Editor offline only; no room join, publish acknowledgement, VPS FPS or sound playback claim",
+                    "status":  "PASS",
+                    "checks":  147
+                },
+    "local_av":  {
+                     "scope":  "Local Editor isolated server, not VPS or production backend",
+                     "passes":  [
+                                    {
+                                        "pass":  0,
+                                        "decodedVideoFrames":  30,
+                                        "receivedAudioPackets":  62,
+                                        "audioPeak":  0.007071068,
+                                        "publicationCount":  2,
+                                        "videoSid":  "TR_VCdYdyuUoPB5SH",
+                                        "audioSid":  "TR_AMqJHJ5iUnUzRy"
+                                    },
+                                    {
+                                        "pass":  1,
+                                        "decodedVideoFrames":  30,
+                                        "receivedAudioPackets":  50,
+                                        "audioPeak":  0.007071068,
+                                        "publicationCount":  2,
+                                        "videoSid":  "TR_VCvUQZnDyfie9X",
+                                        "audioSid":  "TR_AMPrwX4TUCmpSk"
+                                    }
+                                ],
+                     "status":  "PASS",
+                     "limitations":  "Manual full reconnect, local audio RTP and decoded video; no VPS/NVENC/browser sync claim",
+                     "utc":  "2026-11-13T13:45:52.1033564Z"
+                 },
+    "pcm_checks":  1510,
+    "pcm_steady_state_allocated_bytes":  0,
+    "vps_gpu_verified":  false,
+    "nvenc_runtime_verified":  false,
+    "vps_audio_verified":  false,
+    "vps_fps_before":  null,
+    "vps_fps_after":  null,
+    "token_capabilities":  {
+                               "utc":  "2026-11-13T14:00:53.4110583Z",
+                               "http":  200,
+                               "room_matches":  true,
+                               "room_join":  true,
+                               "publish_allowed":  true,
+                               "has_source_restriction":  true,
+                               "camera_allowed":  true,
+                               "game_audio_allowed":  true,
+                               "jwt_omitted":  true,
+                               "scope":  "Authenticated token response from development machine; decoded claims only, no room join"
+                           },
+    "linux_build":  {
+                        "output":  "D:\\Unity\\ZeroSpace\\Builds\\BomRenderer-Linux-Streaming-20261113",
+                        "utc":  "2026-11-13T13:50:25.5365378Z",
+                        "status":  "PASS"
+                    },
+    "linux_audit":  {
+                        "unity":  "6000.4.0f1",
+                        "target":  "StandaloneLinux64",
+                        "requestedSubtarget":  "Player",
+                        "scriptingBackend":  "Mono2x",
+                        "automaticGraphicsApi":  false,
+                        "graphicsApis":  [
+                                             "OpenGLCore"
+                                         ],
+                        "unityPlayerSha256":  "7ff03f915e8bde8744aafdcda162137b8a31ebf44a9448ea88c6385449a62873",
+                        "symbolFiles":  [
+                                            "UnityPlayer_s.debug",
+                                            "LinuxPlayer_s.debug"
+                                        ],
+                        "nativePlugins":  [
+                                              {
+                                                  "path":  "Packages/com.unity.dt.app-ui/Runtime/Core/Platform/Linux/Plugins/x86_64/libAppUINativePlugin.so",
+                                                  "cpu":  "x86_64",
+                                                  "preload":  true
+                                              },
+                                              {
+                                                  "path":  "Assets/client-sdk-unity-main/Runtime/Plugins/ffi-linux-x86_64/liblivekit_ffi.so",
+                                                  "cpu":  "x86_64",
+                                                  "preload":  false
+                                              }
+                                          ]
+                    },
+    "artifact_credential_scan":  {
+                                     "files":  221,
+                                     "bytesScanned":  550377947,
+                                     "credentialMatches":  [
+
+                                                           ],
+                                     "credentialValuesOmitted":  true
+                                 }
+}

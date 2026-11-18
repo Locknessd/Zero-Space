@@ -1,5 +1,9 @@
 # Phát trận đấu Unity lên LiveKit
 
+> Production BOM Arena từ 2026-11-09 dùng **một room cố định `bom-arena-live` cho mọi trận**,
+> cùng Socket.IO V4 và Token Endpoint BE mới. Xem [BOM_RENDERER_INTEGRATION.md](BOM_RENDERER_INTEGRATION.md).
+> Các ví dụ một-room-mỗi-trận bên dưới là hướng dẫn generic, không dùng cho BOM mode.
+
 ## Trạng thái project và phạm vi thay đổi
 
 - Unity: **6000.4.0f1**, URP **17.5.0**.

@@ -117,10 +117,14 @@ public static class LiveKitPublisherOrientationValidation
         var output = (RenderTexture)Get(publisher, "_outputTexture");
         typeof(LiveKitPublisher).GetMethod("CopyWithLetterbox", BindingFlags.Static | BindingFlags.NonPublic)
             .Invoke(null, new object[] { pattern, output, flip });
-        source.GetType().GetMethod("PumpFrame").Invoke(source, null);
+        source.GetType().GetMethod("Capture").Invoke(source, null);
         UnityEngine.Rendering.AsyncGPUReadback.WaitAllRequests();
-        var pixels = (NativeArray<byte>)typeof(RtcVideoSource).GetField("_captureBuffer", PrivateInstance)
-            .GetValue(source);
+        var slots = (Array)source.GetType().GetField("slots", PrivateInstance).GetValue(source);
+        object ready = null;
+        foreach (var slot in slots)
+            if ((int)slot.GetType().GetField("State").GetValue(slot) == 2) ready = slot;
+        if (ready == null) throw new InvalidOperationException("No completed GPU ring slot.");
+        var pixels = (NativeArray<byte>)ready.GetType().GetField("Buffer").GetValue(ready);
         string format = typeof(RtcVideoSource).GetField("_bufferType", PrivateInstance).GetValue(source).ToString();
         Color32 topLeft = Pixel(pixels, format, 1, 1);
         Color32 topRight = Pixel(pixels, format, 6, 1);
@@ -128,6 +132,7 @@ public static class LiveKitPublisherOrientationValidation
         Color32 bottomRight = Pixel(pixels, format, 6, 6);
         Report.AppendLine($"Flip={flip}, {format}: row0/left={topLeft}, row0/right={topRight}, " +
             $"last/left={bottomLeft}, last/right={bottomRight}");
+        source.GetType().GetMethod("SubmitReady").Invoke(source, new object[] { 10000d });
         return new[] { topLeft, topRight, bottomLeft, bottomRight };
     }
 

@@ -1,0 +1,42 @@
+BOM 10 weapon IDs / VFX / deployment validation — 2026-11-10
+
+Historical report. The hit-count contract below was superseded on 2026-11-11 by the user's request
+to redistribute total HP/Block across authored animation contacts. See BOM_WEAPON_PROTOCOL.md.
+
+PASS: runtime C# compiled with the actual Unity 6000.4.0f1 project references.
+PASS: new Editor validator, GPU preview utility, build menu and build scene processor compile.
+PASS: 29 managed assertions: explicit IDs, legacy slot conversion, wrong/fractional IDs,
+      separated greatsword packs, unarmed/gun pools, random no-repeat, empty/single pools,
+      hit reconciliation, turn/status layer expiry and ordered event gap recovery.
+PASS: actual Unity preview-scene export, 10 pools and 26 registered variants on each fighter.
+      Each move has a valid authored source pair and real SFX/presentation contact times.
+      A/B exported variant names and contact counts agree. Source scenes were not saved.
+PASS: custom Resources shader imported without shader compiler errors.
+PASS: actual Unity GPU previews for all 10 weapon styles; all have visible pixels.
+      Temp/BomWeaponVfx/report.json records per-style bright pixel counts.
+      Sample GunSword/ExecutionGreatsword/DualSwords images were visually inspected.
+PASS: bash syntax check and missing-credential / missing-display early rejection in isolated launcher fixtures.
+PASS: credential excluded from source, example config, manifest and deployment documentation.
+
+CURRENT EXTERNAL LIMIT: publisher-token endpoint still returned HTTP 503 on this date.
+      No LiveKit URL/JWT was invented, and no production publish/viewer success was claimed.
+BUILD LIMIT: Linux Build Support is absent on this Unity installation. Windows support is installed.
+      Build menus and batch entry points are provided; no completed player build or VPS deployment claimed.
+CONTRACT LIMIT: BE must add weaponId (0-9) or keep legacy slot fallback, and choose a compatible hit count.
+      A constant 7-hit gun action can only use combo_02. BE must choose 3/5/7 or animationId for all variants.
+
+Not verified: a full production battle with the new weapon IDs, all native contact/recovery timing,
+      stream output after this update, GPU encoding on the target VPS, service execution on Linux,
+      or reconnect under a live multi-hit action. GPU previews verify the isolated VFX, not final in-game art.
+
+Evidence:
+  Docs/BomWeapons/manifest-A.json
+  Docs/BomWeapons/manifest-B.json
+  Temp/BomWeaponValidation.json
+  Temp/BomWeaponVfx/report.json
+  Temp/BomWeaponsCheck/Runtime.log
+  Temp/BomWeaponsCheck/Editor.log
+  Temp/BomWeaponsCheck/Managed.log
+  Temp/BomWeaponsCheck/Endpoint.json (status only; no credential/JWT)
+
+Run steps: Docs/BOM_WEAPON_PROTOCOL.md and Docs/BOM_RENDERER_DEPLOY.md.

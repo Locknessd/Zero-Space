@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 
 [DefaultExecutionOrder(12000)]
-public class CombatPositioningController : MonoBehaviour
+public partial class CombatPositioningController : MonoBehaviour
 {
     public static CombatPositioningController Instance { get; private set; }
     [SerializeField] private Transform leftFighter;
@@ -26,6 +26,7 @@ public class CombatPositioningController : MonoBehaviour
         Instance = this;
         CaptureGround();
         CaptureDepth();
+        CaptureArena();
     }
 
     public void SetFighters(Transform left, Transform right)
@@ -36,6 +37,7 @@ public class CombatPositioningController : MonoBehaviour
         _leftCombat = _rightCombat = null;
         CaptureGround();
         CaptureDepth();
+        CaptureArena();
     }
 
     private void CaptureGround()
@@ -111,6 +113,8 @@ public class CombatPositioningController : MonoBehaviour
     public IEnumerator MoveIntoRange(CharacterCombat attacker, CharacterCombat receiver, float range)
     {
         if (attacker == null || receiver == null || range <= 0f) yield break;
+        CancelArenaCorrection();
+        observedAttackRange = Mathf.Max(observedAttackRange, range);
         Transform source = attacker.Animator.transform;
         Transform target = receiver.Animator.transform;
         if (lockDepthAxis && _depthCaptured)
@@ -124,15 +128,18 @@ public class CombatPositioningController : MonoBehaviour
         // locked Z depth must not change the distance used to start an attack.
         float side = Mathf.Sign(source.position.x - target.position.x);
         if (Mathf.Abs(side) < 0.5f) side = source.position.x >= target.position.x ? 1f : -1f;
-        Vector3 destination = target.position;
-        destination.x = target.position.x + side * range;
+        Vector3 targetOrigin = target.position;
+        Vector3 targetDestination = ArenaApproachTarget(target);
+        Vector3 destination = targetDestination;
+        destination.x = targetDestination.x + side * range;
         destination.y = source.position.y;
         if (lockDepthAxis && _depthCaptured) destination.z = _lockedDepth;
         Face(source, target);
         Face(target, source);
 
         float currentSeparation = Mathf.Abs(source.position.x - target.position.x);
-        if (Mathf.Abs(currentSeparation - range) <= 0.001f)
+        if (Mathf.Abs(currentSeparation - range) <= 0.001f &&
+            Mathf.Abs(targetOrigin.x - targetDestination.x) <= .001f)
         {
             source.position = destination;
             yield break;
@@ -149,9 +156,12 @@ public class CombatPositioningController : MonoBehaviour
                 elapsed += Time.deltaTime;
                 source.position = Vector3.Lerp(origin, destination,
                     moveDuration > 0f ? Mathf.SmoothStep(0f, 1f, elapsed / moveDuration) : 1f);
+                target.position = Vector3.Lerp(targetOrigin, targetDestination,
+                    moveDuration > 0f ? Mathf.SmoothStep(0f, 1f, elapsed / moveDuration) : 1f);
                 yield return null;
             }
             source.position = destination;
+            target.position = targetDestination;
         }
         finally
         {
@@ -163,18 +173,19 @@ public class CombatPositioningController : MonoBehaviour
     {
         Correct(left, _leftGround);
         Correct(right, _rightGround);
+        StabilizeArena();
         if (left != null && right != null)
         {
-            if (!left.IsDead) Face(left.Animator.transform,
-                right.IsDead ? FallenBodyPosition(right) : right.Animator.transform.position);
-            if (!right.IsDead) Face(right.Animator.transform,
-                left.IsDead ? FallenBodyPosition(left) : left.Animator.transform.position);
+            if (!left.IsDead && !left.IsServerDownPoseHeld) Face(left.Animator.transform,
+                right.IsDead || right.IsServerDownPoseHeld ? FallenBodyPosition(right) : right.Animator.transform.position);
+            if (!right.IsDead && !right.IsServerDownPoseHeld) Face(right.Animator.transform,
+                left.IsDead || left.IsServerDownPoseHeld ? FallenBodyPosition(left) : left.Animator.transform.position);
         }
     }
 
     private void Correct(CharacterCombat combat, float ground)
     {
-        if (combat == null) return;
+        if (combat == null || combat.IsServerDownPoseHeld) return;
         Vector3 position = combat.Animator.transform.position;
         if (resetGroundYAfterAnim && !combat.IsDead) position.y = ground;
         if (lockDepthAxis && _depthCaptured) position.z = _lockedDepth;
@@ -196,6 +207,7 @@ public class CombatPositioningController : MonoBehaviour
 
     private void OnDestroy()
     {
+        CancelArenaCorrection();
         if (Instance == this) Instance = null;
     }
 }

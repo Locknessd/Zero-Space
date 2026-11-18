@@ -87,6 +87,7 @@ public partial class GameManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+        CacheBomLifecycleIdentity();
     }
 
     private void Start()
@@ -110,6 +111,7 @@ public partial class GameManager : MonoBehaviour
         UI?.SetFighterName(MemeBattleUI.Side.Left, DisplayNameForSide(PlayerUI.Side.Left));
         UI?.SetFighterName(MemeBattleUI.Side.Right, DisplayNameForSide(PlayerUI.Side.Right));
         IsReadyForBattleEvents = true;
+        InitializeBomRenderer();
         SubscribeSocket();
     }
 
@@ -117,6 +119,7 @@ public partial class GameManager : MonoBehaviour
     {
         if (_socket != null || WebSocketManager.Instance == null || !IsReadyForBattleEvents) return;
         _socket = WebSocketManager.Instance;
+        if (BomRendererSettings.Enabled) return;
         if (_socket.IsFrontendControlled || string.IsNullOrEmpty(initialMatchId)) return;
         if (_socket.CurrentMatchId == initialMatchId) return;
         if (_socket.IsConnected()) _ = _socket.SubscribeToMatch(initialMatchId, 0);
@@ -136,6 +139,11 @@ public partial class GameManager : MonoBehaviour
     private void HandleRawMessage(string json)
     {
         if (string.IsNullOrWhiteSpace(json)) return;
+        if (BomRendererSettings.Enabled)
+        {
+            HandleBomMessage(json);
+            return;
+        }
         try
         {
             var message = JObject.Parse(json);
@@ -198,10 +206,12 @@ public partial class GameManager : MonoBehaviour
 
     private void Update()
     {
+        if (BomRendererSettings.Enabled) TraceBomStartup();
         if (!IsReadyForBattleEvents || (_loadingScene != null && !_loadingScene.IsBattlePresentationReady)) return;
         ApplyPendingCharacters();
         SubscribeSocket();
         ReceivePendingBattleMessages();
+        if (BomRendererSettings.Enabled) return;
         // Incoming match events remain queued while the local animation browser owns playback.
         if (IsAnimationTestMode) return;
         if (enableLocalInputTesting &&
@@ -532,6 +542,8 @@ public partial class GameManager : MonoBehaviour
 
     private void OnDisable()
     {
+        TraceBomLifecycle("OnDisable");
+        if (BomRendererSettings.Enabled) StopBomAction();
         if (IsAnimationTestMode) EndAnimationTestMode();
         ClearDamagePresentation();
         if (_running) Fault("GameManager bị tắt khi đang chạy lượt; reset queue trước khi chạy tiếp.");
@@ -542,6 +554,7 @@ public partial class GameManager : MonoBehaviour
 
     private void OnDestroy()
     {
+        TraceBomLifecycle("OnDestroy");
         if (_socket != null)
         {
             _socket.OnConnectionProgress -= WaitAndSubscribe;

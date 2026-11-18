@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace FrankRetarget
@@ -5,7 +6,9 @@ namespace FrankRetarget
     public sealed partial class FrankBattlePairPlayback
     {
         public bool IsRecovering => Playing && waitingForGetUp;
+        public Func<bool> ShouldHoldReceiverDown { private get; set; }
         bool waitingForGetUp;
+        bool receiverDownAtEnd;
         bool attackRecoveryPending, hitRecoveryPending, recoveryFailed;
         bool attackRecoveryStarted, hitRecoveryStarted;
         int attackPlaybackId = -1, hitPlaybackId = -1;
@@ -18,6 +21,8 @@ namespace FrankRetarget
             attackRecoveryPending = hitRecoveryPending = recoveryFailed = false;
             attackRecoveryStarted = hitRecoveryStarted = false;
             attackPlaybackId = hitPlaybackId = -1;
+            receiverDownAtEnd = false;
+            ShouldHoldReceiverDown = null;
         }
 
         bool ParticipantsValid() => attacker && receiver && attacker.isActiveAndEnabled &&
@@ -59,6 +64,14 @@ namespace FrankRetarget
 
         void CompleteSourceMotion()
         {
+            receiverDownAtEnd = !lethal && ShouldHoldReceiverDown?.Invoke() == true;
+            ShouldHoldReceiverDown = null;
+            if (receiver && !lethal && (receiverDownAtEnd || BomRendererSettings.Enabled && RecoveryClip))
+            {
+                // Retarget LateUpdate may have rewritten the previous frame; reapply authored floor correction.
+                EvaluateAt(Duration);
+                receiver.CacheServerDownPose();
+            }
             CaptureRecoveryPoses();
             bool hasAttackX = TryGetHipsX(attackActor, out float attackX);
             bool hasHitX = TryGetHipsX(hitActor, out float hitX);
@@ -72,11 +85,16 @@ namespace FrankRetarget
                 hitModel?.Restore();
                 hitModel = null;
                 if (hasHitX) PreserveRootX(receiver ? receiver.Animator : null, hitX);
+                if (receiverDownAtEnd && !receiver.HoldSourceDownPose())
+                {
+                    Cancel();
+                    return;
+                }
             }
             // Register both requested recoveries before entering either controller.
             // BeginSourceGetUp retains the original participant playback IDs.
             attackRecoveryPending = pair.attackerGetUp || attackStandingRecovery;
-            hitRecoveryPending = !lethal && (RecoveryClip || hitStandingRecovery);
+            hitRecoveryPending = !lethal && !receiverDownAtEnd && (RecoveryClip || hitStandingRecovery);
             waitingForGetUp = attackRecoveryPending || hitRecoveryPending;
             if (attackRecoveryPending)
             {
@@ -141,7 +159,7 @@ namespace FrankRetarget
                 attacker.Animator.speed = attacker.IsDead ? 0 : 1;
             if (receiver && receiver.Animator && receiver.SourcePlayback == this &&
                 receiver.PlaybackId == hitPlaybackId)
-                receiver.Animator.speed = receiver.IsDead ? 0 : 1;
+                receiver.Animator.speed = receiver.IsDead || receiver.IsServerDownPoseHeld ? 0 : 1;
         }
 
         void PublishPairCompletion(bool succeeded)
@@ -160,6 +178,7 @@ namespace FrankRetarget
 
         public void Cancel()
         {
+            ShouldHoldReceiverDown = null;
             ClearRecoveryPoses();
             ResetStandingRecovery();
             if (battleSfx) battleSfx.EndSequence(this, true);

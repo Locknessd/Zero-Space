@@ -1,0 +1,119 @@
+{
+    "client_date":  "2026-11-14",
+    "scope":  "Local source/Editor/Linux build validation; no VPS/NVENC runtime measurements",
+    "unity_editor":  {
+                         "utc":  "2026-11-13T17:59:03.6841646Z",
+                         "graphicsName":  "Radeon RX 570 Series",
+                         "graphicsVendor":  "ATI",
+                         "graphicsAPI":  "Direct3D11",
+                         "scope":  "Editor offline only; no room join, publish acknowledgement, VPS FPS or sound playback claim",
+                         "status":  "PASS",
+                         "checks":  147
+                     },
+    "gpu_ring":  {
+                     "scope":  "Editor GPU, not VPS/NVENC performance",
+                     "status":  "PASS",
+                     "checks":  38
+                 },
+    "local_media":  {
+                        "scope":  "Local Editor isolated server, not VPS or production backend",
+                        "passes":  [
+                                       {
+                                           "pass":  0,
+                                           "decodedVideoFrames":  32,
+                                           "receivedAudioPackets":  26,
+                                           "audioPeak":  0.007071068,
+                                           "publicationCount":  2,
+                                           "videoSid":  "TR_VCEBdSVEE6dqBc",
+                                           "audioSid":  "TR_AMEVnoUhxkUSqj",
+                                           "decodedWidth":  1280,
+                                           "decodedHeight":  720
+                                       },
+                                       {
+                                           "pass":  1,
+                                           "decodedVideoFrames":  31,
+                                           "receivedAudioPackets":  26,
+                                           "audioPeak":  0.007071068,
+                                           "publicationCount":  2,
+                                           "videoSid":  "TR_VCZdNpbUFYfJAU",
+                                           "audioSid":  "TR_AMJZZ4qWi2zRvp",
+                                           "decodedWidth":  1280,
+                                           "decodedHeight":  720
+                                       }
+                                   ],
+                        "status":  "PASS",
+                        "limitations":  "Manual full reconnect, local audio RTP and decoded video; no VPS/NVENC/browser sync claim",
+                        "utc":  "2026-11-13T17:59:19.4666615Z"
+                    },
+    "host_fixtures":  {
+                          "scope":  "Bash launcher/env/updater with stub player, vglrun and flock; no GPU or PipeWire runtime claim",
+                          "status":  "PASS",
+                          "cases":  5
+                      },
+    "syntax":  {
+                   "python":  "PASS",
+                   "bash":  "PASS"
+               },
+    "csharp":  {
+                   "standalone_linux_defines":  "PASS",
+                   "native_unity_linux_build":  "PASS",
+                   "editor":  "PASS"
+               },
+    "build":  {
+                  "output":  "D:/Unity/ZeroSpace/Builds/BomRenderer-Linux-NVENC-20261114",
+                  "utc":  "2026-11-13T18:00:53.3671745Z",
+                  "status":  "PASS"
+              },
+    "built_binary_check":  {
+                               "status":  "PASS",
+                               "artifact":  "D:\\Unity\\ZeroSpace\\Builds/BomRenderer-Linux-NVENC-20261114",
+                               "checks":  [
+                                              "Actual built DLL has final no-adaptation option, ring and NVENC guard",
+                                              "No GPU waits in built frame source",
+                                              "60 FPS / 4500 Kbps / NVENC defaults",
+                                              "ELF x86_64 engine/player"
+                                          ],
+                               "limitation":  "Metadata/architecture only; no Linux/NVENC runtime claim"
+                           },
+    "linux_audit":  {
+                        "unity":  "6000.4.0f1",
+                        "target":  "StandaloneLinux64",
+                        "requestedSubtarget":  "Player",
+                        "scriptingBackend":  "Mono2x",
+                        "automaticGraphicsApi":  false,
+                        "graphicsApis":  [
+                                             "OpenGLCore"
+                                         ],
+                        "unityPlayerSha256":  "7ff03f915e8bde8744aafdcda162137b8a31ebf44a9448ea88c6385449a62873",
+                        "symbolFiles":  [
+                                            "UnityPlayer_s.debug",
+                                            "LinuxPlayer_s.debug"
+                                        ],
+                        "nativePlugins":  [
+                                              {
+                                                  "path":  "Packages/com.unity.dt.app-ui/Runtime/Core/Platform/Linux/Plugins/x86_64/libAppUINativePlugin.so",
+                                                  "cpu":  "x86_64",
+                                                  "preload":  true
+                                              },
+                                              {
+                                                  "path":  "Assets/client-sdk-unity-main/Runtime/Plugins/ffi-linux-x86_64/liblivekit_ffi.so",
+                                                  "cpu":  "x86_64",
+                                                  "preload":  false
+                                              }
+                                          ]
+                    },
+    "credential_scan":  {
+                            "status":  "PASS",
+                            "files":  224,
+                            "bytes":  550391001,
+                            "private_config_present":  false,
+                            "runtime_credential_matches":  0,
+                            "credential_fixture_available":  true
+                        },
+    "remaining":  [
+                      "RTX 3070/NVENC/driver 580 runtime not tested",
+                      "No measured VPS FPS before/after or browser A/V sync",
+                      "One native wrong state: closed negotiation log during local teardown; tests passed",
+                      "NVENC selection is a native preference; managed evidence guard stops reported fallback after stats arrive"
+                  ]
+}

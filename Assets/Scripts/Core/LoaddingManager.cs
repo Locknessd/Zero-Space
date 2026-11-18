@@ -117,6 +117,11 @@ public class LoaddingManager : MonoBehaviour
 
     void HandleConnectionProgress(float value, string status)
     {
+        if (BomRendererSettings.Enabled && value >= 1f)
+        {
+            _matchStarted = true;
+            autoSubscribeMatchId = "";
+        }
         // invoked on main thread by WebSocketManager.Update
         // If we've already handled the first full connection, ignore subsequent lower updates
         if (_hasReachedFull)

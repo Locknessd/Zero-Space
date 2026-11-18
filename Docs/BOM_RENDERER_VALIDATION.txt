@@ -1,0 +1,33 @@
+BOM Arena V4 integration validation — 2026-11-09
+
+PASS: latest runtime scripts compile against the real Unity 6000.4.0f1 project references.
+PASS: new Editor validation/export script compiles against UnityEditor APIs and the latest runtime reference.
+      Final checks use installed .NET SDK 8.0.405 Roslyn with Unity response-file references.
+      No full Windows/Linux player build or automatic change to the user's Web build target.
+PASS: 17 managed assertions for ordered delivery, gap recovery, duplicate rejection, match reset,
+      snapshot checkpoints, pending hit reconciliation, MISS, state-only energy/hearts and zero-HP handling.
+PASS: actual production Engine.IO v4 WebSocket handshake at bom.0space.ai/socket.io.
+PASS: actual Socket.IO renderer authentication with runtime credential.
+PASS: subscribe current/RENDERER receives snapshot renderer=YOU for an already ENDED match.
+      The diagnostic connection was closed; it sent no gameplay timing signals and created no match.
+PASS: renderer credential is excluded from source/docs/example and BomRenderer.local.json is Git-ignored.
+PASS: changed tracked source whitespace check and new source files below 300 lines each.
+
+EXTERNAL BLOCKER: production publisher-token endpoint returned HTTP 503, code STREAM_UNAVAILABLE.
+      No actual LiveKit JWT/server_url was obtained. No production LiveKit join/publish/media success claimed.
+
+NOT VERIFIED: full Unity Play session, contact/HP/video synchronization on a production battle,
+      two viewers, native reconnect during a live action, and GPU output on this new V4 flow.
+NOT COMPLETED: offline animation asset export in the open Editor (import/domain reload remained pending).
+      The pending diagnostic request was removed; no preview scene or user scene was saved/closed.
+      Run Tools/Streaming/BOM/Validate and Export Animation Mapping outside Play after import finishes.
+      BE must match Animation hits/timeouts to exported actual contact/recovery data before acceptance.
+
+Logs retained locally under Temp:
+  BomFinalRuntimeCompile.log
+  BomEditorSdkCompile.log
+  BomManagedChecks.txt
+  BomEndpointCheck.json (HTTP status only, no credentials)
+  BomSnapshotCheck.json (game snapshot, no authentication token)
+
+See Docs/BOM_RENDERER_INTEGRATION.md for startup steps, animation names, visual limitations and acceptance.

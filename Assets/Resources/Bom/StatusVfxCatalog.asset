@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b34a1b50056140e59ce51cb1b92f92ce, type: 3}
+  m_Name: StatusVfxCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::BomStatusVfxCatalog
+  healing:
+    kind: HEAL
+    prefab: {fileID: 7102810397721224673, guid: 77a860f97af7137419b0e295bbb2549a,
+      type: 3}
+    tint: {r: 0.2, g: 1, b: 0.5, a: 0.8}
+    scale: 0.65
+    height: 0
+  statuses:
+  - kind: WEAKEN
+    prefab: {fileID: 4093843839106411717, guid: 67965e7702c053d4384c60ca98873fe7,
+      type: 3}
+    tint: {r: 0.7, g: 0.3, b: 0.95, a: 0.55}
+    scale: 0.22
+    height: 0.35
+  - kind: VULNERABILITY
+    prefab: {fileID: 6416142012723590880, guid: 7e555044379301f43b3eae2844f2bd60,
+      type: 3}
+    tint: {r: 1, g: 0.3, b: 0.2, a: 1}
+    scale: 0.38
+    height: 1.05
+  - kind: ANTI_HEAL
+    prefab: {fileID: 4774737263614894395, guid: c3393e68e8ab8f74a83b23aeb65754e1,
+      type: 3}
+    tint: {r: 0.8, g: 0.3, b: 1, a: 0.5}
+    scale: 0.18
+    height: 0.3
+  - kind: BURN
+    prefab: {fileID: 6294508013172393196, guid: 043176b6a68be2b43b073aaaa4782c7d,
+      type: 3}
+    tint: {r: 1, g: 0.55, b: 0.15, a: 1}
+    scale: 0.38
+    height: 0.05
+  - kind: POISON
+    prefab: {fileID: 4425129568585013132, guid: bbeeb0ddc21369746aaaae5c5c1c09cf,
+      type: 3}
+    tint: {r: 0.4, g: 0.95, b: 0.3, a: 0.45}
+    scale: 0.2
+    height: 0.15
+  - kind: BLEED
+    prefab: {fileID: 6823200998282874702, guid: 8f8fe12323625f5499b2853dd2ad3e58,
+      type: 3}
+    tint: {r: 1, g: 0.15, b: 0.2, a: 0.7}
+    scale: 0.2
+    height: 0.5
+  - kind: ARMOR_BREAK
+    prefab: {fileID: 3647412732320591297, guid: 711aa0ee7e749e54e8e667106fb1c87a,
+      type: 3}
+    tint: {r: 1, g: 0.5, b: 0.2, a: 1}
+    scale: 0.38
+    height: 0.85
+  - kind: ENERGY_DRAIN
+    prefab: {fileID: 4744367516841075316, guid: 0ac8609ed2d2b7a42bd4238838aeeb86,
+      type: 3}
+    tint: {r: 0.55, g: 0.25, b: 1, a: 1}
+    scale: 0.25
+    height: 0.45
+  - kind: CRIT
+    prefab: {fileID: 7745483629958412650, guid: 8cf865552f9259949ae88d56e2326b16,
+      type: 3}
+    tint: {r: 1, g: 0.9, b: 0.2, a: 1}
+    scale: 0.38
+    height: 0.9
+  - kind: BLIND
+    prefab: {fileID: 6861167293607587675, guid: 461201e8882e77f42afb2baa65d2d6be,
+      type: 3}
+    tint: {r: 0.65, g: 0.55, b: 1, a: 1}
+    scale: 0.38
+    height: 1.05
+  healSeconds: 1.6

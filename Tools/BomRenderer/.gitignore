@@ -1,0 +1,9 @@
+# Host-only configuration and private updater backups.
+renderer.env
+renderer.env.*
+!renderer.env.example
+BomRenderer.local.json
+
+# Local Python validation byproducts.
+__pycache__/
+*.py[cod]

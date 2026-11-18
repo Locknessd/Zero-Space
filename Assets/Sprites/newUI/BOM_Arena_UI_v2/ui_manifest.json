@@ -1,0 +1,1646 @@
+{
+  "canvas": {
+    "width": 1920,
+    "height": 1080,
+    "origin": "top_left"
+  },
+  "export_scale": 2,
+  "asset_count": 50,
+  "assets": [
+    {
+      "file": "sprites/avatar/avatar_frame_left.png",
+      "source_svg": "source/avatar_frame_left.svg",
+      "role": "avatar border, center transparent",
+      "logical_size": {
+        "width": 176,
+        "height": 176
+      },
+      "file_size_px": {
+        "width": 352,
+        "height": 352
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 10,
+        "top": 10,
+        "right": 10,
+        "bottom": 10
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": "Middle is fully transparent; draw portrait using avatar_mask first."
+    },
+    {
+      "file": "sprites/avatar/avatar_frame_right.png",
+      "source_svg": "source/avatar_frame_right.svg",
+      "role": "avatar border, center transparent",
+      "logical_size": {
+        "width": 176,
+        "height": 176
+      },
+      "file_size_px": {
+        "width": 352,
+        "height": 352
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 10,
+        "top": 10,
+        "right": 10,
+        "bottom": 10
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": "Middle is fully transparent; draw portrait using avatar_mask first."
+    },
+    {
+      "file": "sprites/avatar/avatar_mask.png",
+      "source_svg": "source/avatar_mask.svg",
+      "role": "avatar mask: white alpha inside, transparent outside",
+      "logical_size": {
+        "width": 176,
+        "height": 176
+      },
+      "file_size_px": {
+        "width": 352,
+        "height": 352
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 24,
+        "top": 24,
+        "right": 24,
+        "bottom": 24
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": ""
+    },
+    {
+      "file": "sprites/panels/nameplate_left.png",
+      "source_svg": "source/nameplate_left.svg",
+      "role": "fighter nameplate",
+      "logical_size": {
+        "width": 600,
+        "height": 52
+      },
+      "file_size_px": {
+        "width": 1200,
+        "height": 104
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 8,
+        "top": 8,
+        "right": 8,
+        "bottom": 8
+      },
+      "border_9slice_source_px": {
+        "left": 100,
+        "right": 100,
+        "top": 40,
+        "bottom": 40
+      },
+      "safe_text_rect_logic": {
+        "x": 50,
+        "y": 7,
+        "width": 495,
+        "height": 38
+      },
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": ""
+    },
+    {
+      "file": "sprites/panels/rescues_chip_left.png",
+      "source_svg": "source/rescues_chip_left.svg",
+      "role": "rescue count background",
+      "logical_size": {
+        "width": 176,
+        "height": 44
+      },
+      "file_size_px": {
+        "width": 352,
+        "height": 88
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": {
+        "left": 60,
+        "right": 60,
+        "top": 32,
+        "bottom": 32
+      },
+      "safe_text_rect_logic": {
+        "x": 43,
+        "y": 6,
+        "width": 115,
+        "height": 32
+      },
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": ""
+    },
+    {
+      "file": "sprites/panels/nameplate_right.png",
+      "source_svg": "source/nameplate_right.svg",
+      "role": "fighter nameplate",
+      "logical_size": {
+        "width": 600,
+        "height": 52
+      },
+      "file_size_px": {
+        "width": 1200,
+        "height": 104
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 8,
+        "top": 8,
+        "right": 8,
+        "bottom": 8
+      },
+      "border_9slice_source_px": {
+        "left": 100,
+        "right": 100,
+        "top": 40,
+        "bottom": 40
+      },
+      "safe_text_rect_logic": {
+        "x": 50,
+        "y": 7,
+        "width": 495,
+        "height": 38
+      },
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": ""
+    },
+    {
+      "file": "sprites/panels/rescues_chip_right.png",
+      "source_svg": "source/rescues_chip_right.svg",
+      "role": "rescue count background",
+      "logical_size": {
+        "width": 176,
+        "height": 44
+      },
+      "file_size_px": {
+        "width": 352,
+        "height": 88
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": {
+        "left": 60,
+        "right": 60,
+        "top": 32,
+        "bottom": 32
+      },
+      "safe_text_rect_logic": {
+        "x": 43,
+        "y": 6,
+        "width": 115,
+        "height": 32
+      },
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": ""
+    },
+    {
+      "file": "sprites/panels/turn_panel_center.png",
+      "source_svg": "source/turn_panel_center.svg",
+      "role": "turn panel",
+      "logical_size": {
+        "width": 216,
+        "height": 64
+      },
+      "file_size_px": {
+        "width": 432,
+        "height": 128
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 10,
+        "top": 10,
+        "right": 10,
+        "bottom": 10
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": {
+        "x": 24,
+        "y": 11,
+        "width": 168,
+        "height": 44
+      },
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": ""
+    },
+    {
+      "file": "sprites/panels/rescue_heart.png",
+      "source_svg": "source/rescue_heart.svg",
+      "role": "rescues icon",
+      "logical_size": {
+        "width": 28,
+        "height": 28
+      },
+      "file_size_px": {
+        "width": 56,
+        "height": 56
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 4,
+        "top": 4,
+        "right": 4,
+        "bottom": 4
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": ""
+    },
+    {
+      "file": "sprites/bars/hp_bg.png",
+      "source_svg": "source/hp_bg.svg",
+      "role": "hp dark background",
+      "logical_size": {
+        "width": 600,
+        "height": 56
+      },
+      "file_size_px": {
+        "width": 1200,
+        "height": 112
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": {
+        "x": 12,
+        "y": 8,
+        "width": 576,
+        "height": 40
+      },
+      "contains_baked_text": false,
+      "notes": "Shares exact logical canvas with frames and fills; do not trim layers."
+    },
+    {
+      "file": "sprites/bars/hp_frame_left.png",
+      "source_svg": "source/hp_frame_left.svg",
+      "role": "hp frame left",
+      "logical_size": {
+        "width": 600,
+        "height": 56
+      },
+      "file_size_px": {
+        "width": 1200,
+        "height": 112
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": {
+        "x": 12,
+        "y": 8,
+        "width": 576,
+        "height": 40
+      },
+      "contains_baked_text": false,
+      "notes": ""
+    },
+    {
+      "file": "sprites/bars/hp_frame_right.png",
+      "source_svg": "source/hp_frame_right.svg",
+      "role": "hp frame right",
+      "logical_size": {
+        "width": 600,
+        "height": 56
+      },
+      "file_size_px": {
+        "width": 1200,
+        "height": 112
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": {
+        "x": 12,
+        "y": 8,
+        "width": 576,
+        "height": 40
+      },
+      "contains_baked_text": false,
+      "notes": ""
+    },
+    {
+      "file": "sprites/bars/hp_fill_left.png",
+      "source_svg": "source/hp_fill_left.svg",
+      "role": "hp fill at 100%",
+      "logical_size": {
+        "width": 600,
+        "height": 56
+      },
+      "file_size_px": {
+        "width": 1200,
+        "height": 112
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": {
+        "x": 12,
+        "y": 8,
+        "width": 576,
+        "height": 40
+      },
+      "contains_baked_text": false,
+      "notes": "Use Image Mask/crop (not scaled width); fill is 100% full."
+    },
+    {
+      "file": "sprites/bars/hp_fill_right.png",
+      "source_svg": "source/hp_fill_right.svg",
+      "role": "HP Fighter B fill at 100%",
+      "logical_size": {
+        "width": 600,
+        "height": 56
+      },
+      "file_size_px": {
+        "width": 1200,
+        "height": 112
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": {
+        "x": 12,
+        "y": 8,
+        "width": 576,
+        "height": 40
+      },
+      "contains_baked_text": false,
+      "notes": ""
+    },
+    {
+      "file": "sprites/bars/shield_bg.png",
+      "source_svg": "source/shield_bg.svg",
+      "role": "shield dark background",
+      "logical_size": {
+        "width": 280,
+        "height": 44
+      },
+      "file_size_px": {
+        "width": 560,
+        "height": 88
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": {
+        "x": 10,
+        "y": 7,
+        "width": 260,
+        "height": 30
+      },
+      "contains_baked_text": false,
+      "notes": "Shares exact logical canvas with frames and fills; do not trim layers."
+    },
+    {
+      "file": "sprites/bars/shield_frame_left.png",
+      "source_svg": "source/shield_frame_left.svg",
+      "role": "shield frame left",
+      "logical_size": {
+        "width": 280,
+        "height": 44
+      },
+      "file_size_px": {
+        "width": 560,
+        "height": 88
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": {
+        "x": 10,
+        "y": 7,
+        "width": 260,
+        "height": 30
+      },
+      "contains_baked_text": false,
+      "notes": ""
+    },
+    {
+      "file": "sprites/bars/shield_frame_right.png",
+      "source_svg": "source/shield_frame_right.svg",
+      "role": "shield frame right",
+      "logical_size": {
+        "width": 280,
+        "height": 44
+      },
+      "file_size_px": {
+        "width": 560,
+        "height": 88
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": {
+        "x": 10,
+        "y": 7,
+        "width": 260,
+        "height": 30
+      },
+      "contains_baked_text": false,
+      "notes": ""
+    },
+    {
+      "file": "sprites/bars/shield_fill_blue.png",
+      "source_svg": "source/shield_fill_blue.svg",
+      "role": "shield fill at 100%",
+      "logical_size": {
+        "width": 280,
+        "height": 44
+      },
+      "file_size_px": {
+        "width": 560,
+        "height": 88
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": {
+        "x": 10,
+        "y": 7,
+        "width": 260,
+        "height": 30
+      },
+      "contains_baked_text": false,
+      "notes": "Use Image Mask/crop (not scaled width); fill is 100% full."
+    },
+    {
+      "file": "sprites/bars/ult_bg.png",
+      "source_svg": "source/ult_bg.svg",
+      "role": "ult dark background",
+      "logical_size": {
+        "width": 308,
+        "height": 44
+      },
+      "file_size_px": {
+        "width": 616,
+        "height": 88
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": {
+        "x": 10,
+        "y": 7,
+        "width": 288,
+        "height": 30
+      },
+      "contains_baked_text": false,
+      "notes": "Shares exact logical canvas with frames and fills; do not trim layers."
+    },
+    {
+      "file": "sprites/bars/ult_frame_left.png",
+      "source_svg": "source/ult_frame_left.svg",
+      "role": "ult frame left",
+      "logical_size": {
+        "width": 308,
+        "height": 44
+      },
+      "file_size_px": {
+        "width": 616,
+        "height": 88
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": {
+        "x": 10,
+        "y": 7,
+        "width": 288,
+        "height": 30
+      },
+      "contains_baked_text": false,
+      "notes": ""
+    },
+    {
+      "file": "sprites/bars/ult_frame_right.png",
+      "source_svg": "source/ult_frame_right.svg",
+      "role": "ult frame right",
+      "logical_size": {
+        "width": 308,
+        "height": 44
+      },
+      "file_size_px": {
+        "width": 616,
+        "height": 88
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": {
+        "x": 10,
+        "y": 7,
+        "width": 288,
+        "height": 30
+      },
+      "contains_baked_text": false,
+      "notes": ""
+    },
+    {
+      "file": "sprites/bars/ult_fill_yellow.png",
+      "source_svg": "source/ult_fill_yellow.svg",
+      "role": "ult fill at 100%",
+      "logical_size": {
+        "width": 308,
+        "height": 44
+      },
+      "file_size_px": {
+        "width": 616,
+        "height": 88
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": {
+        "x": 10,
+        "y": 7,
+        "width": 288,
+        "height": 30
+      },
+      "contains_baked_text": false,
+      "notes": "Use Image Mask/crop (not scaled width); fill is 100% full."
+    },
+    {
+      "file": "sprites/bars/ult_ready_highlight.png",
+      "source_svg": "source/ult_ready_highlight.svg",
+      "role": "ultimate ready optional highlight",
+      "logical_size": {
+        "width": 308,
+        "height": 44
+      },
+      "file_size_px": {
+        "width": 616,
+        "height": 88
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": {
+        "x": 10,
+        "y": 7,
+        "width": 288,
+        "height": 30
+      },
+      "contains_baked_text": false,
+      "notes": "Enable only when Ultimate is ready."
+    },
+    {
+      "file": "sprites/status_chips/buff_chip.png",
+      "source_svg": "source/buff_chip.svg",
+      "role": "buff status chip blank 9-slice",
+      "logical_size": {
+        "width": 400,
+        "height": 64
+      },
+      "file_size_px": {
+        "width": 800,
+        "height": 128
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 8,
+        "top": 8,
+        "right": 8,
+        "bottom": 8
+      },
+      "border_9slice_source_px": {
+        "left": 90,
+        "right": 90,
+        "top": 40,
+        "bottom": 40
+      },
+      "safe_text_rect_logic": {
+        "x": 63,
+        "y": 10,
+        "width": 318,
+        "height": 44
+      },
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": ""
+    },
+    {
+      "file": "sprites/status_chips/debuff_chip.png",
+      "source_svg": "source/debuff_chip.svg",
+      "role": "debuff status chip blank 9-slice",
+      "logical_size": {
+        "width": 400,
+        "height": 64
+      },
+      "file_size_px": {
+        "width": 800,
+        "height": 128
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 8,
+        "top": 8,
+        "right": 8,
+        "bottom": 8
+      },
+      "border_9slice_source_px": {
+        "left": 90,
+        "right": 90,
+        "top": 40,
+        "bottom": 40
+      },
+      "safe_text_rect_logic": {
+        "x": 63,
+        "y": 10,
+        "width": 318,
+        "height": 44
+      },
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": ""
+    },
+    {
+      "file": "sprites/status_chips/neutral_chip.png",
+      "source_svg": "source/neutral_chip.svg",
+      "role": "neutral status chip blank 9-slice",
+      "logical_size": {
+        "width": 400,
+        "height": 64
+      },
+      "file_size_px": {
+        "width": 800,
+        "height": 128
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 8,
+        "top": 8,
+        "right": 8,
+        "bottom": 8
+      },
+      "border_9slice_source_px": {
+        "left": 90,
+        "right": 90,
+        "top": 40,
+        "bottom": 40
+      },
+      "safe_text_rect_logic": {
+        "x": 63,
+        "y": 10,
+        "width": 318,
+        "height": 44
+      },
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": ""
+    },
+    {
+      "file": "sprites/status_icons/weakened.png",
+      "source_svg": "source/weakened.svg",
+      "role": "status or action icon",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "file_size_px": {
+        "width": 128,
+        "height": 128
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": "Use at 32–64 logical pixels, no text baked."
+    },
+    {
+      "file": "sprites/status_icons/vulnerable.png",
+      "source_svg": "source/vulnerable.svg",
+      "role": "status or action icon",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "file_size_px": {
+        "width": 128,
+        "height": 128
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": "Use at 32–64 logical pixels, no text baked."
+    },
+    {
+      "file": "sprites/status_icons/healing_reduced.png",
+      "source_svg": "source/healing_reduced.svg",
+      "role": "status or action icon",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "file_size_px": {
+        "width": 128,
+        "height": 128
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": "Use at 32–64 logical pixels, no text baked."
+    },
+    {
+      "file": "sprites/status_icons/burning.png",
+      "source_svg": "source/burning.svg",
+      "role": "status or action icon",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "file_size_px": {
+        "width": 128,
+        "height": 128
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": "Use at 32–64 logical pixels, no text baked."
+    },
+    {
+      "file": "sprites/status_icons/poisoned.png",
+      "source_svg": "source/poisoned.svg",
+      "role": "status or action icon",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "file_size_px": {
+        "width": 128,
+        "height": 128
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": "Use at 32–64 logical pixels, no text baked."
+    },
+    {
+      "file": "sprites/status_icons/bleeding.png",
+      "source_svg": "source/bleeding.svg",
+      "role": "status or action icon",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "file_size_px": {
+        "width": 128,
+        "height": 128
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": "Use at 32–64 logical pixels, no text baked."
+    },
+    {
+      "file": "sprites/status_icons/armor_broken.png",
+      "source_svg": "source/armor_broken.svg",
+      "role": "status or action icon",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "file_size_px": {
+        "width": 128,
+        "height": 128
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": "Use at 32–64 logical pixels, no text baked."
+    },
+    {
+      "file": "sprites/status_icons/armor_pierced.png",
+      "source_svg": "source/armor_pierced.svg",
+      "role": "status or action icon",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "file_size_px": {
+        "width": 128,
+        "height": 128
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": "Use at 32–64 logical pixels, no text baked."
+    },
+    {
+      "file": "sprites/status_icons/shield_broken.png",
+      "source_svg": "source/shield_broken.svg",
+      "role": "status or action icon",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "file_size_px": {
+        "width": 128,
+        "height": 128
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": "Use at 32–64 logical pixels, no text baked."
+    },
+    {
+      "file": "sprites/status_icons/energy_drained.png",
+      "source_svg": "source/energy_drained.svg",
+      "role": "status or action icon",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "file_size_px": {
+        "width": 128,
+        "height": 128
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": "Use at 32–64 logical pixels, no text baked."
+    },
+    {
+      "file": "sprites/status_icons/energy_gained.png",
+      "source_svg": "source/energy_gained.svg",
+      "role": "status or action icon",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "file_size_px": {
+        "width": 128,
+        "height": 128
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": "Use at 32–64 logical pixels, no text baked."
+    },
+    {
+      "file": "sprites/status_icons/crit_boost.png",
+      "source_svg": "source/crit_boost.svg",
+      "role": "status or action icon",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "file_size_px": {
+        "width": 128,
+        "height": 128
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": "Use at 32–64 logical pixels, no text baked."
+    },
+    {
+      "file": "sprites/status_icons/critical_hit.png",
+      "source_svg": "source/critical_hit.svg",
+      "role": "status or action icon",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "file_size_px": {
+        "width": 128,
+        "height": 128
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": "Use at 32–64 logical pixels, no text baked."
+    },
+    {
+      "file": "sprites/status_icons/blind.png",
+      "source_svg": "source/blind.svg",
+      "role": "status or action icon",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "file_size_px": {
+        "width": 128,
+        "height": 128
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": "Use at 32–64 logical pixels, no text baked."
+    },
+    {
+      "file": "sprites/status_icons/healed.png",
+      "source_svg": "source/healed.svg",
+      "role": "status or action icon",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "file_size_px": {
+        "width": 128,
+        "height": 128
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": "Use at 32–64 logical pixels, no text baked."
+    },
+    {
+      "file": "sprites/status_icons/shield_gained.png",
+      "source_svg": "source/shield_gained.svg",
+      "role": "status or action icon",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "file_size_px": {
+        "width": 128,
+        "height": 128
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": "Use at 32–64 logical pixels, no text baked."
+    },
+    {
+      "file": "sprites/status_icons/revived.png",
+      "source_svg": "source/revived.svg",
+      "role": "status or action icon",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "file_size_px": {
+        "width": 128,
+        "height": 128
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": "Use at 32–64 logical pixels, no text baked."
+    },
+    {
+      "file": "sprites/status_icons/ultimate_ready.png",
+      "source_svg": "source/ultimate_ready.svg",
+      "role": "status or action icon",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "file_size_px": {
+        "width": 128,
+        "height": 128
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": "Use at 32–64 logical pixels, no text baked."
+    },
+    {
+      "file": "sprites/status_icons/stunned.png",
+      "source_svg": "source/stunned.svg",
+      "role": "status or action icon",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "file_size_px": {
+        "width": 128,
+        "height": 128
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": "Use at 32–64 logical pixels, no text baked."
+    },
+    {
+      "file": "sprites/status_icons/miss.png",
+      "source_svg": "source/miss.svg",
+      "role": "status or action icon",
+      "logical_size": {
+        "width": 64,
+        "height": 64
+      },
+      "file_size_px": {
+        "width": 128,
+        "height": 128
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "border_9slice_source_px": null,
+      "safe_text_rect_logic": null,
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": "Use at 32–64 logical pixels, no text baked."
+    },
+    {
+      "file": "sprites/notices/notice_neutral.png",
+      "source_svg": "source/notice_neutral.svg",
+      "role": "dynamic match notice background",
+      "logical_size": {
+        "width": 640,
+        "height": 80
+      },
+      "file_size_px": {
+        "width": 1280,
+        "height": 160
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 16,
+        "top": 16,
+        "right": 16,
+        "bottom": 16
+      },
+      "border_9slice_source_px": {
+        "left": 130,
+        "right": 130,
+        "top": 52,
+        "bottom": 52
+      },
+      "safe_text_rect_logic": {
+        "x": 70,
+        "y": 12,
+        "width": 495,
+        "height": 54
+      },
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": ""
+    },
+    {
+      "file": "sprites/notices/notice_win_left.png",
+      "source_svg": "source/notice_win_left.svg",
+      "role": "dynamic match notice background",
+      "logical_size": {
+        "width": 640,
+        "height": 80
+      },
+      "file_size_px": {
+        "width": 1280,
+        "height": 160
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 16,
+        "top": 16,
+        "right": 16,
+        "bottom": 16
+      },
+      "border_9slice_source_px": {
+        "left": 130,
+        "right": 130,
+        "top": 52,
+        "bottom": 52
+      },
+      "safe_text_rect_logic": {
+        "x": 70,
+        "y": 12,
+        "width": 495,
+        "height": 54
+      },
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": ""
+    },
+    {
+      "file": "sprites/notices/notice_win_right.png",
+      "source_svg": "source/notice_win_right.svg",
+      "role": "dynamic match notice background",
+      "logical_size": {
+        "width": 640,
+        "height": 80
+      },
+      "file_size_px": {
+        "width": 1280,
+        "height": 160
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 16,
+        "top": 16,
+        "right": 16,
+        "bottom": 16
+      },
+      "border_9slice_source_px": {
+        "left": 130,
+        "right": 130,
+        "top": 52,
+        "bottom": 52
+      },
+      "safe_text_rect_logic": {
+        "x": 70,
+        "y": 12,
+        "width": 495,
+        "height": 54
+      },
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": ""
+    },
+    {
+      "file": "sprites/notices/notice_danger.png",
+      "source_svg": "source/notice_danger.svg",
+      "role": "dynamic match notice background",
+      "logical_size": {
+        "width": 640,
+        "height": 80
+      },
+      "file_size_px": {
+        "width": 1280,
+        "height": 160
+      },
+      "export_scale": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "padding_source_px": {
+        "left": 16,
+        "top": 16,
+        "right": 16,
+        "bottom": 16
+      },
+      "border_9slice_source_px": {
+        "left": 130,
+        "right": 130,
+        "top": 52,
+        "bottom": 52
+      },
+      "safe_text_rect_logic": {
+        "x": 70,
+        "y": 12,
+        "width": 495,
+        "height": 54
+      },
+      "fill_rect_logic": null,
+      "contains_baked_text": false,
+      "notes": ""
+    }
+  ]
+}

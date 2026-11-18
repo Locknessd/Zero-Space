@@ -55,8 +55,8 @@ public partial class WebSocketManager : MonoBehaviour
     private SocketIO _ws;
 #endif
     private readonly ConcurrentQueue<string> _incomingMessages = new ConcurrentQueue<string>();
-    private bool _isClosing;
-    private bool _destroyed;
+    private volatile bool _isClosing;
+    private volatile bool _destroyed;
     private bool _frontendStartRequested;
     private bool _frontendStartEventSent;
     private string _frontendMatchId;
@@ -110,7 +110,8 @@ public partial class WebSocketManager : MonoBehaviour
             EnqueueProgress(0f, "Waiting for frontend to start the game...");
             return;
         }
-        _ = ConnectAsync();
+        if (BomRendererSettings.Enabled) StartBomReconnectLoop();
+        else _ = ConnectAsync();
     }
 
     /// <summary>Called by FE with an existing match ID via unityInstance.SendMessage.</summary>
@@ -285,6 +286,7 @@ public partial class WebSocketManager : MonoBehaviour
 
     public async Task ConnectAsync()
     {
+        if (!PrepareBomConnection()) return;
         if (_destroyed || IsWaitingForFrontend || _ws != null)
             return;
 
@@ -308,7 +310,15 @@ public partial class WebSocketManager : MonoBehaviour
         options.ReconnectionDelayMax = Math.Max(5000, (int)options.ReconnectionDelay);
         _ws = new WebGLSocketIO(this, _serverUrl, options);
 #else
-        options.Reconnection = _autoReconnect;
+        // BOM owns backoff: the installed library can spin on HTTP 502 before exhausting its retries.
+        options.Reconnection = _autoReconnect && !BomRendererSettings.Enabled;
+        if (BomRendererSettings.Enabled)
+        {
+            options.ReconnectionAttempts = 1;
+            options.ReconnectionDelay = 0;
+            options.ReconnectionDelayMax = 0;
+            options.RandomizationFactor = 0;
+        }
         _ws = new SocketIO(_serverUrl, options);
 #endif
         var socket = _ws;
@@ -343,6 +353,12 @@ public partial class WebSocketManager : MonoBehaviour
             LogInfo("WebSocketManager: Connected.", true);
             EnqueueProgress(1f, "Connected");
             if (_connectProgressCts != null) { _connectProgressCts.Cancel(); _connectProgressCts.Dispose(); _connectProgressCts = null; }
+            if (BomRendererSettings.Enabled)
+            {
+                try { await SubscribeToMatch("current", _lastReceivedSequence); }
+                catch (Exception) { EnqueueError("SUBSCRIBE_FAILED", "Renderer subscription interrupted."); }
+                return;
+            }
             // auto-resubscribe if we had a match before disconnect
             if (!string.IsNullOrEmpty(_currentMatchId))
             {
@@ -392,12 +408,19 @@ public partial class WebSocketManager : MonoBehaviour
 
         _ws.OnError += (sender, err) =>
         {
+            if (_ws != socket || _isClosing) return;
             try
             {
                 var code = MapErrorToCode(err);
-                EnqueueError(code, err);
-                EnqueueProgress(0f, err);
-                Debug.LogError($"WebSocketManager: OnError: {err}");
+                if (BomRendererSettings.Enabled && code == "SOCKET_AUTH_REQUIRED")
+                {
+                    _bomAuthFailed = true;
+                    options.Reconnection = false;
+                }
+                string safeError = BomRendererSettings.Enabled ? RedactBomSocketError(err) : err;
+                EnqueueError(code, safeError);
+                EnqueueProgress(0f, safeError);
+                Debug.LogError($"WebSocketManager: OnError: {safeError}");
             }
             catch (Exception ex)
             {
@@ -431,7 +454,7 @@ public partial class WebSocketManager : MonoBehaviour
             await Task.CompletedTask;
 #else
             // Socket.IO already reconnects on transport failures; only server disconnects need this call.
-            if (_autoReconnect && !_isClosing && e == DisconnectReason.IOServerDisconnect)
+            if (!BomRendererSettings.Enabled && _autoReconnect && !_isClosing && e == DisconnectReason.IOServerDisconnect)
             {
                 await Task.Delay(TimeSpan.FromSeconds(_reconnectDelay));
                 if (_ws == socket && !_isClosing && !_destroyed)
@@ -458,6 +481,14 @@ public partial class WebSocketManager : MonoBehaviour
                 if (snapshotData.Type == JTokenType.Array) snapshotData = snapshotData.First;
                 if (snapshotData?.Type == JTokenType.String)
                     snapshotData = JToken.Parse(snapshotData.Value<string>());
+                if (BomRendererSettings.Enabled)
+                {
+                    var normalized = snapshotData as JObject;
+                    if (normalized == null) return;
+                    normalized["type"] = "meme_battle_snapshot";
+                    _incomingMessages.Enqueue(normalized.ToString(Formatting.None));
+                    return;
+                }
                 var snapResp = snapshotData?.ToObject<SnapshotResponse>();
                 if (snapResp == null) return;
                 if (!string.IsNullOrEmpty(snapResp.error))
@@ -478,6 +509,8 @@ public partial class WebSocketManager : MonoBehaviour
                 Debug.LogError($"WebSocketManager: meme_battle_snapshot exception: {ex}");
             }
         });
+
+        if (BomRendererSettings.Enabled) RegisterBomState();
 
         // Start result handler (response to meme_battle_start)
         _ws.On("meme_battle_start_result", response =>
@@ -564,9 +597,12 @@ public partial class WebSocketManager : MonoBehaviour
         }
         catch (Exception ex)
         {
-            Debug.LogError($"WebSocketManager: Connect failed: {ex}");
-            EnqueueProgress(0f, $"Connect failed: {ex.Message}");
-            EnqueueError("SOCKET_CONNECT_FAILED", ex.Message);
+            string safeError = BomRendererSettings.Enabled ? RedactBomSocketError(ex.Message) : ex.ToString();
+            if (BomRendererSettings.Enabled && MapErrorToCode(ex.Message) == "SOCKET_AUTH_REQUIRED")
+                _bomAuthFailed = true;
+            Debug.LogError($"WebSocketManager: Connect failed: {safeError}");
+            EnqueueProgress(0f, "Connect failed: " + safeError);
+            EnqueueError("SOCKET_CONNECT_FAILED", safeError);
             if (_connectProgressCts != null) { _connectProgressCts.Cancel(); _connectProgressCts.Dispose(); _connectProgressCts = null; }
             socket.Dispose();
             if (_ws == socket) _ws = null;
@@ -578,6 +614,7 @@ public partial class WebSocketManager : MonoBehaviour
     /// </summary>
     public async Task SubscribeToMatch(string matchId, long afterSequence = 0)
     {
+        if (BomRendererSettings.Enabled) matchId = "current";
         if (IsWaitingForFrontend) return;
         if (IsFrontendControlled && !string.Equals(matchId, _currentMatchId, StringComparison.Ordinal))
         {
@@ -594,7 +631,7 @@ public partial class WebSocketManager : MonoBehaviour
             EnqueueProgress(0f, "ERROR:MATCH_SUBSCRIBE_INVALID:matchId and a non-negative afterSequence are required");
             return;
         }
-        _currentMatchId = matchId;
+        if (!BomRendererSettings.Enabled) _currentMatchId = matchId;
 
         if (_ws == null || !_ws.Connected)
         {
@@ -602,7 +639,8 @@ public partial class WebSocketManager : MonoBehaviour
             return;
         }
 
-        var req = new SubscribeRequest { matchId = matchId, afterSequence = afterSequence };
+        var req = new SubscribeRequest { matchId = matchId, afterSequence = afterSequence,
+            role = BomRendererSettings.Enabled ? "RENDERER" : null };
         string payload = JsonConvert.SerializeObject(req);
         try
         {
@@ -711,6 +749,7 @@ public partial class WebSocketManager : MonoBehaviour
     public async Task DisconnectAsync()
     {
         _isClosing = true;
+        _bomReconnectLifetime?.Cancel();
         if (_connectProgressCts != null)
         {
             _connectProgressCts.Cancel();
@@ -722,6 +761,11 @@ public partial class WebSocketManager : MonoBehaviour
         {
             var socket = _ws;
             _ws = null;
+            if (BomRendererSettings.Enabled)
+            {
+                await CloseBomSocketAsync(() => socket.DisconnectAsync(), () => socket.Dispose());
+                return;
+            }
             try
             {
                 await socket.DisconnectAsync();
@@ -775,6 +819,7 @@ public class SubscribeRequest
 {
     public string matchId;
     public long afterSequence;
+    [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public string role;
 }
 
 [Serializable]

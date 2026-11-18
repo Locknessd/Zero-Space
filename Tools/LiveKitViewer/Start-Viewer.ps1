@@ -21,6 +21,7 @@ if (-not (Test-Path -LiteralPath $sdkPath)) {
 $files = @{
     '/' = @('index.html', 'text/html; charset=utf-8')
     '/app.js' = @('app.js', 'application/javascript; charset=utf-8')
+    '/audio.js' = @('audio.js', 'application/javascript; charset=utf-8')
     '/styles.css' = @('styles.css', 'text/css; charset=utf-8')
 }
 $listener = New-Object Net.Sockets.TcpListener([Net.IPAddress]::Loopback, $Port)

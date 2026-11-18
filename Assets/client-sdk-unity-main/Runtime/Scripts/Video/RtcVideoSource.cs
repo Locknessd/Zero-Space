@@ -179,8 +179,7 @@ namespace LiveKit
                 var capture = request.request;
                 capture.SourceHandle = (ulong)Handle.DangerousGetHandle();
                 capture.Rotation = GetVideoRotation();
-                var now = DateTimeOffset.UtcNow;
-                capture.TimestampUs = now.ToUnixTimeMilliseconds() * 1000 + (now.Ticks % TimeSpan.TicksPerMillisecond) / 10;
+                capture.TimestampUs = GetCaptureTimestampUs();
                 capture.Buffer = buffer;
                 var metadata = MetadataProvider?.Invoke();
                 if (metadata != null) capture.Metadata = metadata;
@@ -189,6 +188,13 @@ namespace LiveKit
                 _requestPending = false;
             }
             return result;
+        }
+
+        // Sources with delayed GPU readback can preserve acquisition time instead of submission time.
+        protected virtual long GetCaptureTimestampUs()
+        {
+            var now = DateTimeOffset.UtcNow;
+            return now.ToUnixTimeMilliseconds() * 1000 + (now.Ticks % TimeSpan.TicksPerMillisecond) / 10;
         }
 
         protected void OnReadback(AsyncGPUReadbackRequest req)

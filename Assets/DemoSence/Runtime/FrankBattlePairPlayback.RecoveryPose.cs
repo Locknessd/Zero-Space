@@ -11,7 +11,7 @@ namespace FrankRetarget
         void CaptureRecoveryPoses()
         {
             attackStandingRecovery = pair.standingRecoverySeconds > 0 && !pair.attackerGetUp;
-            hitStandingRecovery = pair.standingRecoverySeconds > 0 && !lethal && !RecoveryClip;
+            hitStandingRecovery = pair.standingRecoverySeconds > 0 && !lethal && !receiverDownAtEnd && !RecoveryClip;
             bool getUpPose = pair.recoveryBlendSeconds > 0 || pair.recoveryGrounding;
             if (attackStandingRecovery && attacker.idleAnim)
                 attackRecoveryPose = new RecoveryPose(attacker, attacker.idleAnim, attackPlaybackId, true);
@@ -19,7 +19,7 @@ namespace FrankRetarget
                 attackRecoveryPose = new RecoveryPose(attacker, pair.attackerGetUp, attackPlaybackId);
             if (hitStandingRecovery && receiver.idleAnim)
                 hitRecoveryPose = new RecoveryPose(receiver, receiver.idleAnim, hitPlaybackId, true);
-            else if (getUpPose && !lethal && RecoveryClip)
+            else if (getUpPose && !lethal && !receiverDownAtEnd && RecoveryClip)
                 hitRecoveryPose = new RecoveryPose(receiver, RecoveryClip, hitPlaybackId);
         }
 

@@ -1,0 +1,132 @@
+{
+    "scope":  "Local contract integration validation; stock native plugin unchanged",
+    "socket_recovery":  {
+                            "scope":  "Loopback Socket.IO fixture, not production backend",
+                            "native_capability_guard":  "PASS; no custom-layer runtime claim",
+                            "status":  "PASS",
+                            "observations":  {
+                                                 "attempts":  [
+                                                                  2146500.39,
+                                                                  2146501.687,
+                                                                  2146505.218
+                                                              ],
+                                                 "subscriptions":  [
+                                                                       {
+                                                                           "matchId":  "current",
+                                                                           "afterSequence":  0,
+                                                                           "role":  "RENDERER"
+                                                                       },
+                                                                       {
+                                                                           "matchId":  "current",
+                                                                           "afterSequence":  42,
+                                                                           "role":  "RENDERER"
+                                                                       }
+                                                                   ]
+                                             }
+                        },
+    "socket_auth":  {
+                        "scope":  "Loopback Socket.IO fixture, not production backend",
+                        "native_capability_guard":  "PASS; no custom-layer runtime claim",
+                        "status":  "PASS",
+                        "auth_rejection_stops_retry":  true,
+                        "observations":  {
+                                             "attempts":  [
+                                                              2146795.093
+                                                          ],
+                                             "subscriptions":  [
+
+                                                               ]
+                                         }
+                    },
+    "livekit_automatic_rejoin":  {
+                                     "scope":  "Local Editor isolated server, not VPS or production backend",
+                                     "automatic_full_rejoin":  true,
+                                     "passes":  [
+                                                    {
+                                                        "pass":  0,
+                                                        "decodedVideoFrames":  51,
+                                                        "receivedAudioPackets":  43,
+                                                        "audioPeak":  0.007071068,
+                                                        "publicationCount":  2,
+                                                        "videoSid":  "TR_VC8Umuv6q2FHPS",
+                                                        "audioSid":  "TR_AMXDosuVZUpgEW",
+                                                        "decodedWidth":  1280,
+                                                        "decodedHeight":  720
+                                                    },
+                                                    {
+                                                        "pass":  1,
+                                                        "decodedVideoFrames":  32,
+                                                        "receivedAudioPackets":  29,
+                                                        "audioPeak":  0.007071068,
+                                                        "publicationCount":  2,
+                                                        "videoSid":  "TR_VCeidppAg9rNSu",
+                                                        "audioSid":  "TR_AMnBtgaHYKr5tt",
+                                                        "decodedWidth":  1280,
+                                                        "decodedHeight":  720
+                                                    }
+                                                ],
+                                     "status":  "PASS",
+                                     "limitations":  "SDK room closed then automatic rejoin; local audio RTP/decoded video. Not a real network outage, production token endpoint, VPS/NVENC or browser sync test.",
+                                     "utc":  "2026-11-14T10:17:03.9977298Z"
+                                 },
+    "offline":  {
+                    "utc":  "2026-11-14T10:16:48.6035907Z",
+                    "graphicsName":  "Radeon RX 570 Series",
+                    "graphicsVendor":  "ATI",
+                    "graphicsAPI":  "Direct3D11",
+                    "scope":  "Editor offline only; no room join, publish acknowledgement, VPS FPS or sound playback claim",
+                    "status":  "PASS",
+                    "checks":  147
+                },
+    "animation_mapping":  {
+                              "status":  "PASS",
+                              "rows":  22
+                          },
+    "host_tests":  {
+                       "count":  5,
+                       "status":  "PASS"
+                   },
+    "native_patch":  {
+                         "three_layer_nvenc":  "NOT VERIFIED",
+                         "status":  "PASS",
+                         "python_patch_tests":  2,
+                         "actual_native_build":  "NOT RUN"
+                     },
+    "csharp":  {
+                   "linux_defines":  "PASS",
+                   "editor":  "PASS"
+               },
+    "linux_build":  {
+                        "output":  "D:/Unity/ZeroSpace/Builds/BomRenderer-Linux-Contract-20261114",
+                        "utc":  "2026-11-14T10:17:52.8986118Z",
+                        "status":  "PASS"
+                    },
+    "linux_audit":  {
+                        "unity":  "6000.4.0f1",
+                        "target":  "StandaloneLinux64",
+                        "requestedSubtarget":  "Player",
+                        "scriptingBackend":  "Mono2x",
+                        "automaticGraphicsApi":  false,
+                        "graphicsApis":  [
+                                             "OpenGLCore"
+                                         ],
+                        "unityPlayerSha256":  "7ff03f915e8bde8744aafdcda162137b8a31ebf44a9448ea88c6385449a62873",
+                        "symbolFiles":  [
+                                            "UnityPlayer_s.debug",
+                                            "LinuxPlayer_s.debug"
+                                        ],
+                        "nativePlugins":  [
+                                              {
+                                                  "path":  "Packages/com.unity.dt.app-ui/Runtime/Core/Platform/Linux/Plugins/x86_64/libAppUINativePlugin.so",
+                                                  "cpu":  "x86_64",
+                                                  "preload":  true
+                                              },
+                                              {
+                                                  "path":  "Assets/client-sdk-unity-main/Runtime/Plugins/ffi-linux-x86_64/liblivekit_ffi.so",
+                                                  "cpu":  "x86_64",
+                                                  "preload":  false
+                                              }
+                                          ]
+                    },
+    "artifact_check":  "PASS: actual built reconnect/bridge, ELF x86_64, supervisor; native extension not installed"
+}

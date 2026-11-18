@@ -90,6 +90,11 @@ namespace LiveKit
             : this(audioSourceType, sampleRate, channels, null) { }
 
         protected RtcAudioSource(RtcAudioSourceType audioSourceType, uint sampleRate, uint channels, AudioProcessingOptions? processing)
+            : this(audioSourceType, sampleRate, channels, processing, null) { }
+
+        // Optional bounded queue for realtime game mixes. Existing sources retain their native default.
+        protected RtcAudioSource(RtcAudioSourceType audioSourceType, uint sampleRate, uint channels,
+            AudioProcessingOptions? processing, uint? queueSizeMs)
         {
             _sourceType = audioSourceType;
             _onCaptureCallback = OnCaptureCallback;
@@ -110,11 +115,12 @@ namespace LiveKit
             newAudioSource.Type = AudioSourceType.AudioSourceNative;
             newAudioSource.NumChannels = _expectedChannels;
             newAudioSource.SampleRate = _expectedSampleRate;
+            if (queueSizeMs.HasValue) newAudioSource.QueueSizeMs = queueSizeMs.Value;
 
             newAudioSource.Options = request.TempResource<AudioSourceOptions>();
-            newAudioSource.Options.EchoCancellation = true;
-            newAudioSource.Options.AutoGainControl = true;
-            newAudioSource.Options.NoiseSuppression = true;
+            newAudioSource.Options.EchoCancellation = queueSizeMs.HasValue ? processing?.EchoCancellation ?? false : true;
+            newAudioSource.Options.AutoGainControl = queueSizeMs.HasValue ? processing?.AutoGainControl ?? false : true;
+            newAudioSource.Options.NoiseSuppression = queueSizeMs.HasValue ? processing?.NoiseSuppression ?? false : true;
             using var response = request.Send();
             FfiResponse res = response;
             _info = res.NewAudioSource.Source.Info;

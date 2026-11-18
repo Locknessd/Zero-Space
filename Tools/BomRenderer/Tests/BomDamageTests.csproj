@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="../../../Library/PackageCache/com.unity.nuget.newtonsoft-json@*/Runtime/Newtonsoft.Json.dll" />
+    <Compile Include="../../../Assets/Scripts/Core/BomDamagePlan.cs" Link="BomDamagePlan.cs" />
+    <Compile Include="../../../Assets/Scripts/Core/BomBattleState.cs" Link="BomBattleState.cs" />
+    <Compile Include="../../../Assets/Scripts/Core/BomBattleState.DistributedDamage.cs"
+             Link="BomBattleState.DistributedDamage.cs" />
+    <Compile Include="../../../Assets/Scripts/Animation/BomWeaponProtocol.cs" Link="BomWeaponProtocol.cs" />
+    <Compile Include="../../../Assets/Scripts/Network/BomEventInbox.cs" Link="BomEventInbox.cs" />
+    <Compile Include="../../../Assets/Scripts/Core/BomEffectPresentation.cs" Link="BomEffectPresentation.cs" />
+    <Compile Include="Program.cs" />
+    <Compile Include="ReconciliationChecks.cs" />
+    <Compile Include="ContractChecks.cs" />
+    <None Include="../../../Docs/BomWeapons/manifest-*.json" Link="%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

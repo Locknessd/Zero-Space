@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="/styles.css">
   <script defer src="/livekit-client.umd.min.js"></script>
   <script defer src="/app.js"></script>
+  <script defer src="/audio.js"></script>
 </head>
 <body>
   <main>
@@ -57,11 +58,15 @@
     <section class="player" aria-label="Video từ Unity">
       <video id="video" autoplay muted playsinline controls></video>
       <p id="video-status">Chưa nhận khung hình video.</p>
+      <audio id="game-audio" controls autoplay></audio>
+      <button id="enable-audio" type="button">Enable game audio</button>
+      <p id="audio-status">Waiting for battle-audio.</p>
       <dl class="grid">
         <div><dt>Room thực tế</dt><dd id="room">—</dd></div>
         <div><dt>Publisher / track</dt><dd id="publisher">—</dd></div>
         <div><dt>Kích thước video</dt><dd id="resolution">—</dd></div>
         <div><dt>Khung hình đã giải mã</dt><dd id="frames">0</dd></div>
+        <div><dt>Playback FPS</dt><dd id="playback-fps">—</dd></div>
       </dl>
     </section>
     <footer>
