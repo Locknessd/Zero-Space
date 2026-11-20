@@ -1,53 +1,28 @@
-# BOM custom simulcast extension
+# OpenH264 restoration: exact three-layer publication
 
-The installed Unity 2.1.1 / FFI 0.13.2 exposes Simulcast but not custom lower layers.
-Its Rust core supports VideoPreset; FFI conversion currently sets simulcast_layers to the default.
-This extension adds one versioned C function and uses that existing core option. No protobuf/schema change.
+Target: 1920x1080 / 1280x720 / approximately 854x480, each up to 60 FPS.
+Unity submits RGBA through the historical bounded asynchronous readback ring.
+Native conversion to I420 and the upstream OpenH264 encoder are unchanged.
+No NVENC requirement, CUDA toolkit, GPU model or encoder-factory patch is added.
 
-Do not claim custom 1080/720/480 merely by setting Simulcast=true on the stock binary.
+The stock FFI shipped with the SDK does NOT export livekit_bom_simulcast_v1.
+Run the supplied setup-vps.sh with this complete tool directory before requesting three layers.
+It builds from a separate pinned checkout, verifies the ABI and backs up the installed plugin.
 
-Build on a Linux x86_64 machine with the pinned upstream toolchain: Rust/cargo, clang 21+, cmake,
-pkg-config, protobuf-compiler, build-essential, libglib2.0-dev, libclang-dev, libc6-dev and libjpeg-turbo8-dev.
-Use the CUDA toolkit headers to compile the NVENC backend; set CUDA_HOME to that toolkit.
-The driver libraries remain supplied by the GPU host/container runtime.
+Build prerequisites on Linux x86_64:
+Git, Python 3, Rust/rustup matching the pinned repository toolchain, clang/clang++ 21,
+cmake, pkg-config, protoc, and GLib/JPEG development libraries required by upstream.
+The previously prepared Vast.ai build environment already has these tools.
+setup-vps.sh reports missing dependencies without modifying APT repositories or NVIDIA drivers.
 
-The native build tooling stays outside the Unity Player package. Upload this directory separately to
-`/workspace/bom-native-tools` (or use the separate tooling ZIP), then:
+    export CC=clang-21 CXX=clang++-21
+    bash ./build-linux-ffi.sh
 
-```bash
-cd /workspace/bom-native-tools
-export CC=clang-21
-export CXX=clang++-21
-export CUDA_HOME=/usr/local/cuda
-bash ./build-linux-ffi.sh
-```
+Pinned upstream: livekit-ffi/v0.13.2, commit 7f3ddc08bda60e318d4acdd1625b0723ac6c009f.
+Default checkout: $HOME/bom-livekit-ffi-openh264-20261121.
+Output: target/bom-openh264-v1/release/liblivekit_ffi.so inside that checkout.
+The patch only adds lower-layer presets/configuration. Protobuf, audio, authentication,
+rate control and encoder threading remain upstream implementations.
 
-The script clones livekit-ffi/v0.13.2 into ~/bom-livekit-ffi-build, applies an idempotent patch,
-runs the extension unit test, builds liblivekit_ffi.so, checks its exported symbol and prints SHA256.
-It does not install libraries or restart the renderer.
-
-After a successful native build, stop the renderer through supervisor and install into the actual plugin path:
-
-```bash
-cd /workspace/bom-renderer
-mapfile -t candidates < <(find BomRenderer_Data -type f -name liblivekit_ffi.so)
-test "${#candidates[@]}" -eq 1
-plugin_path="${candidates[0]}"
-cp -p "$plugin_path" "$plugin_path.before-bom-simulcast"
-install -m 755 "$HOME/bom-livekit-ffi-build/target/release/liblivekit_ffi.so" "$plugin_path"
-nm -D "$plugin_path" | grep ' livekit_bom_simulcast_v1$'
-```
-
-Set LIVEKIT_VIDEO_SIMULCAST=1 in the private renderer.env and restart through supervisor.
-Unity selects 1920x1080 capture and sets the output window accordingly; no scene camera is replaced.
-HIGH is 4500/6000 Kbps, MEDIUM 2500/3500, LOW 1000/1400 at 30/60 FPS respectively.
-Each lower layer receives the same configured FPS. Check actual encoded sizes/FPS per RID in WebRTC logs.
-Encoder scaler alignment can affect the exact low-layer width; report actual stats, not just preset dimensions.
-
-For future Unity builds, copy the validated .so into the SDK's Linux plugin path without replacing its .meta,
-then rebuild the Player. Keep the same upstream tag and preserve the old plugin for rollback.
-The extension is specific to one renderer process and affects its simulcast video publications only.
-Multiple independent publishers with different profiles in one process are outside this integration's scope.
-
-Native compilation and 3-layer NVIDIA output were not tested on the Windows development machine.
-Its stock plugin remains unchanged. See Docs/BOM_CONTRACT_UPDATE.md for validation status and supervisor setup.
+Three software encoders cost more CPU than one. 60 FPS is a target, not a verified capability.
+Legacy NVENC diagnostic files in this source directory are unused by this workflow.

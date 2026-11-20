@@ -97,9 +97,9 @@ public static class LiveKitPublisherValidation
         Require(options.VideoEncoding.MaxBitrate == 4500000 && options.VideoEncoding.MaxFramerate == 60,
             "Installed SDK accepts the 4.5 Mbps and 60 FPS encoding limits");
         Require(options.VideoCodec == VideoCodec.H264 && !options.Simulcast &&
-            options.VideoEncoder == VideoEncoderBackend.EncoderBackendNvenc &&
+            options.VideoEncoder == VideoEncoderBackend.EncoderBackendSoftware &&
             options.DegradationPreference == DegradationPreference.MaintainFramerateAndResolution &&
-            options.Source == TrackSource.SourceCamera, "One H264/NVENC camera stream, simulcast disabled");
+            options.Source == TrackSource.SourceCamera, "H264/OpenH264 camera stream; no unverified simulcast ABI");
         Set(publisher, "codec", LiveKitPublisher.PublisherCodec.VP8);
         Require(((TrackPublishOptions)Call(publisher, "CreatePublishOptions")).VideoCodec == VideoCodec.Vp8,
             "Explicit VP8 still maps to the installed SDK enum");

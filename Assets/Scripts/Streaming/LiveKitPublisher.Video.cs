@@ -41,6 +41,8 @@ public sealed partial class LiveKitPublisher
         Diagnostic("Video.Source", "renderTextureCreated=" + _outputTexture.IsCreated() +
             " format=" + _outputTexture.graphicsFormat);
         _videoSource = new LiveKitFrameSource(_outputTexture, readbackRingSize);
+        Diagnostic("Video.Conversion", "frameFormat=" + _videoSource.FrameFormat +
+            " readbackBytesPerFrame=" + _videoSource.ReadbackBytes + "; GPU-to-CPU transfer remains.");
         Diagnostic("Video.TrackCreate", "Creating LocalVideoTrack from installed TextureVideoSource API.");
         _videoTrack = LocalVideoTrack.CreateVideoTrack("battle-camera", _videoSource, room);
         Debug.Log(streamCamera.targetTexture == null
@@ -57,7 +59,8 @@ public sealed partial class LiveKitPublisher
             yield return endOfFrame;
             if (_videoSource == null || _connectionLost) yield break;
             double now = Time.realtimeSinceStartupAsDouble;
-            if (now + .0005 < nextFrame) continue;
+            bool renderLimited = Application.targetFrameRate > 0 && Application.targetFrameRate <= framesPerSecond;
+            if (!renderLimited && now + .0005 < nextFrame) continue;
             double interval = 1.0 / Math.Max(1, framesPerSecond);
             if (nextFrame == 0) nextFrame = now;
             long skipped = Math.Max(0, (long)((now - nextFrame) / interval));
@@ -99,6 +102,22 @@ public sealed partial class LiveKitPublisher
                 ReportError("Video capture failed (" + exception.GetType().Name + ").");
                 _connectionLost = true;
             }
+        }
+    }
+
+    private void LateUpdate()
+    {
+        if (!_started || _shuttingDown || !_videoPublished || _videoSource == null) return;
+        try
+        {
+            if (!_videoSource.SubmitReady(maxVideoFrameAgeMilliseconds) || _firstSubmittedFrameLogged) return;
+            _firstSubmittedFrameLogged = true;
+            Diagnostic("Capture.FirstNativeFrame", "Acquired frame submitted after readback; not zero-copy.", false);
+        }
+        catch (Exception exception)
+        {
+            DiagnosticException(exception, "Capture.Submit");
+            _connectionLost = true;
         }
     }
 

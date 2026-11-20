@@ -43,6 +43,8 @@ internal sealed class LiveKitFrameSource : TextureVideoSource
     public double CaptureToSubmitMilliseconds { get; private set; }
     public int InFlight => inFlight;
     public int Capacity => slots.Length;
+    public string FrameFormat => "RGBA_NATIVE_I420_CONVERSION";
+    public int ReadbackBytes => checked(GetWidth() * GetHeight() * 4);
     public bool Busy
     {
         get

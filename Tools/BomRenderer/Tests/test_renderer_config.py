@@ -45,11 +45,39 @@ class HostChecks(unittest.TestCase):
         result = env.read_text()
         for line in ["BOM_RENDERER_TOKEN=fixture-secret-never-production", "XAUTHORITY=/custom/session.auth",
                      "DISPLAY=:77", "PULSE_SERVER=unix:/working/audio/native", "PULSE_SINK=working_sink",
-                     "UNRELATED=value with spaces", "LIVEKIT_VIDEO_ENCODER=NVENC", "LIVEKIT_VIDEO_FPS=60"]:
+                     "UNRELATED=value with spaces", "LIVEKIT_VIDEO_ENCODER=SOFTWARE", "LIVEKIT_VIDEO_FPS=60"]:
             self.assertIn(line, result)
         self.assertIn("LIVEKIT_VIDEO_SIMULCAST=1", result)
+        for line in ["LIVEKIT_VIDEO_WIDTH=1920", "LIVEKIT_VIDEO_HEIGHT=1080",
+                     "LIVEKIT_VIDEO_BITRATE_KBPS=4500", "LIVEKIT_REQUIRE_HARDWARE_RENDERING=1",
+                     "LIVEKIT_GPU_I420=0", "LIVEKIT_PREFERRED_HW_ENCODER="]:
+            self.assertIn(line, result)
         self.assertEqual(result.count("LIVEKIT_VIDEO_FPS="), 1)
-        self.assertEqual(next(self.root.glob("*.before-nvenc-*")).read_bytes(), original)
+        self.assertEqual(next(self.root.glob("*.before-openh264-*")).read_bytes(), original)
+
+    def test_restoration_requests_software_and_removes_old_resolution_and_encoder(self):
+        env = self.root / "renderer.env"
+        env.write_text("LIVEKIT_VIDEO_WIDTH=2560\nLIVEKIT_VIDEO_HEIGHT=1440\n"
+                       "LIVEKIT_VIDEO_BITRATE_KBPS=12000\nLIVEKIT_VIDEO_ENCODER=SOFTWARE\n"
+                       "LIVEKIT_REQUIRE_HARDWARE=0\n")
+        updater.update(env)
+        result = env.read_text()
+        for line in ["LIVEKIT_VIDEO_WIDTH=1920", "LIVEKIT_VIDEO_HEIGHT=1080",
+                     "LIVEKIT_VIDEO_BITRATE_KBPS=4500", "LIVEKIT_VIDEO_ENCODER=SOFTWARE",
+                     "LIVEKIT_REQUIRE_HARDWARE_RENDERING=1",
+                     "LIVEKIT_REQUIRE_HARDWARE=0"]:
+            self.assertIn(line, result)
+        self.assertNotIn("LIVEKIT_VIDEO_WIDTH=2560", result)
+
+    def test_profile_restore_removes_stale_nvenc_requirement(self):
+        env = self.root / "renderer.env"
+        env.write_text("LIVEKIT_VIDEO_ENCODER=NVENC\nLIVEKIT_REQUIRE_HARDWARE=1\n"
+                       "LIVEKIT_REQUIRE_HARDWARE_RENDERING=0\n")
+        updater.update(env)
+        result = env.read_text()
+        for line in ["LIVEKIT_VIDEO_ENCODER=SOFTWARE", "LIVEKIT_REQUIRE_HARDWARE=0",
+                     "LIVEKIT_REQUIRE_HARDWARE_RENDERING=1"]:
+            self.assertIn(line, result)
 
     def test_missing_env_does_not_create_credentials(self):
         env = self.root / "renderer.env"
@@ -93,8 +121,10 @@ class HostChecks(unittest.TestCase):
         player = self.root / "BomRenderer.x86_64"
         player.write_text('#!/usr/bin/env bash\n'
                           '[[ "$LIVEKIT_VIDEO_FPS" == 60 && "$LIVEKIT_VIDEO_CODEC" == H264 && '
-                          '"$LIVEKIT_VIDEO_ENCODER" == NVENC && "$LIVEKIT_VIDEO_BITRATE_KBPS" == 12000 && '
-                          '"$LIVEKIT_VIDEO_WIDTH" == 2560 && "$LIVEKIT_VIDEO_HEIGHT" == 1440 && '
+                          '"$LIVEKIT_VIDEO_ENCODER" == SOFTWARE && "$LIVEKIT_VIDEO_BITRATE_KBPS" == 4500 && '
+                          '"$LIVEKIT_VIDEO_WIDTH" == 1920 && "$LIVEKIT_VIDEO_HEIGHT" == 1080 && '
+                          '"$LIVEKIT_GPU_I420" == 0 && "$LIVEKIT_VIDEO_SIMULCAST" == 1 && '
+                          '"$LIVEKIT_REQUIRE_HARDWARE_RENDERING" == 1 && "$LIVEKIT_REQUIRE_HARDWARE" == 0 && '
                           '"$BOM_RENDERER_QUALITY" == high ]] || exit 7\n'
                           '[[ "$DISPLAY" == :20 && "$PULSE_SINK" == bom_stream && "$SDL_IM_MODULE" == none ]] || exit 9\n'
                           'printf "FIXTURE_PLAYER_OK\\n"\n')

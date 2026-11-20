@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed partial class LiveKitPublisher
 {
     [Header("Three quality levels (requires BOM native FFI extension)")]
-    [SerializeField] private bool enableSimulcast;
+    [SerializeField] private bool enableSimulcast = true;
     private bool simulcastNativeReady;
 
     // This is our implemented extension, not an assumed upstream Unity SDK API.
@@ -29,13 +29,11 @@ public sealed partial class LiveKitPublisher
         }
         catch (EntryPointNotFoundException) { }
         catch (DllNotFoundException) { }
-        if (!simulcastNativeReady && readEnvironmentVariables && string.Equals(
-            Environment.GetEnvironmentVariable("LIVEKIT_VIDEO_SIMULCAST"), "auto", StringComparison.OrdinalIgnoreCase))
+        if (!simulcastNativeReady)
         {
-            enableSimulcast = false;
-            Debug.LogWarning("[LiveKitPublisher] Custom simulcast native extension is absent; keeping the " +
-                "configured single layer. Three-quality acceptance is NOT satisfied; see BOM_CONTRACT_UPDATE.md.");
-            return;
+            throw new InvalidOperationException("Three-layer publication requires the matching BOM simulcast FFI. " +
+                "Run the supplied setup-vps.sh with the new tools before launch; no NVENC is required. " +
+                "For an explicit single-layer rollback set LIVEKIT_VIDEO_SIMULCAST=0.");
         }
         Diagnostic("Simulcast", "enabled=true nativeReady=" + simulcastNativeReady +
             " high=" + videoResolution.x + "x" + videoResolution.y +

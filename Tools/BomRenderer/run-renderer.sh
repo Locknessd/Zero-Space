@@ -17,21 +17,25 @@ export BOM_SOCKET_URL="${BOM_SOCKET_URL:-https://bom.0space.ai}"
 export LIVEKIT_TOKEN_ENDPOINT="${LIVEKIT_TOKEN_ENDPOINT:-https://bom.0space.ai/api/livekit/publisher-token}"
 export BOM_RENDERER_QUALITY="${BOM_RENDERER_QUALITY:-high}"
 export BOM_ADAPTIVE_RENDER_SCALE="${BOM_ADAPTIVE_RENDER_SCALE:-1}"
-export LIVEKIT_VIDEO_WIDTH="${LIVEKIT_VIDEO_WIDTH:-2560}"
-export LIVEKIT_VIDEO_HEIGHT="${LIVEKIT_VIDEO_HEIGHT:-1440}"
+export LIVEKIT_VIDEO_WIDTH="${LIVEKIT_VIDEO_WIDTH:-1920}"
+export LIVEKIT_VIDEO_HEIGHT="${LIVEKIT_VIDEO_HEIGHT:-1080}"
 export LIVEKIT_VIDEO_FPS="${LIVEKIT_VIDEO_FPS:-60}"
-export LIVEKIT_VIDEO_BITRATE_KBPS="${LIVEKIT_VIDEO_BITRATE_KBPS:-12000}"
+export LIVEKIT_VIDEO_BITRATE_KBPS="${LIVEKIT_VIDEO_BITRATE_KBPS:-4500}"
 export LIVEKIT_VIDEO_CODEC="${LIVEKIT_VIDEO_CODEC:-H264}"
-export LIVEKIT_VIDEO_ENCODER="${LIVEKIT_VIDEO_ENCODER:-NVENC}"
-export LIVEKIT_REQUIRE_HARDWARE="${LIVEKIT_REQUIRE_HARDWARE:-1}"
+# Restore the software path even if an older host env still requests NVENC/GPU I420.
+export LIVEKIT_VIDEO_ENCODER=SOFTWARE
+export LIVEKIT_PREFERRED_HW_ENCODER=''
+export LIVEKIT_GPU_I420=0
+export LIVEKIT_REQUIRE_HARDWARE=0
+export LIVEKIT_REQUIRE_HARDWARE_RENDERING="${LIVEKIT_REQUIRE_HARDWARE_RENDERING:-1}"
 export BOM_HUD_BOTTOM_INSET="${BOM_HUD_BOTTOM_INSET:-128}"
 export LIVEKIT_AUDIO_ENABLED="${LIVEKIT_AUDIO_ENABLED:-1}"
 export LIVEKIT_READBACK_RING_SIZE="${LIVEKIT_READBACK_RING_SIZE:-8}"
 export LIVEKIT_MAX_FRAME_AGE_MS="${LIVEKIT_MAX_FRAME_AGE_MS:-150}"
 export LIVEKIT_MAX_RECONNECT_ATTEMPTS="${LIVEKIT_MAX_RECONNECT_ATTEMPTS:-0}"
 export LIVEKIT_MAX_RECONNECT_DELAY_SECONDS="${LIVEKIT_MAX_RECONNECT_DELAY_SECONDS:-15}"
-# Auto uses three custom layers only when the matching native extension is installed.
-export LIVEKIT_VIDEO_SIMULCAST="${LIVEKIT_VIDEO_SIMULCAST:-auto}"
+# Explicit 0 remains available for rollback; default publication has all three layers.
+export LIVEKIT_VIDEO_SIMULCAST="${LIVEKIT_VIDEO_SIMULCAST:-1}"
 if [[ -z "${BOM_RENDERER_TOKEN:-}" ]]; then unset BOM_RENDERER_TOKEN; fi
 if [[ -z "${RENDERER_TOKEN:-}" ]]; then unset RENDERER_TOKEN; fi
 if [[ -z "${BOM_RENDERER_TOKEN:-${RENDERER_TOKEN:-}}" && ! -f "$renderer_dir/BomRenderer.local.json" ]]; then
@@ -66,8 +70,8 @@ printf '[BOM launch] target=%sx%s fps=%s bitrateKbps=%s codec=%s requestedEncode
   "$LIVEKIT_VIDEO_WIDTH" "$LIVEKIT_VIDEO_HEIGHT" "$LIVEKIT_VIDEO_FPS" "$LIVEKIT_VIDEO_BITRATE_KBPS" \
   "$LIVEKIT_VIDEO_CODEC" "$LIVEKIT_VIDEO_ENCODER"
 player=("$renderer_dir/BomRenderer.x86_64" -force-glcore
-  -screen-width "${LIVEKIT_VIDEO_WIDTH:-1280}"
-  -screen-height "${LIVEKIT_VIDEO_HEIGHT:-720}" -screen-fullscreen 0
+  -screen-width "$LIVEKIT_VIDEO_WIDTH"
+  -screen-height "$LIVEKIT_VIDEO_HEIGHT" -screen-fullscreen 0
   -logFile "$renderer_dir/logs/Player.log")
 if [[ "${BOM_RENDERER_USE_VIRTUALGL:-0}" == 1 ]]; then
   if ! command -v vglrun >/dev/null 2>&1 || [[ -z "${BOM_RENDERER_VGL_DISPLAY:-}" ]]; then

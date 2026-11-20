@@ -11,6 +11,7 @@ public sealed partial class LiveKitPublisher
 
     private string _encoderRequirementFailure;
     private double _encoderEvidenceStarted;
+    private bool _softwareEncoderFallbackLogged;
     private bool NvencRequired => requireHardwareEncoding;
 
     // This exact name is returned by the pinned native NVIDIA H264 encoder, including wrapper prefixes.
@@ -27,9 +28,21 @@ public sealed partial class LiveKitPublisher
 
     private void ValidateEncoderEvidence(string implementation, string mime, bool? efficient, bool hasEncoded)
     {
-        if (!NvencRequired || _encoderRequirementFailure != null) return;
+        if (_encoderRequirementFailure != null) return;
         if (!hasEncoded && string.IsNullOrEmpty(implementation)) return;
         string evidence = ClassifyEncoder(implementation, mime, efficient);
+        if (!NvencRequired)
+        {
+            if (hasEncoded && evidence == "false" && !_softwareEncoderFallbackLogged &&
+                encoderBackend != VideoEncoderBackend.EncoderBackendSoftware)
+            {
+                _softwareEncoderFallbackLogged = true;
+                Debug.LogWarning("[LiveKitPublisher] GPU encoder requested but CPU fallback is active: " +
+                    SanitizeDiagnostic(implementation ?? "n/a") + ". Video continues; 1080p60 is not verified. " +
+                    "Check CUDA/NVENC driver access and the native encoder build.");
+            }
+            return;
+        }
         if (evidence == "true")
         {
             _encoderEvidenceStarted = 0;

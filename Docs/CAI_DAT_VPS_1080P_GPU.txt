@@ -1,0 +1,65 @@
+CAI DAT BOM RENDERER OPENH264 - 2026-11-21
+
+Ban moi khoi phuc pipeline RGBA bat dong bo -> native I420 -> OpenH264 CPU.
+GPU van render Unity. Khong yeu cau NVENC, khong cai lai driver.
+3 lop video: 1920x1080 / 1280x720 / khoang 854x480, muc tieu moi lop <=60 FPS.
+Bitrate high/medium/low: 4500/3500/1400 Kbps.
+60 FPS trong combat CHUA DUOC XAC NHAN tren VPS.
+
+Goi can upload:
+- BomRenderer-Linux-OpenH264-3Layers-20261121.zip
+- BomRenderer-Tools-OpenH264-3Layers-20261121.zip
+
+1. Dung renderer/supervisor hien tai; khong chay hai publisher cung identity.
+2. Backup TOAN BO /workspace/bom-renderer dang hoat dong de rollback.
+3. Giai nen Player ZIP vao thu muc /workspace/bom-renderer moi.
+4. Giai nen Tools ZIP vao cung thu muc; ket qua co Tools/BomRenderer/Native.
+5. Copy renderer.env cu va BomRenderer.local.json (neu dung) tu backup sang ban moi.
+   KHONG copy lai plugin cu hoac setup-vps.sh cu de len ban moi.
+6. Giu token, DISPLAY, XAUTHORITY va PULSE dang hoat dong.
+7. Chay cac lenh sau tren VPS Linux x86_64 da co Rust/clang-21 tu lan setup truoc:
+
+cd /workspace/bom-renderer
+chmod +x BomRenderer.x86_64
+export PATH="$HOME/.cargo/bin:$PATH"
+python3 update-renderer-env.py --path renderer.env
+bash ./setup-vps.sh
+bash ./run-game.sh
+
+setup-vps.sh moi KHONG chay apt-get, KHONG sua GPG, KHONG probe NVENC.
+No build FFI software tu checkout rieng bom-livekit-ffi-openh264-20261121,
+kiem tra ABI simulcast, backup plugin hien tai va cai plugin bang atomic rename.
+Neu thieu clang/cargo/cmake/protoc, doc Tools/BomRenderer/Native/README.md.
+
+Cau hinh sau updater:
+LIVEKIT_VIDEO_WIDTH=1920
+LIVEKIT_VIDEO_HEIGHT=1080
+LIVEKIT_VIDEO_FPS=60
+LIVEKIT_VIDEO_BITRATE_KBPS=4500
+LIVEKIT_VIDEO_CODEC=H264
+LIVEKIT_VIDEO_ENCODER=SOFTWARE
+LIVEKIT_VIDEO_SIMULCAST=1
+LIVEKIT_REQUIRE_HARDWARE=0
+LIVEKIT_REQUIRE_HARDWARE_RENDERING=1
+LIVEKIT_GPU_I420=0
+
+Workaround Linux van giu SDL_IM_MODULE=none, XMODIFIERS=@im=none.
+Room bom-arena-live, track battle-camera/battle-audio va Socket.IO giu nguyen.
+
+Kiem tra sau khi co viewer va dang COMBAT:
+grep -E 'step=(Profile|Simulcast|Video.Conversion)|StreamingPerf|StreamingWebRTC' logs/Player.log | tail -n 100
+
+Can thay SOFTWARE, H264, frameFormat=RGBA_NATIVE_I420_CONVERSION.
+Kiem tra per-RID resolution/FPS that cua ca 3 lop, dong bo voi FPS decode/render tren FE.
+hardwareEncoding=false la DUNG voi OpenH264, khong phai loi can sua.
+ffiSubmittedFps khong phai encodeFps hay FPS nguoi xem.
+Neu FPS tut, can CPU quota/per-thread, encodeMs va quality limitation/bandwidth evidence.
+3 software encoders tang CPU work; khong co cam ket 60 FPS tren moi VPS.
+
+Rollback:
+Dung renderer moi, doi ten thu muc loi de giu log, khoi phuc TOAN BO thu muc backup.
+Khong chay updater moi sau khi da rollback sang ban cu.
+LIVEKIT_VIDEO_SIMULCAST=0 chi dung de chan doan single layer; khong dap ung yeu cau 3 lop.
+
+Bao cao ky thuat va gioi han: Docs/BOM_OPENH264_RESTORE.md trong repo va README-OPENH264.md trong goi Player.
+Khong dua token, JWT hay API secret vao archive, repository, command line hoac log.

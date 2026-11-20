@@ -21,6 +21,12 @@ public sealed class BomRendererBuildSceneProcessor : IProcessSceneWithReport
                 fields.FindProperty("publisherIdentity").stringValue = "";
                 fields.FindProperty("roomName").stringValue = BomRendererSettings.RoomName;
                 fields.FindProperty("tokenEndpoint").stringValue = "https://bom.0space.ai/api/livekit/publisher-token";
+                fields.FindProperty("streamingPreset").enumValueIndex =
+                    (int)LiveKitPublisher.StreamingPreset.FullHD1080p60;
+                fields.FindProperty("encoderBackend").intValue =
+                    (int)LiveKit.Proto.VideoEncoderBackend.EncoderBackendSoftware;
+                fields.FindProperty("requireHardwareEncoding").boolValue = false;
+                fields.FindProperty("enableSimulcast").boolValue = true;
                 fields.ApplyModifiedPropertiesWithoutUndo();
             }
             foreach (var socket in root.GetComponentsInChildren<WebSocketManager>(true))

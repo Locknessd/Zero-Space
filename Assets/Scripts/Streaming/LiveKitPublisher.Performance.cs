@@ -8,12 +8,12 @@ public sealed partial class LiveKitPublisher
 {
     public enum StreamingPreset { Custom, HD720p30, HD720p60, FullHD1080p60, QHD1440p60 }
     [Header("Renderer performance")]
-    [SerializeField] private StreamingPreset streamingPreset = StreamingPreset.QHD1440p60;
-    [SerializeField] private VideoEncoderBackend encoderBackend = VideoEncoderBackend.EncoderBackendNvenc;
+    [SerializeField] private StreamingPreset streamingPreset = StreamingPreset.FullHD1080p60;
+    [SerializeField] private VideoEncoderBackend encoderBackend = VideoEncoderBackend.EncoderBackendSoftware;
     [SerializeField] private bool manageRenderFrameRate = true;
     [SerializeField] private bool requireHardwareRendering = true;
     [Tooltip("Enforce an actual NVIDIA H264 encoder from WebRTC statistics, not the requested name.")]
-    [SerializeField] private bool requireHardwareEncoding = true;
+    [SerializeField] private bool requireHardwareEncoding;
     [Range(2, 8)] [SerializeField] private int readbackRingSize = 8;
     [Min(20)] [SerializeField] private float maxVideoFrameAgeMilliseconds = 150;
     [Min(2)] [SerializeField] private float performanceLogInterval = 5;
@@ -44,16 +44,16 @@ public sealed partial class LiveKitPublisher
     {
         if (streamingPreset != StreamingPreset.Custom)
         {
-            videoResolution = streamingPreset == StreamingPreset.QHD1440p60 ? new Vector2Int(2560, 1440) :
+            videoResolution = streamingPreset == StreamingPreset.QHD1440p60 ||
                 streamingPreset == StreamingPreset.FullHD1080p60 ? new Vector2Int(1920, 1080) : new Vector2Int(1280, 720);
             framesPerSecond = streamingPreset == StreamingPreset.HD720p30 ? 30 : 60;
-            if (streamingPreset == StreamingPreset.QHD1440p60) bitrateKbps = 12000;
+            bitrateKbps = streamingPreset == StreamingPreset.HD720p30 ? 2000 : 4500;
         }
         if (BomRendererSettings.Enabled && BomRendererQuality.HighRequested)
         {
-            videoResolution = new Vector2Int(2560, 1440);
+            videoResolution = new Vector2Int(1920, 1080);
             framesPerSecond = 60;
-            bitrateKbps = 12000;
+            bitrateKbps = 4500;
             codec = PublisherCodec.H264;
             collectFrameTimings = true;
         }
@@ -68,11 +68,6 @@ public sealed partial class LiveKitPublisher
             bitrateKbps = ReadInteger("LIVEKIT_VIDEO_BITRATE_KBPS", bitrateKbps, 100, 50000);
             string requestedCodec = Environment.GetEnvironmentVariable("LIVEKIT_VIDEO_CODEC");
             if (Enum.TryParse(requestedCodec, true, out PublisherCodec selectedCodec)) codec = selectedCodec;
-            string requestedEncoder = Environment.GetEnvironmentVariable("LIVEKIT_VIDEO_ENCODER");
-            requestedEncoder = requestedEncoder?.Trim().ToUpperInvariant();
-            if (requestedEncoder == "NVENC") encoderBackend = VideoEncoderBackend.EncoderBackendNvenc;
-            else if (requestedEncoder == "SOFTWARE") encoderBackend = VideoEncoderBackend.EncoderBackendSoftware;
-            else if (requestedEncoder == "AUTO") encoderBackend = VideoEncoderBackend.EncoderBackendAuto;
             string audio = Environment.GetEnvironmentVariable("LIVEKIT_AUDIO_ENABLED");
             if (audio != null) publishGameAudio = audio == "1";
             string hardware = Environment.GetEnvironmentVariable("LIVEKIT_REQUIRE_HARDWARE");
@@ -81,9 +76,23 @@ public sealed partial class LiveKitPublisher
                 requireHardwareRendering = hardware == "1";
                 requireHardwareEncoding = hardware == "1";
             }
+            // Keep GPU rendering mandatory independently of a permitted software video encoder.
+            string hardwareRendering = Environment.GetEnvironmentVariable("LIVEKIT_REQUIRE_HARDWARE_RENDERING");
+            if (hardwareRendering != null) requireHardwareRendering = hardwareRendering == "1";
             readbackRingSize = ReadInteger("LIVEKIT_READBACK_RING_SIZE", readbackRingSize, 2, 8);
             maxVideoFrameAgeMilliseconds = ReadInteger("LIVEKIT_MAX_FRAME_AGE_MS",
                 (int)maxVideoFrameAgeMilliseconds, 20, 250);
+        }
+        // Restoration intentionally overrides stale Inspector/NVENC environment settings.
+        encoderBackend = VideoEncoderBackend.EncoderBackendSoftware;
+        requireHardwareEncoding = false;
+        codec = PublisherCodec.H264;
+        double outputScale = Math.Min(1, Math.Min(1920.0 / videoResolution.x, 1080.0 / videoResolution.y));
+        if (outputScale < 1)
+        {
+            videoResolution = new Vector2Int(Math.Max(2, (int)(videoResolution.x * outputScale) & ~1),
+                Math.Max(2, (int)(videoResolution.y * outputScale) & ~1));
+            Diagnostic("Profile.Cap", "Output capped at 1920x1080; selected=" + videoResolution);
         }
         ApplySimulcastProfile();
         if (!Application.isEditor && (!streamCamera || !streamCamera.targetTexture))
@@ -106,7 +115,7 @@ public sealed partial class LiveKitPublisher
             " requestedEncoder=" + encoderBackend + " requireHardwareRendering=" + requireHardwareRendering +
             " requireHardwareEncoding=" + requireHardwareEncoding + " (actual encoder is verified by stats)");
         Diagnostic("Capture.Ring", "slots=" + readbackRingSize + " maxFrameAgeMs=" +
-            maxVideoFrameAgeMilliseconds + " GPU-to-CPU transfer; no zero-copy claim.");
+            maxVideoFrameAgeMilliseconds + " format=RGBA_NATIVE_I420_CONVERSION; historical asynchronous capture.");
         ResetPerformanceWindow();
     }
 
@@ -146,13 +155,6 @@ public sealed partial class LiveKitPublisher
         if (collectFrameTimings) FrameTimingManager.CaptureFrameTimings();
         try
         {
-            if (_videoSource != null && _videoPublished && _videoSource.SubmitReady(maxVideoFrameAgeMilliseconds) &&
-                !_firstSubmittedFrameLogged)
-            {
-                _firstSubmittedFrameLogged = true;
-                Diagnostic("Capture.FirstNativeFrame",
-                    "Acquired frame submitted after readback; not zero-copy.", false);
-            }
             PumpGameAudio();
             UpdateWebRtcStatistics();
             if (Time.realtimeSinceStartupAsDouble >= _nextPerformanceLog) LogPerformanceWindow();
@@ -195,6 +197,7 @@ public sealed partial class LiveKitPublisher
             " staleDrops=" + (_videoSource?.StaleDrops ?? 0) +
             " supersededDrops=" + (_videoSource?.SupersededDrops ?? 0) +
             " readbacksInFlight=" + (_videoSource?.InFlight ?? 0) + " ringSize=" + readbackRingSize +
+            " frameFormat=" + (_videoSource?.FrameFormat ?? "n/a") +
             " readbackErrors=" + (_videoSource?.ReadbackErrors ?? 0) +
             " maxFrameIntervalMs=" + Number(_maxFrameIntervalMs) + " gen0Collections=" +
             (GC.CollectionCount(0) - _previousCollections) + " " + timing +

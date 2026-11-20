@@ -84,7 +84,7 @@ public static class BomRendererBuild
         foreach (string file in new[] { "run-renderer.sh", "renderer.env.example", "bom-renderer.service",
             "debug-linux-startup.sh", "observe-renderer.sh", "probe-publisher-token.py", "inspect-renderer-gpu.sh",
             "start.sh", "load-renderer-env.sh", "update-renderer-env.py", "bom-renderer.supervisor.conf",
-            "probe-nvenc.sh" })
+            "run-game.sh", "setup-vps.sh" })
             File.Copy(Path.Combine("Tools/BomRenderer", file), Path.Combine(output, file), true);
         string nativeHelpers = Path.Combine(output, "Native");
         Directory.CreateDirectory(nativeHelpers);
@@ -120,6 +120,7 @@ public sealed class BomLinuxBuildDiagnostics : IPreprocessBuildWithReport
         public string target;
         public string requestedSubtarget;
         public string scriptingBackend;
+        public string meshDeformation;
         public bool automaticGraphicsApi;
         public string[] graphicsApis;
         public string unityPlayerSha256;
@@ -203,6 +204,7 @@ public sealed class BomLinuxBuildDiagnostics : IPreprocessBuildWithReport
             target = report.summary.platform.ToString(),
             requestedSubtarget = StandaloneBuildSubtarget.Player.ToString(),
             scriptingBackend = backend.ToString(),
+            meshDeformation = PlayerSettings.meshDeformation.ToString(),
             automaticGraphicsApi = PlayerSettings.GetUseDefaultGraphicsAPIs(BuildTarget.StandaloneLinux64),
             graphicsApis = PlayerSettings.GetGraphicsAPIs(BuildTarget.StandaloneLinux64)
                 .Select(api => api.ToString()).ToArray(),

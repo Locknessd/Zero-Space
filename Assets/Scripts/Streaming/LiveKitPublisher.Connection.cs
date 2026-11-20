@@ -98,6 +98,7 @@ public sealed partial class LiveKitPublisher
         _sdkReconnecting = false;
         _encoderRequirementFailure = null;
         _encoderEvidenceStarted = 0;
+        _softwareEncoderFallbackLogged = false;
         room.ConnectionStateChanged += OnConnectionStateChanged;
         room.DisconnectedWithReason += OnRoomDisconnected;
         ConnectInstruction connect = null;

@@ -10,13 +10,17 @@ import tempfile
 TARGET = {
     "BOM_RENDERER_QUALITY": "high",
     "BOM_ADAPTIVE_RENDER_SCALE": "1",
-    "LIVEKIT_VIDEO_WIDTH": "2560",
-    "LIVEKIT_VIDEO_HEIGHT": "1440",
+    "LIVEKIT_VIDEO_WIDTH": "1920",
+    "LIVEKIT_VIDEO_HEIGHT": "1080",
     "LIVEKIT_VIDEO_FPS": "60",
-    "LIVEKIT_VIDEO_BITRATE_KBPS": "12000",
+    "LIVEKIT_VIDEO_BITRATE_KBPS": "4500",
     "LIVEKIT_VIDEO_CODEC": "H264",
-    "LIVEKIT_VIDEO_ENCODER": "NVENC",
-    "LIVEKIT_REQUIRE_HARDWARE": "1",
+    "LIVEKIT_VIDEO_ENCODER": "SOFTWARE",
+    "LIVEKIT_PREFERRED_HW_ENCODER": "",
+    "LIVEKIT_GPU_I420": "0",
+    "LIVEKIT_VIDEO_SIMULCAST": "1",
+    "LIVEKIT_REQUIRE_HARDWARE": "0",
+    "LIVEKIT_REQUIRE_HARDWARE_RENDERING": "1",
     "BOM_HUD_BOTTOM_INSET": "128",
     "LIVEKIT_READBACK_RING_SIZE": "8",
     "LIVEKIT_MAX_FRAME_AGE_MS": "150",
@@ -30,7 +34,6 @@ TARGET = {
     "XMODIFIERS": "@im=none",
 }
 DEFAULTS = {
-    "LIVEKIT_VIDEO_SIMULCAST": "auto",
     "DISPLAY": ":20",
     "PULSE_SERVER": "unix:/run/user/1001/pulse/native",
     "PULSE_SINK": "bom_stream",
@@ -59,7 +62,7 @@ def update(path):
         if key not in seen:
             lines.append(key + "=" + value)
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-    backup = path.with_name(path.name + ".before-nvenc-" + stamp)
+    backup = path.with_name(path.name + ".before-openh264-" + stamp)
     descriptor = os.open(backup, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(descriptor, "wb") as output:
         output.write(original)
