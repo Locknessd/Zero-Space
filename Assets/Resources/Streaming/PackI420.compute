@@ -1,0 +1,54 @@
+#pragma kernel PackI420
+
+Texture2D<float4> _Source;
+RWStructuredBuffer<uint> _Packed;
+uint _Width;
+uint _Height;
+uint _WordCount;
+int _EncodeSrgb;
+
+float GammaEncode(float value)
+{
+    return value <= 0.0031308 ? value * 12.92 : 1.055 * pow(value, 1.0 / 2.4) - 0.055;
+}
+
+int3 ReadRgb(uint x, uint y)
+{
+    float3 color = saturate(_Source.Load(int3(x, y, 0)).rgb);
+    if (_EncodeSrgb != 0)
+        color = float3(GammaEncode(color.r), GammaEncode(color.g), GammaEncode(color.b));
+    return int3(floor(saturate(color) * 255.0 + 0.5));
+}
+
+uint ReadByte(uint index)
+{
+    uint ySize = _Width * _Height;
+    uint uvSize = ySize / 4u;
+    uint result = 0;
+    if (index < ySize)
+    {
+        int3 rgbY = ReadRgb(index % _Width, index / _Width);
+        result = (uint)clamp(((66 * rgbY.r + 129 * rgbY.g + 25 * rgbY.b + 128) >> 8) + 16, 16, 235);
+    }
+    else if (index < ySize + 2u * uvSize)
+    {
+        uint chroma = (index - ySize) % uvSize;
+        uint x = (chroma % (_Width / 2u)) * 2u;
+        uint y = (chroma / (_Width / 2u)) * 2u;
+        int3 rgbUV = (ReadRgb(x, y) + ReadRgb(x + 1, y) + ReadRgb(x, y + 1) + ReadRgb(x + 1, y + 1) + 2) >> 2;
+        int value = index < ySize + uvSize ?
+            ((-38 * rgbUV.r - 74 * rgbUV.g + 112 * rgbUV.b + 128) >> 8) + 128 :
+            ((112 * rgbUV.r - 94 * rgbUV.g - 18 * rgbUV.b + 128) >> 8) + 128;
+        result = (uint)clamp(value, 16, 240);
+    }
+    return result;
+}
+
+[numthreads(256, 1, 1)]
+void PackI420(uint3 id : SV_DispatchThreadID)
+{
+    if (id.x >= _WordCount) return;
+    uint index = id.x * 4;
+    _Packed[id.x] = ReadByte(index) | (ReadByte(index + 1) << 8) |
+        (ReadByte(index + 2) << 16) | (ReadByte(index + 3) << 24);
+}

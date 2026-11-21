@@ -1,0 +1,2600 @@
+{
+  "package": "BOM_Arena_UI_Approved_Careful_Export",
+  "approved_reference": "previews/approved_reference_from_user.png",
+  "notes": [
+    "Separately extracted PNGs from source sheets designed to follow the approved mockup. Source art is raster, not original layered design files.",
+    "Mockup contains some baked English labels. Notice sprite versions with baked labels are identified; blank reusable backgrounds are included.",
+    "The included game scene is illustrative, not extracted from original Unity 3D game scene.",
+    "Optional 9-slice suggestions are not automatically validated in Unity."
+  ],
+  "render_reference_resolution": [
+    1920,
+    1080
+  ],
+  "livestream_resolution": [
+    1280,
+    720
+  ],
+  "unity_import": {
+    "texture_type": "Sprite (2D and UI)",
+    "alpha_is_transparency": true,
+    "filter_mode": "Bilinear",
+    "compression": "None for highest quality; moderate after visual test",
+    "sRGB": true
+  },
+  "assets": [
+    {
+      "path": "sprites/avatar/avatar_frame_left.png",
+      "source_sheet": "hud_panels.png",
+      "source_bbox_xyxy": [
+        158,
+        58,
+        475,
+        325
+      ],
+      "crop_bbox_xyxy": [
+        138,
+        38,
+        495,
+        345
+      ],
+      "width": 357,
+      "height": 307,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/avatar/avatar_mask_center.png",
+      "source_sheet": "hud_panels.png",
+      "source_bbox_xyxy": [
+        568,
+        62,
+        885,
+        320
+      ],
+      "crop_bbox_xyxy": [
+        548,
+        42,
+        905,
+        340
+      ],
+      "width": 357,
+      "height": 298,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/avatar/avatar_frame_right.png",
+      "source_sheet": "hud_panels.png",
+      "source_bbox_xyxy": [
+        966,
+        49,
+        1284,
+        326
+      ],
+      "crop_bbox_xyxy": [
+        946,
+        29,
+        1304,
+        346
+      ],
+      "width": 358,
+      "height": 317,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/panels/nameplate_left.png",
+      "source_sheet": "hud_panels.png",
+      "source_bbox_xyxy": [
+        48,
+        369,
+        651,
+        465
+      ],
+      "crop_bbox_xyxy": [
+        28,
+        349,
+        671,
+        485
+      ],
+      "width": 643,
+      "height": 136,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": {
+        "left": 29,
+        "right": 29,
+        "top": 29,
+        "bottom": 29,
+        "verified": false
+      },
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/panels/nameplate_right.png",
+      "source_sheet": "hud_panels.png",
+      "source_bbox_xyxy": [
+        815,
+        369,
+        1403,
+        467
+      ],
+      "crop_bbox_xyxy": [
+        795,
+        349,
+        1423,
+        487
+      ],
+      "width": 628,
+      "height": 138,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": {
+        "left": 30,
+        "right": 30,
+        "top": 30,
+        "bottom": 30,
+        "verified": false
+      },
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/panels/turn_panel_center.png",
+      "source_sheet": "hud_panels.png",
+      "source_bbox_xyxy": [
+        488,
+        516,
+        916,
+        615
+      ],
+      "crop_bbox_xyxy": [
+        468,
+        496,
+        936,
+        635
+      ],
+      "width": 468,
+      "height": 139,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/panels/slash_cyan_small_1.png",
+      "source_sheet": "hud_panels.png",
+      "source_bbox_xyxy": [
+        456,
+        544,
+        501,
+        591
+      ],
+      "crop_bbox_xyxy": [
+        436,
+        524,
+        521,
+        611
+      ],
+      "width": 85,
+      "height": 87,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/panels/slash_coral_small_1.png",
+      "source_sheet": "hud_panels.png",
+      "source_bbox_xyxy": [
+        911,
+        544,
+        958,
+        591
+      ],
+      "crop_bbox_xyxy": [
+        891,
+        524,
+        978,
+        611
+      ],
+      "width": 87,
+      "height": 87,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/panels/slash_orange_small_1.png",
+      "source_sheet": "hud_panels.png",
+      "source_bbox_xyxy": [
+        942,
+        544,
+        991,
+        591
+      ],
+      "crop_bbox_xyxy": [
+        922,
+        524,
+        1011,
+        611
+      ],
+      "width": 89,
+      "height": 87,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/panels/rescues_chip_left.png",
+      "source_sheet": "hud_panels.png",
+      "source_bbox_xyxy": [
+        127,
+        641,
+        490,
+        732
+      ],
+      "crop_bbox_xyxy": [
+        107,
+        621,
+        510,
+        752
+      ],
+      "width": 403,
+      "height": 131,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/panels/rescues_chip_right.png",
+      "source_sheet": "hud_panels.png",
+      "source_bbox_xyxy": [
+        934,
+        644,
+        1288,
+        732
+      ],
+      "crop_bbox_xyxy": [
+        914,
+        624,
+        1308,
+        752
+      ],
+      "width": 394,
+      "height": 128,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/panels/shield_value_panel.png",
+      "source_sheet": "hud_panels.png",
+      "source_bbox_xyxy": [
+        123,
+        784,
+        662,
+        877
+      ],
+      "crop_bbox_xyxy": [
+        103,
+        764,
+        682,
+        897
+      ],
+      "width": 579,
+      "height": 133,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/panels/ult_value_panel.png",
+      "source_sheet": "hud_panels.png",
+      "source_bbox_xyxy": [
+        770,
+        784,
+        1320,
+        878
+      ],
+      "crop_bbox_xyxy": [
+        750,
+        764,
+        1340,
+        898
+      ],
+      "width": 590,
+      "height": 134,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/panels/slash_cyan_a.png",
+      "source_sheet": "hud_panels.png",
+      "source_bbox_xyxy": [
+        293,
+        939,
+        364,
+        1005
+      ],
+      "crop_bbox_xyxy": [
+        273,
+        919,
+        384,
+        1025
+      ],
+      "width": 111,
+      "height": 106,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/panels/slash_cyan_b.png",
+      "source_sheet": "hud_panels.png",
+      "source_bbox_xyxy": [
+        345,
+        939,
+        415,
+        1004
+      ],
+      "crop_bbox_xyxy": [
+        325,
+        919,
+        435,
+        1024
+      ],
+      "width": 110,
+      "height": 105,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/panels/slash_cyan_c.png",
+      "source_sheet": "hud_panels.png",
+      "source_bbox_xyxy": [
+        483,
+        939,
+        555,
+        1004
+      ],
+      "crop_bbox_xyxy": [
+        463,
+        919,
+        575,
+        1024
+      ],
+      "width": 112,
+      "height": 105,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/panels/slash_cyan_d.png",
+      "source_sheet": "hud_panels.png",
+      "source_bbox_xyxy": [
+        528,
+        939,
+        600,
+        1005
+      ],
+      "crop_bbox_xyxy": [
+        508,
+        919,
+        620,
+        1025
+      ],
+      "width": 112,
+      "height": 106,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/panels/slash_coral_a.png",
+      "source_sheet": "hud_panels.png",
+      "source_bbox_xyxy": [
+        832,
+        941,
+        906,
+        1005
+      ],
+      "crop_bbox_xyxy": [
+        812,
+        921,
+        926,
+        1025
+      ],
+      "width": 114,
+      "height": 104,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/panels/slash_coral_b.png",
+      "source_sheet": "hud_panels.png",
+      "source_bbox_xyxy": [
+        881,
+        941,
+        955,
+        1005
+      ],
+      "crop_bbox_xyxy": [
+        861,
+        921,
+        975,
+        1025
+      ],
+      "width": 114,
+      "height": 104,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/panels/slash_orange_a.png",
+      "source_sheet": "hud_panels.png",
+      "source_bbox_xyxy": [
+        1021,
+        941,
+        1094,
+        1004
+      ],
+      "crop_bbox_xyxy": [
+        1001,
+        921,
+        1114,
+        1024
+      ],
+      "width": 113,
+      "height": 103,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/panels/slash_orange_b.png",
+      "source_sheet": "hud_panels.png",
+      "source_bbox_xyxy": [
+        1069,
+        941,
+        1143,
+        1004
+      ],
+      "crop_bbox_xyxy": [
+        1049,
+        921,
+        1163,
+        1024
+      ],
+      "width": 114,
+      "height": 103,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/bars/hp_bg.png",
+      "source_sheet": "bars.png",
+      "source_bbox_xyxy": [
+        162,
+        81,
+        1290,
+        148
+      ],
+      "crop_bbox_xyxy": [
+        142,
+        61,
+        1310,
+        168
+      ],
+      "width": 1168,
+      "height": 107,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": {
+        "left": 23,
+        "right": 23,
+        "top": 23,
+        "bottom": 23,
+        "verified": false
+      },
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/bars/hp_fill_green.png",
+      "source_sheet": "bars.png",
+      "source_bbox_xyxy": [
+        165,
+        181,
+        1018,
+        239
+      ],
+      "crop_bbox_xyxy": [
+        145,
+        161,
+        1038,
+        259
+      ],
+      "width": 893,
+      "height": 98,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/bars/hp_halo_overlay.png",
+      "source_sheet": "bars.png",
+      "source_bbox_xyxy": [
+        227,
+        277,
+        991,
+        328
+      ],
+      "crop_bbox_xyxy": [
+        207,
+        257,
+        1011,
+        348
+      ],
+      "width": 804,
+      "height": 91,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/bars/shield_bg.png",
+      "source_sheet": "bars.png",
+      "source_bbox_xyxy": [
+        165,
+        383,
+        1163,
+        448
+      ],
+      "crop_bbox_xyxy": [
+        145,
+        363,
+        1183,
+        468
+      ],
+      "width": 1038,
+      "height": 105,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": {
+        "left": 23,
+        "right": 23,
+        "top": 23,
+        "bottom": 23,
+        "verified": false
+      },
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/bars/shield_fill_blue.png",
+      "source_sheet": "bars.png",
+      "source_bbox_xyxy": [
+        164,
+        471,
+        949,
+        527
+      ],
+      "crop_bbox_xyxy": [
+        144,
+        451,
+        969,
+        547
+      ],
+      "width": 825,
+      "height": 96,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/bars/ult_bg.png",
+      "source_sheet": "bars.png",
+      "source_bbox_xyxy": [
+        163,
+        577,
+        1235,
+        640
+      ],
+      "crop_bbox_xyxy": [
+        143,
+        557,
+        1255,
+        660
+      ],
+      "width": 1112,
+      "height": 103,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": {
+        "left": 22,
+        "right": 22,
+        "top": 22,
+        "bottom": 22,
+        "verified": false
+      },
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/bars/ult_fill_yellow.png",
+      "source_sheet": "bars.png",
+      "source_bbox_xyxy": [
+        165,
+        660,
+        1022,
+        717
+      ],
+      "crop_bbox_xyxy": [
+        145,
+        640,
+        1042,
+        737
+      ],
+      "width": 897,
+      "height": 97,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/bars/ult_glow_lead.png",
+      "source_sheet": "bars.png",
+      "source_bbox_xyxy": [
+        145,
+        734,
+        954,
+        805
+      ],
+      "crop_bbox_xyxy": [
+        125,
+        714,
+        974,
+        825
+      ],
+      "width": 849,
+      "height": 111,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/bars/ult_frame_highlight.png",
+      "source_sheet": "bars.png",
+      "source_bbox_xyxy": [
+        157,
+        836,
+        1210,
+        901
+      ],
+      "crop_bbox_xyxy": [
+        137,
+        816,
+        1230,
+        921
+      ],
+      "width": 1093,
+      "height": 105,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/bars/slash_cyan_left.png",
+      "source_sheet": "bars.png",
+      "source_bbox_xyxy": [
+        153,
+        956,
+        223,
+        1019
+      ],
+      "crop_bbox_xyxy": [
+        133,
+        936,
+        243,
+        1039
+      ],
+      "width": 110,
+      "height": 103,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/bars/slash_cyan_right.png",
+      "source_sheet": "bars.png",
+      "source_bbox_xyxy": [
+        194,
+        956,
+        266,
+        1019
+      ],
+      "crop_bbox_xyxy": [
+        174,
+        936,
+        286,
+        1039
+      ],
+      "width": 112,
+      "height": 103,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/bars/slash_coral_left.png",
+      "source_sheet": "bars.png",
+      "source_bbox_xyxy": [
+        315,
+        956,
+        387,
+        1019
+      ],
+      "crop_bbox_xyxy": [
+        295,
+        936,
+        407,
+        1039
+      ],
+      "width": 112,
+      "height": 103,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/bars/slash_orange_right.png",
+      "source_sheet": "bars.png",
+      "source_bbox_xyxy": [
+        357,
+        956,
+        429,
+        1019
+      ],
+      "crop_bbox_xyxy": [
+        337,
+        936,
+        449,
+        1039
+      ],
+      "width": 112,
+      "height": 103,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/status_chips/debuff_chip_small.png",
+      "source_sheet": "status_chip_bases.png",
+      "source_bbox_xyxy": [
+        42,
+        222,
+        362,
+        356
+      ],
+      "crop_bbox_xyxy": [
+        22,
+        202,
+        382,
+        376
+      ],
+      "width": 360,
+      "height": 174,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": {
+        "left": 38,
+        "right": 38,
+        "top": 38,
+        "bottom": 38,
+        "verified": false
+      },
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/status_chips/debuff_chip_medium.png",
+      "source_sheet": "status_chip_bases.png",
+      "source_bbox_xyxy": [
+        376,
+        222,
+        830,
+        356
+      ],
+      "crop_bbox_xyxy": [
+        356,
+        202,
+        850,
+        376
+      ],
+      "width": 494,
+      "height": 174,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": {
+        "left": 38,
+        "right": 38,
+        "top": 38,
+        "bottom": 38,
+        "verified": false
+      },
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/status_chips/debuff_chip_large.png",
+      "source_sheet": "status_chip_bases.png",
+      "source_bbox_xyxy": [
+        841,
+        222,
+        1417,
+        356
+      ],
+      "crop_bbox_xyxy": [
+        821,
+        202,
+        1437,
+        376
+      ],
+      "width": 616,
+      "height": 174,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": {
+        "left": 38,
+        "right": 38,
+        "top": 38,
+        "bottom": 38,
+        "verified": false
+      },
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/status_chips/buff_chip_small.png",
+      "source_sheet": "status_chip_bases.png",
+      "source_bbox_xyxy": [
+        42,
+        436,
+        362,
+        568
+      ],
+      "crop_bbox_xyxy": [
+        22,
+        416,
+        382,
+        588
+      ],
+      "width": 360,
+      "height": 172,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": {
+        "left": 37,
+        "right": 37,
+        "top": 37,
+        "bottom": 37,
+        "verified": false
+      },
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/status_chips/buff_chip_medium.png",
+      "source_sheet": "status_chip_bases.png",
+      "source_bbox_xyxy": [
+        377,
+        435,
+        830,
+        568
+      ],
+      "crop_bbox_xyxy": [
+        357,
+        415,
+        850,
+        588
+      ],
+      "width": 493,
+      "height": 173,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": {
+        "left": 38,
+        "right": 38,
+        "top": 38,
+        "bottom": 38,
+        "verified": false
+      },
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/status_chips/buff_chip_large.png",
+      "source_sheet": "status_chip_bases.png",
+      "source_bbox_xyxy": [
+        843,
+        435,
+        1417,
+        569
+      ],
+      "crop_bbox_xyxy": [
+        823,
+        415,
+        1437,
+        589
+      ],
+      "width": 614,
+      "height": 174,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": {
+        "left": 38,
+        "right": 38,
+        "top": 38,
+        "bottom": 38,
+        "verified": false
+      },
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/status_chips/neutral_chip_small.png",
+      "source_sheet": "status_chip_bases.png",
+      "source_bbox_xyxy": [
+        43,
+        649,
+        362,
+        782
+      ],
+      "crop_bbox_xyxy": [
+        23,
+        629,
+        382,
+        802
+      ],
+      "width": 359,
+      "height": 173,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": {
+        "left": 38,
+        "right": 38,
+        "top": 38,
+        "bottom": 38,
+        "verified": false
+      },
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/status_chips/neutral_chip_medium.png",
+      "source_sheet": "status_chip_bases.png",
+      "source_bbox_xyxy": [
+        377,
+        649,
+        830,
+        782
+      ],
+      "crop_bbox_xyxy": [
+        357,
+        629,
+        850,
+        802
+      ],
+      "width": 493,
+      "height": 173,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": {
+        "left": 38,
+        "right": 38,
+        "top": 38,
+        "bottom": 38,
+        "verified": false
+      },
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/status_chips/neutral_chip_large.png",
+      "source_sheet": "status_chip_bases.png",
+      "source_bbox_xyxy": [
+        843,
+        649,
+        1418,
+        782
+      ],
+      "crop_bbox_xyxy": [
+        823,
+        629,
+        1438,
+        802
+      ],
+      "width": 615,
+      "height": 173,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": {
+        "left": 38,
+        "right": 38,
+        "top": 38,
+        "bottom": 38,
+        "verified": false
+      },
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/status_chips/slash_debuff.png",
+      "source_sheet": "status_chip_bases.png",
+      "source_bbox_xyxy": [
+        539,
+        863,
+        613,
+        915
+      ],
+      "crop_bbox_xyxy": [
+        519,
+        843,
+        633,
+        935
+      ],
+      "width": 114,
+      "height": 92,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/status_chips/slash_buff.png",
+      "source_sheet": "status_chip_bases.png",
+      "source_bbox_xyxy": [
+        688,
+        863,
+        762,
+        914
+      ],
+      "crop_bbox_xyxy": [
+        668,
+        843,
+        782,
+        934
+      ],
+      "width": 114,
+      "height": 91,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/status_chips/slash_neutral.png",
+      "source_sheet": "status_chip_bases.png",
+      "source_bbox_xyxy": [
+        836,
+        863,
+        910,
+        915
+      ],
+      "crop_bbox_xyxy": [
+        816,
+        843,
+        930,
+        935
+      ],
+      "width": 114,
+      "height": 92,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/status_icons/burning.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        57,
+        40,
+        172,
+        177
+      ],
+      "crop_bbox_xyxy": [
+        37,
+        20,
+        192,
+        197
+      ],
+      "width": 155,
+      "height": 177,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/status_icons/poisoned.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        205,
+        47,
+        320,
+        170
+      ],
+      "crop_bbox_xyxy": [
+        185,
+        27,
+        340,
+        190
+      ],
+      "width": 155,
+      "height": 163,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/status_icons/bleeding.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        358,
+        46,
+        450,
+        175
+      ],
+      "crop_bbox_xyxy": [
+        338,
+        26,
+        470,
+        195
+      ],
+      "width": 132,
+      "height": 169,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/status_icons/armor_broken.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        479,
+        50,
+        593,
+        173
+      ],
+      "crop_bbox_xyxy": [
+        459,
+        30,
+        613,
+        193
+      ],
+      "width": 154,
+      "height": 163,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/status_icons/weakened.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        608,
+        45,
+        736,
+        170
+      ],
+      "crop_bbox_xyxy": [
+        588,
+        25,
+        756,
+        190
+      ],
+      "width": 168,
+      "height": 165,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/status_icons/vulnerable.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        752,
+        39,
+        866,
+        174
+      ],
+      "crop_bbox_xyxy": [
+        732,
+        19,
+        886,
+        194
+      ],
+      "width": 154,
+      "height": 175,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/status_icons/healing_reduced.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        886,
+        49,
+        1004,
+        176
+      ],
+      "crop_bbox_xyxy": [
+        866,
+        29,
+        1024,
+        196
+      ],
+      "width": 158,
+      "height": 167,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/status_icons/energy_drained.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        1027,
+        47,
+        1120,
+        174
+      ],
+      "crop_bbox_xyxy": [
+        1007,
+        27,
+        1140,
+        194
+      ],
+      "width": 133,
+      "height": 167,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/status_icons/blind.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        1137,
+        49,
+        1269,
+        165
+      ],
+      "crop_bbox_xyxy": [
+        1117,
+        29,
+        1289,
+        185
+      ],
+      "width": 172,
+      "height": 156,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/status_icons/crit_boost.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        1280,
+        46,
+        1405,
+        172
+      ],
+      "crop_bbox_xyxy": [
+        1260,
+        26,
+        1425,
+        192
+      ],
+      "width": 165,
+      "height": 166,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/status_icons/healed.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        47,
+        218,
+        167,
+        334
+      ],
+      "crop_bbox_xyxy": [
+        27,
+        198,
+        187,
+        354
+      ],
+      "width": 160,
+      "height": 156,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/status_icons/shield_gained.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        189,
+        214,
+        299,
+        340
+      ],
+      "crop_bbox_xyxy": [
+        169,
+        194,
+        319,
+        360
+      ],
+      "width": 150,
+      "height": 166,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/status_icons/revived.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        315,
+        219,
+        443,
+        340
+      ],
+      "crop_bbox_xyxy": [
+        295,
+        199,
+        463,
+        360
+      ],
+      "width": 168,
+      "height": 161,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/status_icons/energy_gained.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        458,
+        216,
+        567,
+        340
+      ],
+      "crop_bbox_xyxy": [
+        438,
+        196,
+        587,
+        360
+      ],
+      "width": 149,
+      "height": 164,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/status_icons/ultimate_ready.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        585,
+        227,
+        707,
+        322
+      ],
+      "crop_bbox_xyxy": [
+        565,
+        207,
+        727,
+        342
+      ],
+      "width": 162,
+      "height": 135,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/status_icons/armor_pierced.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        724,
+        213,
+        830,
+        340
+      ],
+      "crop_bbox_xyxy": [
+        704,
+        193,
+        850,
+        360
+      ],
+      "width": 146,
+      "height": 167,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/status_icons/shield_broken.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        851,
+        216,
+        965,
+        340
+      ],
+      "crop_bbox_xyxy": [
+        831,
+        196,
+        985,
+        360
+      ],
+      "width": 154,
+      "height": 164,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/status_icons/stunned.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        986,
+        229,
+        1120,
+        326
+      ],
+      "crop_bbox_xyxy": [
+        966,
+        209,
+        1140,
+        346
+      ],
+      "width": 174,
+      "height": 137,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/status_icons/critical_hit.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        1134,
+        206,
+        1268,
+        343
+      ],
+      "crop_bbox_xyxy": [
+        1114,
+        186,
+        1288,
+        363
+      ],
+      "width": 174,
+      "height": 177,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/status_icons/miss.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        1281,
+        208,
+        1406,
+        341
+      ],
+      "crop_bbox_xyxy": [
+        1261,
+        188,
+        1426,
+        361
+      ],
+      "width": 165,
+      "height": 173,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/panels/heart_icon.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        665,
+        366,
+        784,
+        504
+      ],
+      "crop_bbox_xyxy": [
+        645,
+        346,
+        804,
+        524
+      ],
+      "width": 159,
+      "height": 178,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/panels/shield_icon.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        880,
+        371,
+        984,
+        504
+      ],
+      "crop_bbox_xyxy": [
+        860,
+        351,
+        1004,
+        524
+      ],
+      "width": 144,
+      "height": 173,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/panels/lightning_icon.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        455,
+        380,
+        591,
+        501
+      ],
+      "crop_bbox_xyxy": [
+        435,
+        360,
+        611,
+        521
+      ],
+      "width": 176,
+      "height": 161,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/notices/dying_panel.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        175,
+        528,
+        787,
+        652
+      ],
+      "crop_bbox_xyxy": [
+        155,
+        508,
+        807,
+        672
+      ],
+      "width": 652,
+      "height": 164,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": true
+    },
+    {
+      "path": "sprites/notices/ko_panel.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        878,
+        527,
+        1268,
+        655
+      ],
+      "crop_bbox_xyxy": [
+        858,
+        507,
+        1288,
+        675
+      ],
+      "width": 430,
+      "height": 168,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": true
+    },
+    {
+      "path": "sprites/notices/turn_label.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        508,
+        679,
+        934,
+        789
+      ],
+      "crop_bbox_xyxy": [
+        488,
+        659,
+        954,
+        809
+      ],
+      "width": 466,
+      "height": 150,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": true
+    },
+    {
+      "path": "sprites/notices/turn_slash_left_a.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        421,
+        700,
+        479,
+        756
+      ],
+      "crop_bbox_xyxy": [
+        401,
+        680,
+        499,
+        776
+      ],
+      "width": 98,
+      "height": 96,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/notices/turn_slash_left_b.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        459,
+        700,
+        513,
+        756
+      ],
+      "crop_bbox_xyxy": [
+        439,
+        680,
+        533,
+        776
+      ],
+      "width": 94,
+      "height": 96,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/notices/turn_slash_right_a.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        930,
+        700,
+        985,
+        756
+      ],
+      "crop_bbox_xyxy": [
+        910,
+        680,
+        1005,
+        776
+      ],
+      "width": 95,
+      "height": 96,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/notices/turn_slash_right_b.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        965,
+        700,
+        1025,
+        756
+      ],
+      "crop_bbox_xyxy": [
+        945,
+        680,
+        1045,
+        776
+      ],
+      "width": 100,
+      "height": 96,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/notices/waiting_notice.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        205,
+        807,
+        1249,
+        906
+      ],
+      "crop_bbox_xyxy": [
+        185,
+        787,
+        1269,
+        926
+      ],
+      "width": 1084,
+      "height": 139,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": true
+    },
+    {
+      "path": "sprites/notices/fighter_a_wins.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        22,
+        932,
+        504,
+        1035
+      ],
+      "crop_bbox_xyxy": [
+        2,
+        912,
+        524,
+        1055
+      ],
+      "width": 522,
+      "height": 143,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": true
+    },
+    {
+      "path": "sprites/notices/fighter_b_wins.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        491,
+        931,
+        980,
+        1035
+      ],
+      "crop_bbox_xyxy": [
+        471,
+        911,
+        1000,
+        1055
+      ],
+      "width": 529,
+      "height": 144,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": true
+    },
+    {
+      "path": "sprites/notices/battle_ended.png",
+      "source_sheet": "icons_notices.png",
+      "source_bbox_xyxy": [
+        966,
+        933,
+        1421,
+        1035
+      ],
+      "crop_bbox_xyxy": [
+        946,
+        913,
+        1441,
+        1055
+      ],
+      "width": 495,
+      "height": 142,
+      "unity_texture_type": "Sprite (2D and UI)",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sprite_type": "Single",
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "contains_baked_text": true
+    },
+    {
+      "path": "sprites/avatar/avatar_frame_left_HOLLOW.png",
+      "role": "avatar frame with transparent interior for placing dynamic portrait behind",
+      "width": 357,
+      "height": 307,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "source_sheet": "hud_panels.png"
+    },
+    {
+      "path": "sprites/avatar/avatar_frame_right_HOLLOW.png",
+      "role": "avatar frame with transparent interior for placing dynamic portrait behind",
+      "width": 358,
+      "height": 317,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "source_sheet": "hud_panels.png"
+    },
+    {
+      "path": "sprites/avatar/avatar_hex_mask_256.png",
+      "role": "white alpha mask for dynamic portrait",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "source_sheet": "constructed reusable alpha mask"
+    },
+    {
+      "path": "sprites/status_icons/burning_256.png",
+      "role": "uniform status icon 256px; no baked text",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "source_sheet": "icon crop from approved source sheet"
+    },
+    {
+      "path": "sprites/status_icons/poisoned_256.png",
+      "role": "uniform status icon 256px; no baked text",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "source_sheet": "icon crop from approved source sheet"
+    },
+    {
+      "path": "sprites/status_icons/bleeding_256.png",
+      "role": "uniform status icon 256px; no baked text",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "source_sheet": "icon crop from approved source sheet"
+    },
+    {
+      "path": "sprites/status_icons/armor_broken_256.png",
+      "role": "uniform status icon 256px; no baked text",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "source_sheet": "icon crop from approved source sheet"
+    },
+    {
+      "path": "sprites/status_icons/weakened_256.png",
+      "role": "uniform status icon 256px; no baked text",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "source_sheet": "icon crop from approved source sheet"
+    },
+    {
+      "path": "sprites/status_icons/vulnerable_256.png",
+      "role": "uniform status icon 256px; no baked text",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "source_sheet": "icon crop from approved source sheet"
+    },
+    {
+      "path": "sprites/status_icons/healing_reduced_256.png",
+      "role": "uniform status icon 256px; no baked text",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "source_sheet": "icon crop from approved source sheet"
+    },
+    {
+      "path": "sprites/status_icons/energy_drained_256.png",
+      "role": "uniform status icon 256px; no baked text",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "source_sheet": "icon crop from approved source sheet"
+    },
+    {
+      "path": "sprites/status_icons/blind_256.png",
+      "role": "uniform status icon 256px; no baked text",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "source_sheet": "icon crop from approved source sheet"
+    },
+    {
+      "path": "sprites/status_icons/crit_boost_256.png",
+      "role": "uniform status icon 256px; no baked text",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "source_sheet": "icon crop from approved source sheet"
+    },
+    {
+      "path": "sprites/status_icons/healed_256.png",
+      "role": "uniform status icon 256px; no baked text",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "source_sheet": "icon crop from approved source sheet"
+    },
+    {
+      "path": "sprites/status_icons/shield_gained_256.png",
+      "role": "uniform status icon 256px; no baked text",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "source_sheet": "icon crop from approved source sheet"
+    },
+    {
+      "path": "sprites/status_icons/revived_256.png",
+      "role": "uniform status icon 256px; no baked text",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "source_sheet": "icon crop from approved source sheet"
+    },
+    {
+      "path": "sprites/status_icons/energy_gained_256.png",
+      "role": "uniform status icon 256px; no baked text",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "source_sheet": "icon crop from approved source sheet"
+    },
+    {
+      "path": "sprites/status_icons/ultimate_ready_256.png",
+      "role": "uniform status icon 256px; no baked text",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "source_sheet": "icon crop from approved source sheet"
+    },
+    {
+      "path": "sprites/status_icons/armor_pierced_256.png",
+      "role": "uniform status icon 256px; no baked text",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "source_sheet": "icon crop from approved source sheet"
+    },
+    {
+      "path": "sprites/status_icons/shield_broken_256.png",
+      "role": "uniform status icon 256px; no baked text",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "source_sheet": "icon crop from approved source sheet"
+    },
+    {
+      "path": "sprites/status_icons/stunned_256.png",
+      "role": "uniform status icon 256px; no baked text",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "source_sheet": "icon crop from approved source sheet"
+    },
+    {
+      "path": "sprites/status_icons/critical_hit_256.png",
+      "role": "uniform status icon 256px; no baked text",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "source_sheet": "icon crop from approved source sheet"
+    },
+    {
+      "path": "sprites/status_icons/miss_256.png",
+      "role": "uniform status icon 256px; no baked text",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "source_sheet": "icon crop from approved source sheet"
+    },
+    {
+      "path": "sprites/notices/match_notice_left_BLANK.png",
+      "role": "reusable editable blank notice background, reuses nameplate artwork",
+      "width": 643,
+      "height": 136,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "source_sheet": "hud_panels.png",
+      "contains_baked_text": false
+    },
+    {
+      "path": "sprites/notices/match_notice_right_BLANK.png",
+      "role": "reusable editable blank notice background, reuses nameplate artwork",
+      "width": 628,
+      "height": 138,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "alpha": "RGBA transparent",
+      "border_9slice": null,
+      "source_sheet": "hud_panels.png",
+      "contains_baked_text": false
+    }
+  ],
+  "asset_png_count": 105,
+  "warnings": []
+}

@@ -1,7 +1,34 @@
 # Deploy BOM Unity renderer và LiveKit
 
+**Checkpoint 2026-11-21:** cấu hình hiện tại là H.264, tối đa 1920×1080 / 60 FPS,
+ba lớp 1080p/720p/480p với giới hạn bitrate 4500/3500/1400 Kbps.
+`NVENC_REQUIRED` từ chối fallback CPU; AUTO và SOFTWARE vẫn là lựa chọn rõ ràng riêng.
+Capture đang dùng RGBA AsyncGPUReadback, ring 8 slot; `LIVEKIT_GPU_I420=0`.
+Không khẳng định zero-copy hoặc NVENC/60 FPS thực tế khi chưa có phép đo trên VM.
+
+Bản full gồm Player và tools: `Builds/BomRenderer-Linux-Full-Ubuntu2204-20261121.zip`.
+Đọc `README-FIRST.txt` trong bản full; cấu hình riêng được cung cấp ngoài repository.
+[Native Ubuntu 22.04/glibc 2.35 và rollback](NVENC-UBUNTU2204-DEPLOY.md),
+[kết quả kiểm thử và phần còn chờ VM](NVENC-UBUNTU2204-TEST-RESULTS.md).
+Native NVENC phải được build/verify trên VM trước khi mở Player; không tự start trong setup.
+
+Các mục bên dưới là lịch sử cấu hình trước checkpoint này.
+
+**2026-11-20, 1080p GPU:** profile hiện tại là **tối đa 1920×1080 / 60 FPS / 4500 Kbps H.264**.
+Ưu tiên NVENC, chuyển màu I420 trên GPU, một lớp video để ưu tiên FPS; giữ đồ họa/UI/VFX/audio và battle.
+Xem [build, native NVENC và kiểm chứng thực tế](BOM_GPU_1080P60.md). Các profile phía dưới là lịch sử.
+
+**2026-11-20, khôi phục trước 6000 Kbps:** mặc định hiện tại là **1280×720, 60 FPS, 4500 Kbps H.264**.
+Giữ UI/VFX/shader/audio và URP high. `LIVEKIT_REQUIRE_HARDWARE_RENDERING=1` kiểm tra GPU render độc lập
+với NVENC; SOFTWARE/0 vẫn phát video. Xem [build và cập nhật VPS](BOM_720P_RESTORE.md).
+Các profile 1080p/1440p dưới đây là lịch sử trước lần khôi phục này.
+
+**2026-11-19, khôi phục 1080p:** mặc định mới là **1920×1080, 60 FPS, 6000 Kbps H.264**.
+Giữ HUD v2, VFX, shader, MSAA/bóng và audio. Xem [bản build và cập nhật VPS](BOM_1080P_RESTORE.md).
+Env riêng trên VPS vẫn ưu tiên; updater mới giữ lựa chọn encoder và hardware policy đang có.
+
 **2026-11-19:** [HUD v2, 2560×1440/60 FPS, 12 Mbps và kiểm chứng GPU](BOM_UI_V2_1440P_DEPLOY.md).
-Đây là profile mới nhất; trạng thái được nâng lên để tránh HUD của FE. Cờ hardware áp dụng cả render và encode.
+Đây là cấu hình trước khi khôi phục 1080p; vẫn giữ HUD v2 và vị trí trạng thái để tránh HUD của FE.
 
 **2026-11-18:** Preset high mới là **1920×1080, 60 FPS, 6000 Kbps**, URP scale 1.15,
 MSAA 4×, bóng 4K và anime outlines. Xem [UI/VFX/chống trôi sân và rollout](BOM_PRESENTATION_UPGRADE_20261118.md).

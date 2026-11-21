@@ -20,7 +20,7 @@ if command -v glxinfo >/dev/null 2>&1; then
   fi
 fi
 if command -v ldconfig >/dev/null 2>&1; then
-  ldconfig -p 2>/dev/null | grep -E 'libnvidia-encode|libGLX_nvidia|libcuda' || true
+  ldconfig -p 2>/dev/null | grep -E 'libnvidia-encode|libGLX_nvidia|libcuda|libnvcuvid' || true
 fi
 if command -v pactl >/dev/null 2>&1; then
   pactl info || true
