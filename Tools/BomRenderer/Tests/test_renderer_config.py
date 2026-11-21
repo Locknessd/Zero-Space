@@ -41,7 +41,7 @@ class HostChecks(unittest.TestCase):
             "LIVEKIT_VIDEO_SIMULCAST=1\r\n"
         ).encode()
         env.write_bytes(original)
-        updater.update(env)
+        updater.update(env, "SOFTWARE")
         result = env.read_text()
         for line in ["BOM_RENDERER_TOKEN=fixture-secret-never-production", "XAUTHORITY=/custom/session.auth",
                      "DISPLAY=:77", "PULSE_SERVER=unix:/working/audio/native", "PULSE_SINK=working_sink",
@@ -53,14 +53,14 @@ class HostChecks(unittest.TestCase):
                      "LIVEKIT_GPU_I420=0", "LIVEKIT_PREFERRED_HW_ENCODER="]:
             self.assertIn(line, result)
         self.assertEqual(result.count("LIVEKIT_VIDEO_FPS="), 1)
-        self.assertEqual(next(self.root.glob("*.before-openh264-*")).read_bytes(), original)
+        self.assertEqual(next(self.root.glob("*.before-vm-encoder-*")).read_bytes(), original)
 
     def test_restoration_requests_software_and_removes_old_resolution_and_encoder(self):
         env = self.root / "renderer.env"
         env.write_text("LIVEKIT_VIDEO_WIDTH=2560\nLIVEKIT_VIDEO_HEIGHT=1440\n"
                        "LIVEKIT_VIDEO_BITRATE_KBPS=12000\nLIVEKIT_VIDEO_ENCODER=SOFTWARE\n"
                        "LIVEKIT_REQUIRE_HARDWARE=0\n")
-        updater.update(env)
+        updater.update(env, "SOFTWARE")
         result = env.read_text()
         for line in ["LIVEKIT_VIDEO_WIDTH=1920", "LIVEKIT_VIDEO_HEIGHT=1080",
                      "LIVEKIT_VIDEO_BITRATE_KBPS=4500", "LIVEKIT_VIDEO_ENCODER=SOFTWARE",
@@ -73,7 +73,7 @@ class HostChecks(unittest.TestCase):
         env = self.root / "renderer.env"
         env.write_text("LIVEKIT_VIDEO_ENCODER=NVENC\nLIVEKIT_REQUIRE_HARDWARE=1\n"
                        "LIVEKIT_REQUIRE_HARDWARE_RENDERING=0\n")
-        updater.update(env)
+        updater.update(env, "SOFTWARE")
         result = env.read_text()
         for line in ["LIVEKIT_VIDEO_ENCODER=SOFTWARE", "LIVEKIT_REQUIRE_HARDWARE=0",
                      "LIVEKIT_REQUIRE_HARDWARE_RENDERING=1"]:
@@ -82,7 +82,7 @@ class HostChecks(unittest.TestCase):
     def test_missing_env_does_not_create_credentials(self):
         env = self.root / "renderer.env"
         with self.assertRaises(ValueError):
-            updater.update(env)
+            updater.update(env, "SOFTWARE")
         self.assertFalse(env.exists())
 
     def test_loader_is_literal_and_supports_crlf_quotes_spaces(self):
@@ -108,7 +108,7 @@ class HostChecks(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertNotIn("fixture-private-value", result.stdout + result.stderr)
 
-    def test_start_loads_profile_and_preserves_gpu_audio_without_secret_logs(self):
+    def launch_mode_fixture(self, mode):
         for name in ["start.sh", "run-renderer.sh", "load-renderer-env.sh"]:
             shutil.copyfile(TOOLS / name, self.root / name)
         mocks = self.root / "mocks"
@@ -116,15 +116,19 @@ class HostChecks(unittest.TestCase):
         (mocks / "flock").write_text("#!/usr/bin/env bash\nexit 0\n")
         (mocks / "vglrun").write_text('#!/usr/bin/env bash\n[[ "$1" == -d && "$2" == egl0 ]] || exit 8\n'
                                       'shift 2\nexec "$@"\n')
+        strict = "1" if mode == "NVENC_REQUIRED" else "0"
         (self.root / "renderer.env").write_text((TOOLS / "renderer.env.example").read_text().replace(
-            "BOM_RENDERER_TOKEN=\n", "BOM_RENDERER_TOKEN=fixture-private-value\n"))
+            "BOM_RENDERER_TOKEN=\n", "BOM_RENDERER_TOKEN=fixture-private-value\n").replace(
+            "LIVEKIT_VIDEO_ENCODER=NVENC_REQUIRED", "LIVEKIT_VIDEO_ENCODER=" + mode).replace(
+            "LIVEKIT_REQUIRE_HARDWARE=1", "LIVEKIT_REQUIRE_HARDWARE=" + ("0" if strict == "1" else "1")))
         player = self.root / "BomRenderer.x86_64"
         player.write_text('#!/usr/bin/env bash\n'
                           '[[ "$LIVEKIT_VIDEO_FPS" == 60 && "$LIVEKIT_VIDEO_CODEC" == H264 && '
-                          '"$LIVEKIT_VIDEO_ENCODER" == SOFTWARE && "$LIVEKIT_VIDEO_BITRATE_KBPS" == 4500 && '
+                          '"$LIVEKIT_VIDEO_ENCODER" == ' + mode + ' && "$LIVEKIT_VIDEO_BITRATE_KBPS" == 4500 && '
                           '"$LIVEKIT_VIDEO_WIDTH" == 1920 && "$LIVEKIT_VIDEO_HEIGHT" == 1080 && '
                           '"$LIVEKIT_GPU_I420" == 0 && "$LIVEKIT_VIDEO_SIMULCAST" == 1 && '
-                          '"$LIVEKIT_REQUIRE_HARDWARE_RENDERING" == 1 && "$LIVEKIT_REQUIRE_HARDWARE" == 0 && '
+                          '"$LIVEKIT_REQUIRE_HARDWARE_RENDERING" == 1 && "$LIVEKIT_REQUIRE_HARDWARE" == ' + strict + ' && '
+                          '"$LIVEKIT_BOM_NVENC_REQUIRED" == ' + strict + ' && '
                           '"$BOM_RENDERER_QUALITY" == high ]] || exit 7\n'
                           '[[ "$DISPLAY" == :20 && "$PULSE_SINK" == bom_stream && "$SDL_IM_MODULE" == none ]] || exit 9\n'
                           'printf "FIXTURE_PLAYER_OK\\n"\n')
@@ -142,6 +146,15 @@ class HostChecks(unittest.TestCase):
                                      text=True, capture_output=True)
             self.assertNotEqual(refused.returncode, 0)
             self.assertNotIn("FIXTURE_PLAYER_OK", refused.stdout)
+
+    def test_software_launcher_preserves_gpu_audio_and_no_secret_logs(self):
+        self.launch_mode_fixture("SOFTWARE")
+
+    def test_required_launcher_enforces_native_guard_despite_legacy_config(self):
+        self.launch_mode_fixture("NVENC_REQUIRED")
+
+    def test_auto_launcher_clears_strict_guard_despite_legacy_config(self):
+        self.launch_mode_fixture("AUTO")
 
 
 if __name__ == "__main__":

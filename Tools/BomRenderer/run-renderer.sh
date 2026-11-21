@@ -22,11 +22,15 @@ export LIVEKIT_VIDEO_HEIGHT="${LIVEKIT_VIDEO_HEIGHT:-1080}"
 export LIVEKIT_VIDEO_FPS="${LIVEKIT_VIDEO_FPS:-60}"
 export LIVEKIT_VIDEO_BITRATE_KBPS="${LIVEKIT_VIDEO_BITRATE_KBPS:-4500}"
 export LIVEKIT_VIDEO_CODEC="${LIVEKIT_VIDEO_CODEC:-H264}"
-# Restore the software path even if an older host env still requests NVENC/GPU I420.
-export LIVEKIT_VIDEO_ENCODER=SOFTWARE
-export LIVEKIT_PREFERRED_HW_ENCODER=''
+# VM mode is explicit. Existing SOFTWARE remains a supported diagnostic/fallback mode.
+export LIVEKIT_VIDEO_ENCODER="${LIVEKIT_VIDEO_ENCODER:-NVENC_REQUIRED}"
+case "$LIVEKIT_VIDEO_ENCODER" in
+  NVENC_REQUIRED) export LIVEKIT_REQUIRE_HARDWARE=1 LIVEKIT_BOM_NVENC_REQUIRED=1 ;;
+  AUTO|SOFTWARE) export LIVEKIT_REQUIRE_HARDWARE=0 LIVEKIT_BOM_NVENC_REQUIRED=0 ;;
+  *) echo 'Set LIVEKIT_VIDEO_ENCODER=NVENC_REQUIRED, AUTO or SOFTWARE.' >&2; exit 1 ;;
+esac
+export LIVEKIT_PREFERRED_HW_ENCODER=nvenc
 export LIVEKIT_GPU_I420=0
-export LIVEKIT_REQUIRE_HARDWARE=0
 export LIVEKIT_REQUIRE_HARDWARE_RENDERING="${LIVEKIT_REQUIRE_HARDWARE_RENDERING:-1}"
 export BOM_HUD_BOTTOM_INSET="${BOM_HUD_BOTTOM_INSET:-128}"
 export LIVEKIT_AUDIO_ENABLED="${LIVEKIT_AUDIO_ENABLED:-1}"
@@ -78,6 +82,6 @@ if [[ "${BOM_RENDERER_USE_VIRTUALGL:-0}" == 1 ]]; then
     echo "Configure vglrun and BOM_RENDERER_VGL_DISPLAY after validating the actual NVIDIA GL/EGL display." >&2
     exit 1
   fi
-  exec vglrun -d "$BOM_RENDERER_VGL_DISPLAY" "${player[@]}" "$@"
+  exec vglrun -d "$BOM_RENDERER_VGL_DISPLAY" "${player[@]}" "$@" 2>>"$renderer_dir/logs/Native.log"
 fi
-exec "${player[@]}" "$@"
+exec "${player[@]}" "$@" 2>>"$renderer_dir/logs/Native.log"

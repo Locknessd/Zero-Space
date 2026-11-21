@@ -23,9 +23,11 @@ public sealed class BomRendererBuildSceneProcessor : IProcessSceneWithReport
                 fields.FindProperty("tokenEndpoint").stringValue = "https://bom.0space.ai/api/livekit/publisher-token";
                 fields.FindProperty("streamingPreset").enumValueIndex =
                     (int)LiveKitPublisher.StreamingPreset.FullHD1080p60;
+                fields.FindProperty("encoderMode").enumValueIndex =
+                    (int)LiveKitPublisher.VideoEncoderMode.NvencRequired;
                 fields.FindProperty("encoderBackend").intValue =
-                    (int)LiveKit.Proto.VideoEncoderBackend.EncoderBackendSoftware;
-                fields.FindProperty("requireHardwareEncoding").boolValue = false;
+                    (int)LiveKit.Proto.VideoEncoderBackend.EncoderBackendNvenc;
+                fields.FindProperty("requireHardwareEncoding").boolValue = true;
                 fields.FindProperty("enableSimulcast").boolValue = true;
                 fields.ApplyModifiedPropertiesWithoutUndo();
             }

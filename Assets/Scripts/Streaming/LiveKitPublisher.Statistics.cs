@@ -30,6 +30,7 @@ public sealed partial class LiveKitPublisher
     {
         if (!_videoPublished || _videoTrack == null) return;
         double now = Time.realtimeSinceStartupAsDouble;
+        MonitorNativeEncoderFailures(now);
         if (_pendingStatistics != null)
         {
             if (!_pendingStatistics.IsDone)
@@ -99,6 +100,14 @@ public sealed partial class LiveKitPublisher
                 " height=" + (outbound.HasFrameHeight ? outbound.FrameHeight.ToString() : "n/a") +
                 " powerEfficient=" + (outbound.HasPowerEfficientEncoder ?
                     outbound.PowerEfficientEncoder.ToString() : "n/a") +
+                " requestedMode=" + encoderMode + " selectedBackend=" + encoderBackend +
+                " targetFps=" + framesPerSecond + " framesEncoded=" + outbound.FramesEncoded +
+                " framesSent=" + outbound.FramesSent + " encodedInWindow=" + encoded +
+                " active=" + (outbound.HasActive ? outbound.Active.ToString() : "n/a") +
+                " qualityLimitation=" + (outbound.HasQualityLimitationReason ?
+                    outbound.QualityLimitationReason.ToString() : "n/a") +
+                " targetKbps=" + (outbound.HasTargetBitrate ? Number(outbound.TargetBitrate / 1000) : "n/a") +
+                " encoderDroppedFrames=n/a" + NetworkEvidence(statistics, id) +
                 " bytesSent=" + bytes);
             ValidateEncoderEvidence(implementation, mime, efficient, hasEncoded);
             _previousStatistics[id] = new PreviousVideoStatistics
@@ -111,6 +120,21 @@ public sealed partial class LiveKitPublisher
         }
         if (!found)
             Diagnostic("Stats.Unavailable", "SDK provided no outbound video stats; published FPS is unknown.", false);
+    }
+
+    private static string NetworkEvidence(RtcStats[] statistics, string outboundId)
+    {
+        foreach (var entry in statistics)
+        {
+            var remote = entry.RemoteInboundRtp;
+            var report = remote?.RemoteInbound;
+            if (report?.HasLocalId != true || report.LocalId != outboundId) continue;
+            return " packetsLost=" + (remote.Received?.HasPacketsLost == true ?
+                remote.Received.PacketsLost.ToString() : "n/a") +
+                " rttMs=" + (report.HasRoundTripTime ? Number(report.RoundTripTime * 1000) : "n/a") +
+                " fractionLost=" + (report.HasFractionLost ? Number(report.FractionLost) : "n/a");
+        }
+        return " packetsLost=n/a rttMs=n/a fractionLost=n/a";
     }
 
     private void ResetWebRtcStatistics()

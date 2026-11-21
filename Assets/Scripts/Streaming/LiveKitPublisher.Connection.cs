@@ -91,6 +91,7 @@ public sealed partial class LiveKitPublisher
 
     private async Task RunSessionAsync(Credentials credentials, CancellationToken cancellation, Action onPublished)
     {
+        PrepareEncoderBackend();
         Diagnostic("Room.Create", "Creating SDK Room.");
         var room = new Room();
         _room = room;

@@ -88,11 +88,16 @@ public static class BomUiV2StreamingValidation
             Environment.SetEnvironmentVariable("LIVEKIT_VIDEO_ENCODER", "NVENC");
             Environment.SetEnvironmentVariable("LIVEKIT_REQUIRE_HARDWARE", "1");
             Call(publisher, "ApplyStreamingProfile");
-            Require((bool)Get(publisher, "requireHardwareRendering") && !(bool)Get(publisher, "requireHardwareEncoding"),
-                "A stale NVENC setting escaped the software restoration profile.");
+            Require((bool)Get(publisher, "requireHardwareRendering") && (bool)Get(publisher, "requireHardwareEncoding"),
+                "Legacy explicit strict NVENC did not map to the required hardware policy.");
+            Call(publisher, "ValidateEncoderEvidence", "NVIDIA H264 Encoder", "video/H264", (bool?)true, true);
+            Require(Get(publisher, "_encoderRequirementFailure") == null, "Real NVIDIA evidence was rejected.");
             Call(publisher, "ValidateEncoderEvidence", "OpenH264", "video/H264", (bool?)false, true);
-            Require(Get(publisher, "_encoderRequirementFailure") == null && !(bool)Get(publisher, "_connectionLost"),
-                "OpenH264 was stopped by a stale hardware policy.");
+            Require(Get(publisher, "_encoderRequirementFailure") != null && (bool)Get(publisher, "_connectionLost"),
+                "NVENC_REQUIRED accepted actual CPU encoding.");
+            Environment.SetEnvironmentVariable("LIVEKIT_VIDEO_ENCODER", "SOFTWARE");
+            Environment.SetEnvironmentVariable("LIVEKIT_REQUIRE_HARDWARE", "0");
+            Call(publisher, "ApplyStreamingProfile");
             typeof(LiveKitPublisher).GetField("enableSimulcast", Private).SetValue(publisher, true);
             typeof(LiveKitPublisher).GetField("simulcastNativeReady", Private).SetValue(publisher, true);
             options = (TrackPublishOptions)Call(publisher, "CreatePublishOptions");

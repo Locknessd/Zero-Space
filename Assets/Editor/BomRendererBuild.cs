@@ -84,7 +84,8 @@ public static class BomRendererBuild
         foreach (string file in new[] { "run-renderer.sh", "renderer.env.example", "bom-renderer.service",
             "debug-linux-startup.sh", "observe-renderer.sh", "probe-publisher-token.py", "inspect-renderer-gpu.sh",
             "start.sh", "load-renderer-env.sh", "update-renderer-env.py", "bom-renderer.supervisor.conf",
-            "run-game.sh", "setup-vps.sh" })
+            "run-game.sh", "setup-vps.sh", "verify-vm-nvenc.sh", "verify-vm-drivers.py",
+            "capture-vm-metrics.sh", "stop-renderer.sh" })
             File.Copy(Path.Combine("Tools/BomRenderer", file), Path.Combine(output, file), true);
         string nativeHelpers = Path.Combine(output, "Native");
         Directory.CreateDirectory(nativeHelpers);

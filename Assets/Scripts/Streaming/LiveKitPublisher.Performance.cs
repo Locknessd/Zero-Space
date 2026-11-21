@@ -83,9 +83,7 @@ public sealed partial class LiveKitPublisher
             maxVideoFrameAgeMilliseconds = ReadInteger("LIVEKIT_MAX_FRAME_AGE_MS",
                 (int)maxVideoFrameAgeMilliseconds, 20, 250);
         }
-        // Restoration intentionally overrides stale Inspector/NVENC environment settings.
-        encoderBackend = VideoEncoderBackend.EncoderBackendSoftware;
-        requireHardwareEncoding = false;
+        ApplyEncoderConfiguration();
         codec = PublisherCodec.H264;
         double outputScale = Math.Min(1, Math.Min(1920.0 / videoResolution.x, 1080.0 / videoResolution.y));
         if (outputScale < 1)
@@ -112,7 +110,8 @@ public sealed partial class LiveKitPublisher
             IsSoftwareGraphics(SystemInfo.graphicsDeviceName, SystemInfo.graphicsDeviceVendor));
         Diagnostic("Profile", videoResolution + " captureFps=" + framesPerSecond + " renderTargetFps=" +
             Application.targetFrameRate + " vSync=" + QualitySettings.vSyncCount + " codec=" + codec +
-            " requestedEncoder=" + encoderBackend + " requireHardwareRendering=" + requireHardwareRendering +
+            " requestedMode=" + encoderMode + " requestedEncoder=" + encoderBackend +
+            " requireHardwareRendering=" + requireHardwareRendering +
             " requireHardwareEncoding=" + requireHardwareEncoding + " (actual encoder is verified by stats)");
         Diagnostic("Capture.Ring", "slots=" + readbackRingSize + " maxFrameAgeMs=" +
             maxVideoFrameAgeMilliseconds + " format=RGBA_NATIVE_I420_CONVERSION; historical asynchronous capture.");
