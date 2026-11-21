@@ -86,10 +86,6 @@ export CXX=$(command -v clang++-21 || command -v clang++)
 export BOM_FFI_BUILD_ROOT="$HOME/bom-livekit-ffi-vm-ubuntu2204-v2"
 unset CARGO_TARGET_DIR BOM_NATIVE_TARGET_DIR BOM_SOFTWARE_TARGET_DIR BOM_NATIVE_TOOLS_DIR
 bash ./setup-vps.sh --mode NVENC_REQUIRED --layers 3
-python3 Tools/BomRenderer/Native/verify-plugin-abi.py \
-  --plugin BomRenderer_Data/Plugins/liblivekit_ffi.so --max-glibc 2.35
-python3 Tools/BomRenderer/Native/verify-nvenc-plugin.py \
-  --plugin BomRenderer_Data/Plugins/liblivekit_ffi.so --sessions 3
 if test -f "$backup/renderer.env.sha256"; then sha256sum -c "$backup/renderer.env.sha256"; fi
 printf 'Native verification finished. Tools backup: %s\nUnity was NOT started.\n' "$backup"
 BOM_NVENC_DEPLOY
@@ -140,7 +136,9 @@ After locking and confirming no running renderer, setup saves the old plugin/met
 under `BomRenderer_Data/Plugins/bom-native-before-<UTC>.<unique>/` before hardware/build checks.
 Verification failure leaves the installed plugin untouched and retains this backup.
 New plugin/metadata are staged only after all checks; any shell-detected failure during
-replacement triggers restoration of the prior plugin/metadata. SIGKILL, disk loss or
+replacement triggers restoration of the prior plugin/metadata. ABI/eager-load and session
+checks also run at the installed path before committing, to catch different $ORIGIN
+dependency resolution; failure there also restores the old plugin. SIGKILL, disk loss or
 permission failure can prevent automatic recovery; the backup remains for manual recovery.
 
 For manual rollback, stop the VM supervisor/renderer, use the exact printed backup path,

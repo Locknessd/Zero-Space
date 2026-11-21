@@ -3,7 +3,7 @@
 Local environment: Windows, Python 3.10.11 embedded runtime, GNU Bash toolchain.
 User VM: Ubuntu 22.04.5/glibc 2.35/Python 3.10.12/RTX 5060 Ti — not accessed.
 
-Local PASS: 31 tests, 15 Bash syntax checks, 20 Python compile checks, idempotent
+Local PASS: 32 tests, 15 Bash syntax checks, 20 Python compile checks, idempotent
 patching of exact pinned Git source, and 122 protected Unity source files unchanged.
 Installer tests use synthetic tools/libraries, including deliberate session/ABI failures
 and an error after plugin replacement to verify automatic rollback. These are not Linux/GPU tests.

@@ -16,7 +16,7 @@ def posix(path):
 
 
 class NativeInstallTransaction(unittest.TestCase):
-    def run_fixture(self, probe_fail=False, metadata_fail=False, abi_fail=False):
+    def run_fixture(self, probe_fail=False, metadata_fail=False, abi_fail=False, installed_probe_fail=False):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             native = root / "Tools/BomRenderer/Native"
@@ -61,6 +61,10 @@ if [[ "$1" == *verify-plugin-abi.py && "$BOM_TEST_ABI_FAIL" == 1 ]]; then exit 8
 if [[ "$1" == *verify-nvenc-plugin.py ]]; then
   [[ "$*" != *--allow-unavailable* && "$*" == *'--sessions 3'* ]] || exit 83
   [[ "$BOM_TEST_PROBE_FAIL" != 1 ]] || exit 84
+  if [[ "$BOM_TEST_INSTALLED_PROBE_FAIL" == 1 ]]; then
+    [[ ! -f "$BOM_FFI_BUILD_ROOT/probe-done" ]] || exit 87
+    touch "$BOM_FFI_BUILD_ROOT/probe-done"
+  fi
 fi
 exit 0
 '''
@@ -82,6 +86,7 @@ exec "$BOM_TEST_REAL_MV" "$@"
                                CUDA_HOME=posix(cuda), BOM_TEST_CUDA=posix(cuda), BOM_NATIVE_BUILD_MODE="SOFTWARE",
                                BOM_TEST_PROBE_FAIL="1" if probe_fail else "0",
                                BOM_TEST_ABI_FAIL="1" if abi_fail else "0",
+                               BOM_TEST_INSTALLED_PROBE_FAIL="1" if installed_probe_fail else "0",
                                BOM_TEST_METADATA_FAIL="1" if metadata_fail else "0",
                                BOM_TEST_REAL_MV=posix(Path(real_mv)),
                                PATH=str(mocks) + os.pathsep + environment["PATH"])
@@ -94,7 +99,7 @@ exec "$BOM_TEST_REAL_MV" "$@"
             backups = list(plugin.parent.glob("bom-native-before-*/liblivekit_ffi.so"))
             self.assertEqual(len(backups), 1)
             self.assertEqual(backups[0].read_bytes(), b"original-plugin")
-            if probe_fail or metadata_fail or abi_fail:
+            if probe_fail or metadata_fail or abi_fail or installed_probe_fail:
                 self.assertNotEqual(result.returncode, 0)
                 self.assertEqual(plugin.read_bytes(), b"original-plugin")
                 self.assertEqual(old_manifest.read_bytes(), b"original-manifest")
@@ -116,6 +121,9 @@ exec "$BOM_TEST_REAL_MV" "$@"
 
     def test_metadata_rename_failure_rolls_back_already_replaced_plugin(self):
         self.assertIn("Previous plugin restored", self.run_fixture(metadata_fail=True))
+
+    def test_installed_path_verification_failure_rolls_back_plugin_and_metadata(self):
+        self.assertIn("Previous plugin restored", self.run_fixture(installed_probe_fail=True))
 
 
 if __name__ == "__main__":

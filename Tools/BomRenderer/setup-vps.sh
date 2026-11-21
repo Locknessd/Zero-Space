@@ -128,6 +128,11 @@ build_temporary=''
 mv -f -- "$abi_temporary" "${plugin%.so}.abi.json"
 abi_temporary=''
 cmp -s -- "$built" "$plugin"
+# Validate again at the installed path: $ORIGIN dependency resolution may differ from the build directory.
+python3 "$tools_dir/verify-plugin-abi.py" --plugin "$plugin" --max-glibc "$BOM_NATIVE_HOST_GLIBC"
+installed_probe_args=(--plugin "$plugin" --sessions "$layers")
+if [[ "$mode" != NVENC_REQUIRED ]]; then installed_probe_args+=(--allow-unavailable); fi
+python3 "$tools_dir/verify-nvenc-plugin.py" "${installed_probe_args[@]}"
 install_started=0
 printf 'VM native library installed; mode=%s layers=%s. Previous plugin: %s\n' "$mode" "$layers" "$backup"
 sha256sum "$plugin"
