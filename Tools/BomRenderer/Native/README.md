@@ -12,7 +12,8 @@ Do not start NVENC_REQUIRED with a stock or older custom FFI.
 
 ## Reproducible Linux build
 
-Ubuntu 24.04 x86_64; Git, Python 3.11+, rustup/Rust 1.97.1 from upstream
+Ubuntu 22.04/glibc 2.35 or 24.04/glibc 2.39 x86_64, conditional on real host,
+dependency compilation and final plugin ABI/loading checks. Git, Python 3.10+, Rust 1.97.1 from upstream
 `rust-toolchain.toml`, Clang/Clang++ 21, CMake, pkg-config, protoc, binutils,
 GLib and JPEG development packages. NVENC additionally needs the CUDA Toolkit
 headers under `CUDA_HOME/include/cuda.h`, libcuda and libnvidia-encode from the
@@ -20,13 +21,13 @@ VM's working NVIDIA driver. Do not install a driver as a side effect of this wor
 
 ```bash
 export PATH="$HOME/.cargo/bin:$PATH"
-export CC=clang-21 CXX=clang++-21 CUDA_HOME=/usr/local/cuda
+export CC=clang-21 CXX=clang++-21 CUDA_HOME=/usr/local/cuda-12.8
 export BOM_NATIVE_BUILD_MODE=NVENC
 bash ./build-linux-ffi.sh
 ```
 
-Default checkout: `$HOME/bom-livekit-ffi-vm-20261121`.
-Output: `target/bom-vm-nvenc-v1/release/liblivekit_ffi.so` in that checkout.
+Default checkout: `$HOME/bom-livekit-ffi-vm-ubuntu2204-v2`.
+Output on Ubuntu 22.04: `target/bom-vm-v2/nvenc-glibc2.35/release/liblivekit_ffi.so`.
 `BOM_NATIVE_BUILD_MODE=SOFTWARE` uses a distinct target directory and deliberately
 omits NVIDIA compilation. It preserves the upstream OpenH264 diagnostic path.
 Both modes use `cargo --locked`, recursive submodules, the same pinned commit,
@@ -53,5 +54,9 @@ This is not zero-copy. CPU work remains. Upstream NVIDIA selects its first CUDA 
 there is no RTX model, UUID or driver-version lock. Validate selection on multi-GPU VMs.
 Three actual active layers and their FPS remain VM acceptance tests, even if three probe sessions open.
 
-`setup-vps.sh` stops on strict preflight failure, backs up and atomically replaces the
-plugin only after build/ABI/session verification. It never starts Unity or changes drivers/APT.
+`setup-vps.sh` verifies the matching tool manifest, backs up before hardware/build checks,
+and replaces the plugin only after build/ABI/session verification. Verification failure leaves
+the original installed; replacement errors trigger rollback to the backup.
+It never changes renderer.env, starts Unity or changes drivers/APT. Mode/layers select build/probes only.
+Read `NVENC-UBUNTU2204-DEPLOY.md` for the current native-only replacement procedure.
+Do not regenerate a tool manifest on the VM to hide a mixed-version deployment.

@@ -2,10 +2,10 @@
 """Independent SDK capability/session probe; not proof of published hardware frames."""
 import argparse
 import ctypes
-import hashlib
 import json
 from pathlib import Path
 import sys
+from bom_native_common import digest
 
 
 def probe(path, count):
@@ -30,9 +30,7 @@ def probe(path, count):
     failures.restype = ctypes.c_uint64
     flags = capability()
     opened = sessions(count) if count else None
-    with path.open("rb") as stream:
-        digest = hashlib.file_digest(stream, "sha256").hexdigest()
-    return {"plugin": str(path), "sha256": digest, "policyAbi": policy(),
+    return {"plugin": str(path), "sha256": digest(path), "policyAbi": policy(),
             "nvencCompiled": bool(flags & 1), "sdkNvencSessionAvailable": bool(flags & 2),
             "sessionsRequested": count, "simultaneousH264CapableSessionsOpened": opened,
             "nativeInitFailures": failures(), "activeWebRtcEncoderVerified": False,

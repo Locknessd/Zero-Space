@@ -27,16 +27,16 @@ class VmSetupGuards(unittest.TestCase):
             config = root / "renderer.env"
             config.write_text("BOM_RENDERER_TOKEN=synthetic-private-fixture\n")
             shutil.copyfile(TOOLS / "setup-vps.sh", root / "setup-vps.sh")
-            (root / "update-renderer-env.py").write_text("not called")
+            (root / "verify-build-host.py").write_text("not called")
             (root / "verify-vm-nvenc.sh").write_text("#!/usr/bin/env bash\necho PREFLIGHT_FAILED\nexit 1\n")
             for file in ["patch-encoder.py", "verify-simulcast-plugin.py", "verify-nvenc-plugin.py",
-                         "bom_nvenc_probe.inc"]:
+                         "bom_nvenc_probe.inc", "verify-tools-bundle.py", "build-profile.sh", "verify-plugin-abi.py"]:
                 (native / file).write_text("not called")
             (native / "build-linux-ffi.sh").write_text("#!/usr/bin/env bash\necho WRONG_BUILD_CALLED\nexit 9\n")
             mocks = root / "mocks"
             mocks.mkdir()
             for name in ["git", "cargo", "clang-21", "clang++-21", "cmake", "pkg-config", "protoc",
-                         "nm", "python3", "install", "cmp"]:
+                         "nm", "python3", "install", "cmp", "readelf", "ldd", "getconf", "sha256sum"]:
                 file = mocks / name
                 file.write_text("#!/usr/bin/env bash\nexit 0\n")
                 file.chmod(0o755)
@@ -53,6 +53,10 @@ class VmSetupGuards(unittest.TestCase):
             self.assertEqual(config.read_text(), "BOM_RENDERER_TOKEN=synthetic-private-fixture\n")
             self.assertNotIn("WRONG_BUILD_CALLED", result.stdout + result.stderr)
             self.assertNotIn("synthetic-private-fixture", result.stdout + result.stderr)
+            if lock_available:
+                backups = list(plugin.parent.glob("bom-native-before-*/liblivekit_ffi.so"))
+                self.assertEqual(len(backups), 1)
+                self.assertEqual(backups[0].read_bytes(), plugin.read_bytes())
             return result.stdout + result.stderr
 
     def test_required_preflight_failure_leaves_plugin_and_private_config_untouched(self):

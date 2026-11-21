@@ -2,31 +2,28 @@
 # Run on a Linux x86_64 BUILD host. Does not replace any running renderer's library.
 set -euo pipefail
 helper_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-build_mode="${BOM_NATIVE_BUILD_MODE:-NVENC}"
-[[ "$build_mode" == NVENC || "$build_mode" == SOFTWARE ]] || { echo 'BOM_NATIVE_BUILD_MODE=NVENC or SOFTWARE'; exit 1; }
-build_root="${BOM_FFI_BUILD_ROOT:-$HOME/bom-livekit-ffi-vm-20261121}"
-for tool in git python3 cargo "${CC:-clang}" "${CXX:-clang++}" pkg-config cmake protoc; do
+build_root="${BOM_FFI_BUILD_ROOT:-$HOME/bom-livekit-ffi-vm-ubuntu2204-v2}"
+export CC="${CC:-clang-21}" CXX="${CXX:-clang++-21}"
+for tool in git python3 cargo "$CC" "$CXX" pkg-config cmake protoc getconf nm readelf ldd; do
   command -v "$tool" >/dev/null || { printf 'Missing build tool: %s\n' "$tool" >&2; exit 1; }
 done
 [[ "$(uname -s)" == Linux && "$(uname -m)" == x86_64 ]] || { echo 'Requires Linux x86_64.' >&2; exit 1; }
+python3 "$helper_dir/verify-tools-bundle.py"
+source "$helper_dir/build-profile.sh"
+bom_native_profile "$build_root"
+python3 "$helper_dir/../verify-build-host.py"
 if [[ ! -d "$build_root/.git" ]]; then
   git -c filter.lfs.process= -c filter.lfs.smudge= -c filter.lfs.required=false \
     clone --depth 1 --branch livekit-ffi/v0.13.2 https://github.com/livekit/rust-sdks.git "$build_root"
 fi
-[[ "$(git -C "$build_root" rev-parse HEAD)" == "7f3ddc08bda60e318d4acdd1625b0723ac6c009f" ]] || exit 1
+[[ "$(git -C "$build_root" rev-parse HEAD)" == "7f3ddc08bda60e318d4acdd1625b0723ac6c009f" ]] || {
+  echo 'Wrong LiveKit source revision; no build/install performed.' >&2
+  exit 1
+}
 git -C "$build_root" submodule update --init --recursive
-if [[ "$build_mode" == NVENC ]]; then
-  export CUDA_HOME="${CUDA_HOME:-/usr/local/cuda}"
-  [[ -f "$CUDA_HOME/include/cuda.h" ]] || { echo 'Set CUDA_HOME to a CUDA Toolkit containing include/cuda.h.' >&2; exit 1; }
-else
-  export CUDA_HOME="$build_root/.bom-software-no-cuda"
-  [[ ! -f "$CUDA_HOME/include/cuda.h" ]] || exit 1
-fi
-export CARGO_TARGET_DIR="${BOM_NATIVE_TARGET_DIR:-$build_root/target/bom-vm-${build_mode,,}-v1}"
+python3 "$helper_dir/../verify-build-host.py" --build --mode "$BOM_NATIVE_BUILD_MODE" --source "$build_root"
 python3 "$helper_dir/prepare-native.py" "$build_root"
 cd "$build_root"
-export CC="${CC:-clang}"
-export CXX="${CXX:-clang++}"
 cargo test --locked --release -p livekit-ffi bom_simulcast::tests --lib
 cargo build --locked --release -p livekit-ffi
 plugin="$CARGO_TARGET_DIR/release/liblivekit_ffi.so"
@@ -39,8 +36,10 @@ for symbol in livekit_ffi_initialize livekit_ffi_request livekit_ffi_drop_handle
   nm -D "$plugin" | grep " $symbol$"
 done
 sha256sum "$plugin"
+python3 "$helper_dir/verify-plugin-abi.py" --plugin "$plugin" \
+  --max-glibc "$BOM_NATIVE_HOST_GLIBC" --report "${plugin%.so}.abi.json"
 python3 "$helper_dir/verify-simulcast-plugin.py" --plugin "$plugin"
-if [[ "$build_mode" == NVENC ]]; then
+if [[ "$BOM_NATIVE_BUILD_MODE" == NVENC ]]; then
   python3 "$helper_dir/verify-nvenc-plugin.py" --plugin "$plugin" --compiled-only
 else
   python3 "$helper_dir/verify-nvenc-plugin.py" --plugin "$plugin" --compiled-only --allow-unavailable

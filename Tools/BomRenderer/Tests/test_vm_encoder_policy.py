@@ -5,9 +5,11 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+import sys
 from unittest import mock
 
 TOOLS = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(TOOLS / "Native"))
 
 
 def module(path, name):

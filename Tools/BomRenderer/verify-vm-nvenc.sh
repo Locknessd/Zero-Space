@@ -13,12 +13,8 @@ while (( $# )); do
 done
 [[ "$sessions" == 1 || "$sessions" == 3 ]] || exit 2
 [[ "$(uname -s)" == Linux && "$(uname -m)" == x86_64 ]] || { echo 'Requires Linux x86_64 VM.' >&2; exit 1; }
-source /etc/os-release
-printf '[VM preflight] os=%s architecture=%s utc=%s\n' "$PRETTY_NAME" "$(uname -m)" "$(date -u +%FT%TZ)"
-[[ "$ID" == ubuntu && "$VERSION_ID" == 24.04 ]] || {
-  echo 'This build workflow targets Ubuntu 24.04. Validate dependencies before using another OS.' >&2
-  exit 1
-}
+printf '[VM preflight] architecture=%s utc=%s\n' "$(uname -m)" "$(date -u +%FT%TZ)"
+python3 "$helper_dir/verify-build-host.py"
 for tool in nvidia-smi python3 ffmpeg; do
   command -v "$tool" >/dev/null || { printf 'Missing VM prerequisite: %s\n' "$tool" >&2; exit 1; }
 done
@@ -36,5 +32,6 @@ if [[ -n "$plugin" ]]; then
   else
     native_dir="${BOM_NATIVE_TOOLS_DIR:-$helper_dir/Tools/BomRenderer/Native}"
   fi
+  python3 "$native_dir/verify-plugin-abi.py" --plugin "$plugin"
   python3 "$native_dir/verify-nvenc-plugin.py" --plugin "$plugin" --sessions "$sessions"
 fi

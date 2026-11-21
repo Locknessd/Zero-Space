@@ -2,7 +2,9 @@
 
 Date: 2026-11-21. Hardware/FE acceptance: **PENDING**.
 This migration does not change or deploy to the existing Docker production instance.
-Use a separate Ubuntu 24.04 x86_64 VM and preserve the saved OpenH264 release.
+Ubuntu 22.04/glibc 2.35 and 24.04/glibc 2.39 require actual host/dependency/plugin ABI checks.
+For the existing Ubuntu 22.04 VM, use [the native-only replacement guide](NVENC-UBUNTU2204-DEPLOY.md).
+It preserves renderer.env and the existing Unity build. Preserve the saved OpenH264 release.
 
 ## Artifacts and compatibility
 
@@ -37,7 +39,7 @@ remain graphical and persistent. Bundle the matching native tools/docs with each
 
 Do not reinstall NVIDIA drivers based only on an encode failure. First verify the
 host VM exposes a working GPU, graphics display and encoder sessions.
-Prepare build tools in the VM image: Git, Python 3.11+, rustup, Clang/Clang++ 21,
+Prepare build tools in the VM image: Git, Python 3.10+, rustup, Clang/Clang++ 21,
 CMake, pkg-config, protoc, binutils, util-linux/flock, GLib/JPEG development libraries,
 FFmpeg with h264_nvenc, and optionally sysstat for pidstat. Typical Ubuntu packages
 are `build-essential git python3 cmake pkg-config protobuf-compiler libglib2.0-dev
@@ -121,11 +123,11 @@ nm -D BomRenderer_Data/Plugins/liblivekit_ffi.so | grep -E 'livekit_bom_|livekit
 sha256sum BomRenderer_Data/Plugins/liblivekit_ffi.so
 ```
 
-Setup uses a separate `$HOME/bom-livekit-ffi-vm-20261121` checkout, recursive
+Setup uses a separate `$HOME/bom-livekit-ffi-vm-ubuntu2204-v2` checkout, recursive
 submodules, pinned commit/Cargo.lock, and a separate release target. It records build
 provenance beside the built library, verifies exports, checks real temporary H264
-sessions, backs up the installed plugin, and replaces it atomically. Env updates
-are backed up too. The new build manifest is also copied beside the installed plugin.
+sessions, backs up the installed plugin, and replaces it atomically. It does not update renderer.env;
+mode/layers options control build/probes only. The build and ABI manifests are copied beside the plugin.
 It neither joins LiveKit nor starts Unity. Do not overwrite backups.
 Concurrent session probes do not initialize/encode resolution-specific video.
 If building fails, do not start the bootstrap Player or copy an arbitrary old library.
