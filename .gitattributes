@@ -9,5 +9,10 @@
 /Tools/BomRenderer/native-tools.manifest.json text eol=lf
 /Tools/BomRenderer/*.example text eol=lf
 /Tools/BomRenderer/*.service text eol=lf
+/Tools/BomRenderer/Deployment/*.py text eol=lf
+/Deployment/**/*.py text eol=lf
+/Deployment/**/*.sh text eol=lf
+/Deployment/*.sh text eol=lf
+/Deployment/*.ps1 text eol=crlf
 *.psd filter=lfs diff=lfs merge=lfs -text
 Assets/CombatExpansion/Animations/GreatSword_Ambush_Retreat.anim filter=lfs diff=lfs merge=lfs -text

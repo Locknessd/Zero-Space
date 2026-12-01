@@ -14,6 +14,11 @@ bom_load_renderer_env() {
       return 1
     fi
     key="${BASH_REMATCH[2]}"
+    case "$key" in
+      BASH_ENV|ENV|LD_PRELOAD|PYTHONPATH|PYTHONHOME|SHELLOPTS)
+        printf 'Unsafe process-control key at line %s; value omitted.\n' "$number" >&2
+        return 1 ;;
+    esac
     value="${BASH_REMATCH[3]}"
     value="${value#"${value%%[![:space:]]*}"}"
     value="${value%"${value##*[![:space:]]}"}"

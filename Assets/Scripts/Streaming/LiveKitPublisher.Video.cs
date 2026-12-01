@@ -41,6 +41,8 @@ public sealed partial class LiveKitPublisher
         Diagnostic("Video.Source", "renderTextureCreated=" + _outputTexture.IsCreated() +
             " format=" + _outputTexture.graphicsFormat);
         _videoSource = new LiveKitFrameSource(_outputTexture, readbackRingSize);
+        _captureSourceEpoch++;
+        ResetPerformanceWindow();
         Diagnostic("Video.Conversion", "frameFormat=" + _videoSource.FrameFormat +
             " readbackBytesPerFrame=" + _videoSource.ReadbackBytes + "; GPU-to-CPU transfer remains.");
         Diagnostic("Video.TrackCreate", "Creating LocalVideoTrack from installed TextureVideoSource API.");

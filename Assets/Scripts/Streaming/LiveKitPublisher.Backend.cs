@@ -78,6 +78,7 @@ public sealed partial class LiveKitPublisher
         _nativeFailureBaseline = ReadNativeEncoderFailures();
         _nextNativeEncoderCheck = Time.realtimeSinceStartupAsDouble + 1;
         Diagnostic("Encoder.Selected", "mode=" + encoderMode + " selected=" + encoderBackend +
+            " selectedBackend=" + encoderBackend +
             " nvencCompiled=" + (probed ? ((capability & 1) != 0).ToString() : "not-probed") +
             " sdkSessionAvailable=" + (probed ? ((capability & 2) != 0).ToString() : "not-probed") +
             " nativePolicy=" + policy + "; active hardware encoding remains unverified until encoded-frame stats.");

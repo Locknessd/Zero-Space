@@ -20,7 +20,7 @@ export BOM_ADAPTIVE_RENDER_SCALE="${BOM_ADAPTIVE_RENDER_SCALE:-1}"
 export LIVEKIT_VIDEO_WIDTH="${LIVEKIT_VIDEO_WIDTH:-1920}"
 export LIVEKIT_VIDEO_HEIGHT="${LIVEKIT_VIDEO_HEIGHT:-1080}"
 export LIVEKIT_VIDEO_FPS="${LIVEKIT_VIDEO_FPS:-60}"
-export LIVEKIT_VIDEO_BITRATE_KBPS="${LIVEKIT_VIDEO_BITRATE_KBPS:-4500}"
+export LIVEKIT_VIDEO_BITRATE_KBPS="${LIVEKIT_VIDEO_BITRATE_KBPS:-6500}"
 export LIVEKIT_VIDEO_CODEC="${LIVEKIT_VIDEO_CODEC:-H264}"
 # VM mode is explicit. Existing SOFTWARE remains a supported diagnostic/fallback mode.
 export LIVEKIT_VIDEO_ENCODER="${LIVEKIT_VIDEO_ENCODER:-NVENC_REQUIRED}"
@@ -40,6 +40,9 @@ export LIVEKIT_MAX_RECONNECT_ATTEMPTS="${LIVEKIT_MAX_RECONNECT_ATTEMPTS:-0}"
 export LIVEKIT_MAX_RECONNECT_DELAY_SECONDS="${LIVEKIT_MAX_RECONNECT_DELAY_SECONDS:-15}"
 # Explicit 0 remains available for rollback; default publication has all three layers.
 export LIVEKIT_VIDEO_SIMULCAST="${LIVEKIT_VIDEO_SIMULCAST:-1}"
+export LIVEKIT_VIDEO_LOW_HEIGHT="${LIVEKIT_VIDEO_LOW_HEIGHT:-480}"
+export LIVEKIT_VIDEO_MEDIUM_BITRATE_KBPS="${LIVEKIT_VIDEO_MEDIUM_BITRATE_KBPS:-2500}"
+export LIVEKIT_VIDEO_LOW_BITRATE_KBPS="${LIVEKIT_VIDEO_LOW_BITRATE_KBPS:-1000}"
 if [[ -z "${BOM_RENDERER_TOKEN:-}" ]]; then unset BOM_RENDERER_TOKEN; fi
 if [[ -z "${RENDERER_TOKEN:-}" ]]; then unset RENDERER_TOKEN; fi
 if [[ -z "${BOM_RENDERER_TOKEN:-${RENDERER_TOKEN:-}}" && ! -f "$renderer_dir/BomRenderer.local.json" ]]; then
@@ -64,9 +67,19 @@ if ! command -v flock >/dev/null 2>&1; then
   echo "Install util-linux (flock) to enforce a single renderer instance." >&2
   exit 1
 fi
-exec 9>"$renderer_dir/renderer.lock"
+exec 8>"$renderer_dir/.bom-renderer.lock"
+if ! flock -n 8; then
+  echo "Another process already owns this renderer installation." >&2
+  exit 1
+fi
+python3 "$renderer_dir/Tools/BomRenderer/Deployment/deploy_cli.py" preflight --root "$renderer_dir"
+if [[ -n "${BOM_RENDERER_ID:-}" ]]; then
+  [[ "$BOM_RENDERER_ID" =~ ^[A-Za-z0-9_-]{1,32}$ ]] || { echo "Invalid BOM_RENDERER_ID." >&2; exit 1; }
+  export BOM_RENDERER_GLOBAL_LOCK="/run/lock/bom-arena-renderer-${BOM_RENDERER_ID}.lock"
+fi
+exec 9>"${BOM_RENDERER_GLOBAL_LOCK:-/run/lock/bom-arena-renderer.lock}"
 if ! flock -n 9; then
-  echo "Another renderer already owns this build directory." >&2
+  echo "Another renderer already owns the publisher lock." >&2
   exit 1
 fi
 mkdir -p "$renderer_dir/logs"

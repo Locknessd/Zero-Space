@@ -2,7 +2,7 @@
 # Run on a Linux x86_64 BUILD host. Does not replace any running renderer's library.
 set -euo pipefail
 helper_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-build_root="${BOM_FFI_BUILD_ROOT:-$HOME/bom-livekit-ffi-vm-ubuntu2204-v2}"
+build_root="${BOM_FFI_BUILD_ROOT:-$HOME/bom-livekit-ffi-simulcast480-v2}"
 export CC="${CC:-clang-21}" CXX="${CXX:-clang++-21}"
 for tool in git python3 cargo "$CC" "$CXX" pkg-config cmake protoc getconf nm readelf ldd; do
   command -v "$tool" >/dev/null || { printf 'Missing build tool: %s\n' "$tool" >&2; exit 1; }
@@ -12,23 +12,19 @@ python3 "$helper_dir/verify-tools-bundle.py"
 source "$helper_dir/build-profile.sh"
 bom_native_profile "$build_root"
 python3 "$helper_dir/../verify-build-host.py"
-if [[ ! -d "$build_root/.git" ]]; then
-  git -c filter.lfs.process= -c filter.lfs.smudge= -c filter.lfs.required=false \
-    clone --depth 1 --branch livekit-ffi/v0.13.2 https://github.com/livekit/rust-sdks.git "$build_root"
-fi
-[[ "$(git -C "$build_root" rev-parse HEAD)" == "7f3ddc08bda60e318d4acdd1625b0723ac6c009f" ]] || {
-  echo 'Wrong LiveKit source revision; no build/install performed.' >&2
-  exit 1
-}
-git -C "$build_root" submodule update --init --recursive
+python3 "$helper_dir/materialize-source.py" "$build_root"
 python3 "$helper_dir/../verify-build-host.py" --build --mode "$BOM_NATIVE_BUILD_MODE" --source "$build_root"
 python3 "$helper_dir/prepare-native.py" "$build_root"
 cd "$build_root"
 cargo test --locked --release -p livekit-ffi bom_simulcast::tests --lib
+cargo test --locked --release -p livekit-ffi bom_pipeline::tests --lib
 cargo build --locked --release -p livekit-ffi
 plugin="$CARGO_TARGET_DIR/release/liblivekit_ffi.so"
 test -f "$plugin"
-nm -D "$plugin" | grep ' livekit_bom_simulcast_v1$'
+nm -D "$plugin" | grep ' livekit_bom_simulcast_v2$'
+nm -D "$plugin" | grep ' livekit_bom_pipeline_metrics_v1$'
+nm -D "$plugin" | grep ' livekit_bom_pipeline_counter_v1$'
+nm -D "$plugin" | grep ' livekit_bom_simulcast_480_contract_v1$'
 for symbol in livekit_bom_nvenc_v1 livekit_bom_encoder_policy_v1 livekit_bom_nvenc_sessions_v1 livekit_bom_nvenc_failures_v1; do
   nm -D "$plugin" | grep " $symbol$"
 done

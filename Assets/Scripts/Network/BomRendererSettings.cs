@@ -20,6 +20,8 @@ public static class BomRendererSettings
     public static string SocketUrl { get; private set; }
     public static string RendererToken { get; private set; }
     public static string TokenEndpoint { get; private set; }
+    public static string RendererId { get; private set; }
+    public static string PublisherIdentity => BomRendererSession.PublisherIdentity(RendererId);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void Load()
@@ -48,6 +50,9 @@ public static class BomRendererSettings
         RendererToken = Environment.GetEnvironmentVariable("BOM_RENDERER_TOKEN") ??
             Environment.GetEnvironmentVariable("RENDERER_TOKEN") ?? settings.rendererToken;
         TokenEndpoint = Environment.GetEnvironmentVariable("LIVEKIT_TOKEN_ENDPOINT") ?? settings.tokenEndpoint;
+        RendererId = Environment.GetEnvironmentVariable("BOM_RENDERER_ID") ?? "";
+        if (!BomRendererSession.ValidId(RendererId))
+            Debug.LogError("[BOM] Invalid BOM_RENDERER_ID; use 1-32 ASCII letters, digits, _ or -.");
     }
 }
 

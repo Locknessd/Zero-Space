@@ -12,7 +12,9 @@ from bom_native_common import digest, host_glibc, version
 
 EXPORTS = ["livekit_ffi_initialize", "livekit_ffi_request", "livekit_ffi_drop_handle",
            "livekit_bom_simulcast_v1", "livekit_bom_nvenc_v1", "livekit_bom_encoder_policy_v1",
-           "livekit_bom_nvenc_sessions_v1", "livekit_bom_nvenc_failures_v1"]
+           "livekit_bom_nvenc_sessions_v1", "livekit_bom_nvenc_failures_v1", "livekit_bom_simulcast_v2",
+           "livekit_bom_pipeline_metrics_v1", "livekit_bom_pipeline_counter_v1"]
+EXPORTS.append("livekit_bom_simulcast_480_contract_v1")
 
 
 def evaluate_requirements(text, actual_glibc, maximum=None):

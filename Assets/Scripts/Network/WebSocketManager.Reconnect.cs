@@ -65,7 +65,8 @@ public partial class WebSocketManager
     {
         var socket = _ws;
         _ws = null;
-        _bomPrimary = false;
+        _bomSubscribedSocket = null;
+        System.Threading.Interlocked.Exchange(ref _bomConnectionReset, 1);
         _bomSignals.Clear();
         if (socket == null) return;
         await CloseBomSocketAsync(() => socket.DisconnectAsync(), () => socket.Dispose());

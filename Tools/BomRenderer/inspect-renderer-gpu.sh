@@ -5,6 +5,14 @@ source "$build_dir/load-renderer-env.sh"
 bom_load_renderer_env "${BOM_RENDERER_ENV:-$build_dir/renderer.env}" || exit 1
 printf 'UTC: %s\n' "$(date -u +%FT%TZ)"
 printf 'NVIDIA_DRIVER_CAPABILITIES=%s\n' "${NVIDIA_DRIVER_CAPABILITIES:-unset}"
+printf 'DISPLAY=%s (read-only checks; no mode/GPU selection changes)\n' "${DISPLAY:-unset}"
+if command -v xrandr >/dev/null 2>&1; then
+  xrandr --current || true
+elif command -v xdpyinfo >/dev/null 2>&1; then
+  xdpyinfo | grep -E 'dimensions:|vendor string:|version number:' || true
+else
+  echo 'X11 dimensions/refresh unavailable: install diagnostic utilities separately if needed.'
+fi
 if command -v nvidia-smi >/dev/null 2>&1; then
   nvidia-smi --query-gpu=name,driver_version,utilization.gpu,memory.used,memory.total --format=csv
   nvidia-smi pmon -s u -c 1 || true

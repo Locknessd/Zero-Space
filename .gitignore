@@ -98,3 +98,37 @@ Logs/
 [Ll]ogs/
 GeneratedAssets/PepeShowcase/*.mp4
 GeneratedAssets/
+
+# Editor SSH worker build outputs; keep source and dependency lock, never private profiles/keys.
+/EditorTools/**/bin/
+/EditorTools/**/obj/
+/EditorTools/**/artifacts/
+/EditorTools/**/test-results/
+
+# Private runtime/release configuration and credentials (examples remain versioned).
+renderer.env
+BomRenderer.local.json
+.env
+*.env
+*.ppk
+*.key
+*.pem
+/Deployment/release-config.local.json
+/Deployment/.staging/
+/Deployment/.public-worktree/
+/Deployment/.release-state/
+/native-artifact/
+/Native/**/target/
+/Tools/BomRenderer/Native/target/
+**/__pycache__/
+*.pyc
+.vs/
+.idea/
+# Editor recovery copies remain on this machine; existing tracked assets are preserved.
+/Assets/_Recovery/
+/Assets/MemeArena/Documentation/Review/Backups/
+/Assets/MemeArena/Documentation/Review/Backups.meta
+/Assets/MemeArena/Documentation/Review/Unsaved_LoadingScene*.unity*
+/Assets/MemeArena/Documentation/Review/LoadingScene_afterPlay.unity*
+!Tools/BomRenderer/Tests/*.csproj
+!EditorTools/BomRendererDeploy/*.csproj

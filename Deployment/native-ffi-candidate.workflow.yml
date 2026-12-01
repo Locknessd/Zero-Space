@@ -1,0 +1,49 @@
+# Activate only in the authorized private repository after granting the workflow permission.
+name: Private native FFI candidate (ABI only)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            Deployment
+            Tools/BomRenderer
+          lfs: false
+      - name: Require the intended private repository
+        env:
+          REPOSITORY: ${{ github.repository }}
+          PRIVATE_REPOSITORY: ${{ github.event.repository.private }}
+        run: |
+          test "$REPOSITORY" = s0nkate/bom-renderer-source
+          test "$PRIVATE_REPOSITORY" = true
+      - name: Build actual Ubuntu 22.04 CUDA 12.8 native FFI
+        # The CUDA-devel image plus Rust/WebRTC exceeds the stock runner's free space.
+        # Reclaim only disposable GitHub-hosted SDKs, never paths on a self-hosted VM.
+        if: runner.environment == 'github-hosted'
+        run: |
+          df -h /
+          sudo rm -rf -- /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache
+          df -h /
+          test "$(df --output=avail -B1 / | tail -1)" -ge 30000000000
+      - name: Compile and verify actual Ubuntu 22.04 CUDA 12.8 native FFI
+        run: |
+          mkdir native-artifact native-work
+          docker build --pull -f Deployment/native-builder.Dockerfile -t bom-native-candidate Deployment
+          docker run --rm --security-opt=no-new-privileges \
+            -e BOM_NATIVE_COMPILE_ONLY=1 \
+            -v "$PWD:/src:ro" -v "$PWD/native-artifact:/out" -v "$PWD/native-work:/build" \
+            bom-native-candidate
+      - name: Preserve private build artifact and provenance
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-ffi-${{ github.sha }}
+          path: native-artifact/
+          if-no-files-found: error
+          retention-days: 7

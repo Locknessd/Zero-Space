@@ -1,5 +1,9 @@
 # Meme Battle — Documentation Index & Navigation Guide
 
+Production build/release workflow: [compiled Linux runtime and one-command VPS deployment](Deployment/README-DEPLOY.md).
+Publication requires actual repository configuration and explicit approval. Native distribution and VM runtime
+validation are independent gates; a bootstrap FFI is not a production NVENC release.
+
 Welcome! This is your complete guide to understanding the Meme Battle game architecture. Start here to find what you need.
 
 ---

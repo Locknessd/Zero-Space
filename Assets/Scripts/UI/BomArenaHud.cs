@@ -86,12 +86,16 @@ public sealed partial class BomArenaHud : MonoBehaviour
         for (int i = 0; i < 2; i++)
             statusLabels[i] = new BomStatusLabels(this, information[i], i == 1, skin, approved?.DesignRoot);
         if (game.roundManager) game.roundManager.enabled = false;
+#if !UNITY_EDITOR
         foreach (var panel in FindObjectsByType<BattleAnimationTestPanel>(FindObjectsInactive.Include))
             if (panel.gameObject.scene == game.gameObject.scene) panel.enabled = false;
+#endif
         foreach (var selector in FindObjectsByType<BattleCharacterSelector>(FindObjectsInactive.Include))
             if (selector.gameObject.scene == game.gameObject.scene) selector.enabled = false;
         cursorWasVisible = Cursor.visible;
+#if !UNITY_EDITOR
         if (Application.isPlaying) Cursor.visible = false;
+#endif
         statusVfx = game.GetComponent<BomStatusVfx>();
         if (!statusVfx) statusVfx = game.gameObject.AddComponent<BomStatusVfx>();
         statusVfx.Initialize(game);

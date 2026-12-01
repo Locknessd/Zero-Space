@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "approval": "PROPOSED_OWNER_APPROVAL_REQUIRED",
+  "publicRepositoryFiles": [
+    "bootstrap.sh",
+    "README.md",
+    "release-channel.json"
+  ],
+  "runtimeRootFiles": [
+    "setup-vps.sh",
+    "run-renderer.sh",
+    "run-game.sh",
+    "stop-game.sh",
+    "restart-game.sh",
+    "check-status.sh",
+    "start.sh",
+    "load-renderer-env.sh",
+    "renderer.env.example",
+    "verify-vm-nvenc.sh",
+    "verify-build-host.py",
+    "verify-vm-drivers.py"
+  ],
+  "publicDeploymentPython": [
+    "Tools/BomRenderer/Deployment/deploy_apt.py",
+    "Tools/BomRenderer/Deployment/deploy_audio.py",
+    "Tools/BomRenderer/Deployment/deploy_boot_resources.py",
+    "Tools/BomRenderer/Deployment/deploy_cli.py",
+    "Tools/BomRenderer/Deployment/deploy_common.py",
+    "Tools/BomRenderer/Deployment/deploy_dependencies.py",
+    "Tools/BomRenderer/Deployment/deploy_display.py",
+    "Tools/BomRenderer/Deployment/deploy_download.py",
+    "Tools/BomRenderer/Deployment/deploy_download_state.py",
+    "Tools/BomRenderer/Deployment/deploy_gpu.py",
+    "Tools/BomRenderer/Deployment/deploy_health.py",
+    "Tools/BomRenderer/Deployment/deploy_host_status.py",
+    "Tools/BomRenderer/Deployment/deploy_layers.py",
+    "Tools/BomRenderer/Deployment/deploy_manifest.py",
+    "Tools/BomRenderer/Deployment/deploy_native.py",
+    "Tools/BomRenderer/Deployment/deploy_preflight.py",
+    "Tools/BomRenderer/Deployment/deploy_process.py",
+    "Tools/BomRenderer/Deployment/deploy_profile.py",
+    "Tools/BomRenderer/Deployment/deploy_release.py",
+    "Tools/BomRenderer/Deployment/deploy_services.py",
+    "Tools/BomRenderer/Deployment/deploy_setup.py",
+    "Tools/BomRenderer/Deployment/deploy_supervisor.py",
+    "Tools/BomRenderer/Native/bom_native_common.py",
+    "Tools/BomRenderer/Native/verify-plugin-abi.py",
+    "Tools/BomRenderer/Native/verify-nvenc-plugin.py",
+    "Tools/BomRenderer/Native/verify-simulcast-plugin.py",
+    "Tools/BomRenderer/collect-vfx-performance.py",
+    "Tools/BomRenderer/summarize-vfx-performance.py",
+    "Tools/BomRenderer/fe-inbound-diagnostics.js",
+    "Tools/BomRenderer/capture-vm-metrics.sh",
+    "Tools/BomRenderer/inspect-renderer-gpu.sh",
+    "Tools/BomRenderer/stream-profile.json"
+  ],
+  "compiledRuntimeRoots": [
+    "BomRenderer_Data",
+    "MonoBleedingEdge"
+  ],
+  "plugins": [
+    "libAppUINativePlugin.so",
+    "lib_burst_generated.so",
+    "liblivekit_ffi.so"
+  ],
+  "privateSourceExcluded": true,
+  "nativeSourceIncluded": false,
+  "compiledRuntimeReverseEngineeringRisk": true,
+  "compiledAndThirdPartyRedistributionApprovalRequired": true
+}

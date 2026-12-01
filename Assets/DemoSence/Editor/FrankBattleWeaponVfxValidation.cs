@@ -53,7 +53,8 @@ namespace FrankRetarget.Editor
                                 Mathf.Abs(c.seconds-attacker.SourcePlayback.SampleTime) < .00001f &&
                                 (c.group == "light_hit" || c.group == "heavy_hit" || c.group == "stab_hit"));
                             GameObject expected = null;
-                            if (timing.contactSource == "Shield") expected = vfx.shieldImpact;
+                            if (timing.impactPrefab) expected = timing.impactPrefab;
+                            else if (timing.contactSource == "Shield") expected = vfx.shieldImpact;
                             else if (timing.group == "stab_hit") expected = vfx.impactVariants.Single(v => v.weapon == move.weapon).stab;
                             else if (!string.IsNullOrEmpty(timing.contactSource) && timing.contactSource != "Weapon")
                                 expected = id == "heavy_hit" ? vfx.heavyHit : vfx.lightHit;
@@ -66,6 +67,12 @@ namespace FrankRetarget.Editor
                         if (!attacker.ExecuteAttack(move, receiver, lethal)) throw new Exception("Attack rejected.");
                         var pair = attacker.SourcePlayback; var profile = pair.PresentationProfile(vfx.timeline);
                         var times = new SortedSet<float>(profile.cues.Select(c => c.seconds));
+                        // Exercise gradual sampling at player cadence, as well as the
+                        // sparse cue-only clock and the full-combo jump below.
+                        if (!lethal && (move.weapon == TrumpWeaponManager.WeaponType.Assassin ||
+                            move.weapon == TrumpWeaponManager.WeaponType.DualDaggers ||
+                            move.weapon == TrumpWeaponManager.WeaponType.Spear))
+                            for (int frame = 0; frame / 60f < pair.Duration; frame++) times.Add(frame / 60f);
                         foreach (var cue in profile.cues.Where(c => c.group.EndsWith("swing", StringComparison.Ordinal)))
                         { times.Add(cue.seconds + .035f); times.Add(cue.seconds + .07f); }
                         foreach (float time in times.Where(t => t <= pair.Duration))
@@ -89,7 +96,10 @@ namespace FrankRetarget.Editor
                             vfx.AdvanceSequence(pair,time); vfx.AdvanceSequence(pair,Mathf.Max(0,time-.1f));
                             if (vfx.PlayedEffectCount != count || trails.SampledPoseCount != poses) throw new Exception("Repeated/reversed clock rebuilt or replayed trails.");
                             trails.Advance(time);
-                            if (trails.SampledPoseCount != poses) throw new Exception("Frame update performed CPU skinning.");
+                            if (trails.SampledPoseCount != poses)
+                                throw new Exception("Repeated frame resampled cached ribbon points.");
+                            if (trails.MaximumObservedSampleBatch > BattleWeaponTrails.MaximumPoseSamplesPerCall)
+                                throw new Exception("Unbounded trail sampling burst.");
                         }
                         int expectedContacts = profile.cues.Count(c => c.group == "light_hit" || c.group == "heavy_hit" || c.group == "stab_hit" || c.group == "body_fall" || c.group == "knockout_fall");
                         if (contacts != expectedContacts) throw new Exception("Contact count changed.");
@@ -115,6 +125,7 @@ namespace FrankRetarget.Editor
                 if (trails.PooledTrailCount > trails.maxTrails) throw new Exception("Trail pool exceeded its limit.");
                 report.AppendLine($"PASS {cases} cases, {sweeps} sweeps; {points} blade endpoint comparisons; worst error {worst:F5}m.");
                 report.AppendLine($"PASS skipped combo, deduplication, animation-clock restoration, cancellation and recovery; pool={trails.PooledTrailCount}/{trails.maxTrails}.");
+                report.AppendLine($"PASS bounded sampling: peak={trails.MaximumObservedSampleBatch}, limit={BattleWeaponTrails.MaximumPoseSamplesPerCall} poses per batch.");
                 File.WriteAllText(WeaponVfxReview + "/Validation.txt", report.ToString());
             }
             catch (Exception error) { File.WriteAllText(WeaponVfxReview + "/Validation.txt", report + "FAIL " + error); throw; }

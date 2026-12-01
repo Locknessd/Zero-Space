@@ -20,7 +20,12 @@ class NativePrepareChecks(unittest.TestCase):
             "webrtc-sys/src/video_encoder_factory.cpp": (
                 "// existing factory implementation\nnamespace livekit_ffi {\n"
                 "  bool requested_backend_unavailable = false;\n"
-                "  if (requested_backend_unavailable) { }\n}\n"),
+                "  if (requested_backend_unavailable) { }\n}\n"
+                "    return encoder_->InitEncode(codec_settings, settings);\n"),
+            "livekit-ffi/src/room_apis/server/video_source.rs":
+                "                let buffer = colorcvt::to_libwebrtc_buffer(capture.buffer.clone());\n"
+                "                source.capture_frame(&frame);\n",
+            "livekit/src/room/options.rs": "            width: (width as f64 / scale) as u32,\n",
             "webrtc-sys/src/nvidia/h264_encoder_impl.cpp": (
                 'namespace webrtc {\n' + '} catch (const NVENCException& e) {\n' * 2 +
                 '  if (result != CUDA_SUCCESS) {\n    return WEBRTC_VIDEO_CODEC_ENCODER_FAILURE;\n  }\n' +
@@ -54,6 +59,8 @@ class NativePrepareChecks(unittest.TestCase):
         self.assertIn("livekit_bom_nvenc_compiled_v1", factory)
         self.assertIn("42e02a", (self.root / "webrtc-sys/src/nvidia/nvidia_encoder_factory.cpp").read_text())
         self.assertTrue((self.root / "livekit-ffi/src/bom_encoder.rs").is_file())
+        self.assertTrue((self.root / "livekit-ffi/src/bom_pipeline.rs").is_file())
+        self.assertIn("layer.width = 854", factory)
         self.assertTrue((self.root / "webrtc-sys/src/bom_nvenc_probe.inc").is_file())
         self.assertIn(b"854, 480", first[Path("livekit-ffi/src/bom_simulcast.rs")])
         self.assertIn(b"1280, 720", first[Path("livekit-ffi/src/bom_simulcast.rs")])

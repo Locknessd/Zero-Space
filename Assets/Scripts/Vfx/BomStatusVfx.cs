@@ -9,6 +9,7 @@ public sealed class BomStatusVfx : MonoBehaviour
     private sealed class FighterEffects
     {
         public readonly BomCartoonEffect[] Slots = new BomCartoonEffect[MaximumStatuses];
+        public readonly Dictionary<string, BomCartoonEffect> Cached = new Dictionary<string, BomCartoonEffect>();
         public BomCartoonEffect Heal;
     }
 
@@ -45,6 +46,15 @@ public sealed class BomStatusVfx : MonoBehaviour
         foreach (var root in game.gameObject.scene.GetRootGameObjects())
             foreach (var camera in root.GetComponentsInChildren<Camera>(true))
                 if (camera.CompareTag("MainCamera")) cameraSource = camera;
+        // Allocate the finite catalog while the scene initializes, before hit callbacks.
+        // All cached roots stay inactive; only the existing three slots are rendered.
+        foreach (var fighter in fighters)
+        {
+            foreach (var entry in catalog.statuses)
+                if (entry != null && entry.prefab && !string.IsNullOrEmpty(entry.kind))
+                    GetStatus(fighter, entry);
+            if (catalog.healing?.prefab) fighter.Heal = new BomCartoonEffect(pool, catalog.healing, true);
+        }
     }
 
     public void Sync(string side, JObject status, int turn, string condition)
@@ -96,10 +106,12 @@ public sealed class BomStatusVfx : MonoBehaviour
             for (int i = 0; i < MaximumStatuses; i++)
             {
                 if (fighter.Slots[i]?.Active == true) continue;
-                fighter.Slots[i]?.Dispose();
+                fighter.Slots[i]?.Stop();
                 var entry = catalog.Find(kind);
                 if (!entry.prefab) break;
-                fighter.Slots[i] = new BomCartoonEffect(pool, entry, false);
+                // Keep inactive catalog effects for subsequent turns/matches instead
+                // of destroying and recreating their particle hierarchies on a hit.
+                fighter.Slots[i] = GetStatus(fighter, entry);
                 fighter.Slots[i].Restart();
                 break;
             }
@@ -118,6 +130,14 @@ public sealed class BomStatusVfx : MonoBehaviour
     }
 
     private FighterEffects For(string side) => side == "A" ? fighters[0] : side == "B" ? fighters[1] : null;
+
+    private BomCartoonEffect GetStatus(FighterEffects fighter, BomStatusVfxCatalog.Entry entry)
+    {
+        if (fighter.Cached.TryGetValue(entry.kind, out var cached)) return cached;
+        cached = new BomCartoonEffect(pool, entry, false);
+        fighter.Cached.Add(entry.kind, cached);
+        return cached;
+    }
 
     private void LateUpdate() => Tick();
 
@@ -162,7 +182,8 @@ public sealed class BomStatusVfx : MonoBehaviour
     {
         foreach (var fighter in fighters)
         {
-            foreach (var effect in fighter.Slots) effect?.Dispose();
+            foreach (var effect in fighter.Cached.Values) effect.Dispose();
+            fighter.Cached.Clear();
             fighter.Heal?.Dispose();
         }
         if (!pool) return;

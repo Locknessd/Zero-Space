@@ -8,18 +8,19 @@ using UnityEngine;
 public partial class WebSocketManager
 {
     private readonly BomEventInbox _bomInbox = new BomEventInbox();
-    private bool _bomPrimary;
     private float _bomNextReplay;
     private volatile bool _bomAuthFailed;
-    private readonly Queue<(string name, string payload)> _bomSignals = new Queue<(string, string)>();
-    private bool _bomSending;
+    private readonly Queue<(string name, string payload, int epoch)> _bomSignals = new Queue<(string, string, int)>();
+    private object _bomSendingSocket;
     [Header("BOM diagnostics")]
     [SerializeField] private bool logBomLifecycle = true;
-    public bool IsPrimaryRenderer => BomRendererSettings.Enabled && _bomPrimary && IsConnected();
+    public bool IsPrimaryRenderer => IsRendererSubscribed && _bomSession.IsPrimary &&
+        System.Threading.Volatile.Read(ref _bomConnectionReset) == 0;
 
     private bool PrepareBomConnection()
     {
         if (!BomRendererSettings.Enabled) return true;
+        if (!BomRendererSession.ValidId(BomRendererSettings.RendererId)) return false;
         _serverUrl = BomRendererSettings.SocketUrl;
         _serviceToken = BomRendererSettings.RendererToken;
         emitStartMatchOnConnect = false;
@@ -33,6 +34,19 @@ public partial class WebSocketManager
 
     private void RegisterBomState()
     {
+        var socket = _ws;
+        socket.On("meme_battle_renderer_role", response =>
+        {
+            if (_ws != socket) return;
+            try
+            {
+                var role = ReadSocketPayload(response.ToString());
+                _incomingMessages.Enqueue(new JObject {
+                    ["type"] = "meme_battle_renderer_role", ["payload"] = role
+                }.ToString(Formatting.None));
+            }
+            catch (Exception) { EnqueueError("ROLE_INVALID", "Invalid renderer role payload."); }
+        });
         _ws.On("meme_battle_state", response =>
         {
             try
@@ -48,7 +62,13 @@ public partial class WebSocketManager
 
     private void RetainBomMessage(JObject message)
     {
+        RefreshBomSession();
         string type = message.Value<string>("type");
+        if (type == "meme_battle_renderer_role")
+        {
+            ApplyBomRole(message["payload"] as JObject);
+            return;
+        }
         if (type == "meme_battle_snapshot")
         {
             var snapshot = message["snapshot"] as JObject;
@@ -66,7 +86,7 @@ public partial class WebSocketManager
                 Debug.LogWarning("[BOM] Ignored a stale snapshot; keeping the current match and sequence.");
                 return;
             }
-            _bomPrimary = snapshot?.Value<string>("renderer") == "YOU";
+            ApplyBomRole(snapshot);
             _currentMatchId = _bomInbox.MatchId;
             _lastReceivedSequence = _bomInbox.Sequence;
             _battleMessages.Clear();
@@ -95,7 +115,7 @@ public partial class WebSocketManager
                         " sequence=" + envelope.Value<long?>("sequence"));
             }
             _bomInbox.Receive(envelope);
-            if (!_bomPrimary && envelope?.Value<string>("eventType") == "MATCH_CREATED")
+            if (!_bomSession.IsPrimary && envelope?.Value<string>("eventType") == "MATCH_CREATED")
                 _ = SubscribeToMatch("current", 0);
         }
         else if (type == "meme_battle_state")
@@ -131,19 +151,20 @@ public partial class WebSocketManager
         var payload = new JObject { ["matchId"] = matchId, ["actionId"] = actionId };
         if (eventName == "meme_battle_hit_frame") payload["hitIndex"] = index;
         if (eventName == "meme_battle_animation_ended") payload["finalHitIndex"] = index;
-        _bomSignals.Enqueue((eventName, payload.ToString(Formatting.None)));
-        if (!_bomSending) _ = DrainBomSignals();
+        _bomSignals.Enqueue((eventName, payload.ToString(Formatting.None), _bomSession.Epoch));
+        if (!ReferenceEquals(_bomSendingSocket, _ws)) _ = DrainBomSignals();
     }
 
     private async Task DrainBomSignals()
     {
-        _bomSending = true;
+        var socket = _ws;
+        _bomSendingSocket = socket;
         try
         {
-            var socket = _ws;
             while (_bomSignals.Count > 0 && socket == _ws && IsPrimaryRenderer)
             {
                 var signal = _bomSignals.Dequeue();
+                if (!_bomSession.CanEmit(signal.epoch)) continue;
                 await socket.EmitAsync(signal.name, signal.payload);
                 if (logBomLifecycle && signal.name == "meme_battle_animation_ended")
                     Debug.Log("[BOM TX] animation_ended emitted for match=" + _currentMatchId);
@@ -152,8 +173,11 @@ public partial class WebSocketManager
         catch (Exception) { EnqueueError("SIGNAL_SEND_FAILED", "Renderer signal interrupted; resync on reconnect."); }
         finally
         {
-            _bomSignals.Clear();
-            _bomSending = false;
+            if (ReferenceEquals(_bomSendingSocket, socket))
+            {
+                _bomSignals.Clear();
+                _bomSendingSocket = null;
+            }
         }
     }
 }

@@ -31,7 +31,8 @@ class NativeInstallTransaction(unittest.TestCase):
             player = root / "BomRenderer.x86_64"
             player.write_bytes(b"untouched-player")
             for name in ["setup-vps.sh", "verify-vm-drivers.py"]:
-                shutil.copyfile(TOOLS / name, root / name)
+                source = "Native/install-native-plugin.sh" if name == "setup-vps.sh" else name
+                shutil.copyfile(TOOLS / source, root / name)
             (root / "verify-build-host.py").write_text("synthetic; mocked")
             (root / "verify-vm-nvenc.sh").write_text("#!/usr/bin/env bash\necho SYNTHETIC_PREFLIGHT\n")
             for name in ["patch-encoder.py", "verify-simulcast-plugin.py", "verify-nvenc-plugin.py",
@@ -54,7 +55,7 @@ printf new-abi > "$BOM_NATIVE_TARGET_DIR/release/liblivekit_ffi.abi.json"
             mocks.mkdir()
             scripts = {name: "#!/usr/bin/env bash\nexit 0\n" for name in
                        ["git", "cargo", "clang-21", "clang++-21", "cmake", "pkg-config", "protoc", "nm",
-                        "readelf", "ldd", "flock", "sha256sum"]}
+                        "readelf", "ldd", "flock", "sha256sum", "chmod"]}
             scripts["getconf"] = "#!/usr/bin/env bash\necho 'glibc 2.35'\n"
             scripts["python3"] = '''#!/usr/bin/env bash
 if [[ "$1" == *verify-plugin-abi.py && "$BOM_TEST_ABI_FAIL" == 1 ]]; then exit 86; fi
@@ -82,7 +83,9 @@ exec "$BOM_TEST_REAL_MV" "$@"
             environment = dict(os.environ)
             for name in ["CARGO_TARGET_DIR", "BOM_NATIVE_TARGET_DIR", "BOM_NATIVE_TOOLS_DIR"]:
                 environment.pop(name, None)
-            environment.update(BOM_RENDERER_DIR=posix(root), BOM_FFI_BUILD_ROOT=posix(root / "build"),
+            backups_path = root.parent / (root.name + "-native-backups")
+            environment.update(BOM_NATIVE_BACKUP_ROOT=posix(backups_path),
+                               BOM_RENDERER_DIR=posix(root), BOM_FFI_BUILD_ROOT=posix(root / "build"),
                                CUDA_HOME=posix(cuda), BOM_TEST_CUDA=posix(cuda), BOM_NATIVE_BUILD_MODE="SOFTWARE",
                                BOM_TEST_PROBE_FAIL="1" if probe_fail else "0",
                                BOM_TEST_ABI_FAIL="1" if abi_fail else "0",
@@ -96,9 +99,10 @@ exec "$BOM_TEST_REAL_MV" "$@"
                              b"BOM_RENDERER_TOKEN=synthetic-private-fixture\nLIVEKIT_VIDEO_ENCODER=SOFTWARE\n")
             self.assertEqual(player.read_bytes(), b"untouched-player")
             self.assertNotIn("synthetic-private-fixture", result.stdout + result.stderr)
-            backups = list(plugin.parent.glob("bom-native-before-*/liblivekit_ffi.so"))
-            self.assertEqual(len(backups), 1)
+            backups = list(backups_path.glob("bom-native-before-*/liblivekit_ffi.so"))
+            self.assertEqual(len(backups), 1, result.stdout + result.stderr)
             self.assertEqual(backups[0].read_bytes(), b"original-plugin")
+            self.assertFalse(list(plugin.parent.glob("bom-native-before-*")))
             if probe_fail or metadata_fail or abi_fail or installed_probe_fail:
                 self.assertNotEqual(result.returncode, 0)
                 self.assertEqual(plugin.read_bytes(), b"original-plugin")
@@ -108,6 +112,7 @@ exec "$BOM_TEST_REAL_MV" "$@"
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertEqual(plugin.read_bytes(), b"new-plugin")
                 self.assertEqual(old_manifest.read_bytes(), b"new-manifest")
+            shutil.rmtree(backups_path)
             return result.stdout + result.stderr
 
     def test_success_installs_only_native_and_preserves_env_and_unity(self):

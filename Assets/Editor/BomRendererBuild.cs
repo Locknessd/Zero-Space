@@ -27,6 +27,7 @@ public static class BomRendererBuild
 
     public static void BatchWindows() => Build(BuildTarget.StandaloneWindows64, OutputArgument());
     public static void BatchLinux() => Build(BuildTarget.StandaloneLinux64, OutputArgument());
+    public static void BuildLinuxTo(string output) => Build(BuildTarget.StandaloneLinux64, output);
 
     private static void Interactive(BuildTarget target, BuildOptions options = BuildOptions.None)
     {
@@ -50,7 +51,7 @@ public static class BomRendererBuild
         if (!BuildPipeline.IsBuildTargetSupported(group, target))
             throw new InvalidOperationException("Install " + target + " Build Support in Unity Hub first.");
         string root = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
-        output = Path.GetFullPath(output);
+        output = Path.GetFullPath(output).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
         foreach (string source in new[] { "Assets", "Packages", "ProjectSettings", "Library" })
         {
             string protectedPath = Path.Combine(root, source);
@@ -79,7 +80,8 @@ public static class BomRendererBuild
         finally { SessionState.SetBool("BOM.RendererBuild", false); }
         if (report.summary.result != BuildResult.Succeeded)
             throw new InvalidOperationException("Renderer build failed: " + report.summary.result);
-        if (target == BuildTarget.StandaloneLinux64) BomLinuxBuildDiagnostics.Export(output, report);
+        // Linux postprocessor already produced the validated archive. Do not mutate it afterwards.
+        if (target == BuildTarget.StandaloneLinux64) return;
         File.Copy("BomRenderer.example.json", Path.Combine(output, "BomRenderer.example.json"), true);
         foreach (string file in new[] { "run-renderer.sh", "renderer.env.example", "bom-renderer.service",
             "debug-linux-startup.sh", "observe-renderer.sh", "probe-publisher-token.py", "inspect-renderer-gpu.sh",
@@ -133,8 +135,9 @@ public sealed class BomLinuxBuildDiagnostics : IPreprocessBuildWithReport
 
     public void OnPreprocessBuild(BuildReport report)
     {
-        if (report.summary.platform != BuildTarget.StandaloneLinux64 ||
-            !SessionState.GetBool("BOM.RendererBuild", false)) return;
+        if (report.summary.platform != BuildTarget.StandaloneLinux64) return;
+        if (report.summary.GetSubtarget<StandaloneBuildSubtarget>() != StandaloneBuildSubtarget.Player)
+            throw new BuildFailedException("BOM streaming requires a graphical Linux Player, not Dedicated Server.");
         ValidatePlugins();
     }
 
@@ -203,7 +206,7 @@ public sealed class BomLinuxBuildDiagnostics : IPreprocessBuildWithReport
         var audit = new Audit {
             unity = Application.unityVersion,
             target = report.summary.platform.ToString(),
-            requestedSubtarget = StandaloneBuildSubtarget.Player.ToString(),
+            requestedSubtarget = report.summary.GetSubtarget<StandaloneBuildSubtarget>().ToString(),
             scriptingBackend = backend.ToString(),
             meshDeformation = PlayerSettings.meshDeformation.ToString(),
             automaticGraphicsApi = PlayerSettings.GetUseDefaultGraphicsAPIs(BuildTarget.StandaloneLinux64),

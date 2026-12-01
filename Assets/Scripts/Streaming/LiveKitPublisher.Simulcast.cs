@@ -6,11 +6,17 @@ public sealed partial class LiveKitPublisher
 {
     [Header("Three quality levels (requires BOM native FFI extension)")]
     [SerializeField] private bool enableSimulcast = true;
+    [SerializeField] private int lowSimulcastHeight = 480;
+    [SerializeField] private int lowSimulcastBitrateKbps = 1000;
+    [SerializeField] private int mediumSimulcastBitrateKbps = 2500;
     private bool simulcastNativeReady;
 
     // This is our implemented extension, not an assumed upstream Unity SDK API.
     [DllImport("livekit_ffi", CallingConvention = CallingConvention.Cdecl)]
-    private static extern uint livekit_bom_simulcast_v1(uint fps, uint lowKbps, uint mediumKbps);
+    private static extern uint livekit_bom_simulcast_v2(uint fps, uint lowWidth, uint lowHeight,
+        uint lowKbps, uint mediumKbps);
+    [DllImport("livekit_ffi", CallingConvention = CallingConvention.Cdecl)]
+    private static extern uint livekit_bom_simulcast_480_contract_v1();
 
     private void ApplySimulcastProfile()
     {
@@ -18,26 +24,52 @@ public sealed partial class LiveKitPublisher
         {
             string enabled = Environment.GetEnvironmentVariable("LIVEKIT_VIDEO_SIMULCAST");
             if (enabled != null) enableSimulcast = enabled == "1" || enabled.Equals("auto", StringComparison.OrdinalIgnoreCase);
+            string requestedLow = Environment.GetEnvironmentVariable("LIVEKIT_VIDEO_LOW_HEIGHT");
+            if (requestedLow != null && requestedLow != "480")
+                throw new InvalidOperationException("LIVEKIT_VIDEO_LOW_HEIGHT must be 480 for this production release.");
+            lowSimulcastHeight = requestedLow == null ? lowSimulcastHeight : 480;
+            lowSimulcastBitrateKbps = ReadInteger("LIVEKIT_VIDEO_LOW_BITRATE_KBPS", lowSimulcastBitrateKbps, 100, 10000);
+            mediumSimulcastBitrateKbps = ReadInteger("LIVEKIT_VIDEO_MEDIUM_BITRATE_KBPS",
+                mediumSimulcastBitrateKbps, 100, 10000);
         }
         simulcastNativeReady = false;
-        if (!enableSimulcast) return;
+        if (!enableSimulcast)
+        {
+            if (!Application.isEditor && BomRendererSettings.Enabled)
+                throw new InvalidOperationException("Production requires three NVENC layers; single-layer fallback is refused.");
+            return; // Offline Editor policy tests can bypass the unavailable Linux native library.
+        }
+        if (lowSimulcastHeight != 480)
+            throw new InvalidOperationException("Production requires an 854x480 lower layer on simulcast ABI v2.");
+        if (lowSimulcastBitrateKbps >= mediumSimulcastBitrateKbps || mediumSimulcastBitrateKbps >= bitrateKbps)
+            throw new InvalidOperationException("Require low bitrate < medium bitrate < high bitrate.");
+        if (!Application.isEditor && BomRendererSettings.Enabled &&
+            (encoderMode != VideoEncoderMode.NvencRequired || framesPerSecond != 60 ||
+             videoResolution != new Vector2Int(1920, 1080)))
+            throw new InvalidOperationException("Production requires 1080p60, H264 and NVENC_REQUIRED.");
+        uint lowKbps = (uint)lowSimulcastBitrateKbps;
+        uint mediumKbps = (uint)mediumSimulcastBitrateKbps;
         try
         {
-            simulcastNativeReady = livekit_bom_simulcast_v1((uint)framesPerSecond,
-                (uint)(framesPerSecond <= 30 ? 1000 : 1400),
-                (uint)(framesPerSecond <= 30 ? 2500 : 3500)) == 1;
+            simulcastNativeReady = livekit_bom_simulcast_v2((uint)framesPerSecond, 854,
+                (uint)lowSimulcastHeight, lowKbps, mediumKbps) == 2 && livekit_bom_simulcast_480_contract_v1() == 1;
         }
-        catch (EntryPointNotFoundException) { }
+        catch (EntryPointNotFoundException)
+        {
+            throw new InvalidOperationException("Native simulcast ABI v2 is missing; refusing ABI v1 downgrade.");
+        }
         catch (DllNotFoundException) { }
         if (!simulcastNativeReady)
         {
             throw new InvalidOperationException("Three-layer publication requires the matching BOM simulcast FFI. " +
-                "Run the supplied setup-vps.sh with the new tools before launch; no NVENC is required. " +
-                "For an explicit single-layer rollback set LIVEKIT_VIDEO_SIMULCAST=0.");
+                "Run setup-vps.sh to build/verify the matching NVENC policy and ABI v2. No layer/software fallback.");
         }
         Diagnostic("Simulcast", "enabled=true nativeReady=" + simulcastNativeReady +
             " high=" + videoResolution.x + "x" + videoResolution.y +
-            " medium=1280x720 low=854x480 fps=" + framesPerSecond +
-            " highKbps=" + bitrateKbps + "; outbound per-RID stats must verify actual layers.");
+            " medium=1280x720 low=854x480" +
+            " fps=" + framesPerSecond + " highKbps=" + bitrateKbps +
+            " mediumKbps=" + mediumKbps + " lowKbps=" + lowKbps + " profileAbi=2" +
+            " requestedLowHeight=" + lowSimulcastHeight +
+            "; configured only; outbound per-RID stats must verify actual layers.");
     }
 }

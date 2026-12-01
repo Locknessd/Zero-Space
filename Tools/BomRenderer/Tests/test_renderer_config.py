@@ -49,7 +49,7 @@ class HostChecks(unittest.TestCase):
             self.assertIn(line, result)
         self.assertIn("LIVEKIT_VIDEO_SIMULCAST=1", result)
         for line in ["LIVEKIT_VIDEO_WIDTH=1920", "LIVEKIT_VIDEO_HEIGHT=1080",
-                     "LIVEKIT_VIDEO_BITRATE_KBPS=4500", "LIVEKIT_REQUIRE_HARDWARE_RENDERING=1",
+                     "LIVEKIT_VIDEO_BITRATE_KBPS=6500", "LIVEKIT_REQUIRE_HARDWARE_RENDERING=1",
                      "LIVEKIT_GPU_I420=0", "LIVEKIT_PREFERRED_HW_ENCODER="]:
             self.assertIn(line, result)
         self.assertEqual(result.count("LIVEKIT_VIDEO_FPS="), 1)
@@ -63,7 +63,7 @@ class HostChecks(unittest.TestCase):
         updater.update(env, "SOFTWARE")
         result = env.read_text()
         for line in ["LIVEKIT_VIDEO_WIDTH=1920", "LIVEKIT_VIDEO_HEIGHT=1080",
-                     "LIVEKIT_VIDEO_BITRATE_KBPS=4500", "LIVEKIT_VIDEO_ENCODER=SOFTWARE",
+                     "LIVEKIT_VIDEO_BITRATE_KBPS=6500", "LIVEKIT_VIDEO_ENCODER=SOFTWARE",
                      "LIVEKIT_REQUIRE_HARDWARE_RENDERING=1",
                      "LIVEKIT_REQUIRE_HARDWARE=0"]:
             self.assertIn(line, result)
@@ -124,7 +124,7 @@ class HostChecks(unittest.TestCase):
         player = self.root / "BomRenderer.x86_64"
         player.write_text('#!/usr/bin/env bash\n'
                           '[[ "$LIVEKIT_VIDEO_FPS" == 60 && "$LIVEKIT_VIDEO_CODEC" == H264 && '
-                          '"$LIVEKIT_VIDEO_ENCODER" == ' + mode + ' && "$LIVEKIT_VIDEO_BITRATE_KBPS" == 4500 && '
+                          '"$LIVEKIT_VIDEO_ENCODER" == ' + mode + ' && "$LIVEKIT_VIDEO_BITRATE_KBPS" == 6500 && '
                           '"$LIVEKIT_VIDEO_WIDTH" == 1920 && "$LIVEKIT_VIDEO_HEIGHT" == 1080 && '
                           '"$LIVEKIT_GPU_I420" == 0 && "$LIVEKIT_VIDEO_SIMULCAST" == 1 && '
                           '"$LIVEKIT_REQUIRE_HARDWARE_RENDERING" == 1 && "$LIVEKIT_REQUIRE_HARDWARE" == ' + strict + ' && '
@@ -132,9 +132,12 @@ class HostChecks(unittest.TestCase):
                           '"$BOM_RENDERER_QUALITY" == high ]] || exit 7\n'
                           '[[ "$DISPLAY" == :20 && "$PULSE_SINK" == bom_stream && "$SDL_IM_MODULE" == none ]] || exit 9\n'
                           'printf "FIXTURE_PLAYER_OK\\n"\n')
-        for file in [player, mocks / "flock", mocks / "vglrun"]:
+        # Isolate shell argument/IME/secret handling from the separately tested production preflight.
+        (mocks / "python3").write_text("#!/usr/bin/env bash\nexit 0\n")
+        for file in [player, mocks / "flock", mocks / "vglrun", mocks / "python3"]:
             file.chmod(0o755)
         environment = dict(os.environ)
+        environment["BOM_RENDERER_GLOBAL_LOCK"] = posix(self.root / "fixture.lock")
         environment["PATH"] = str(mocks) + os.pathsep + environment["PATH"]
         result = subprocess.run([BASH, posix(self.root / "start.sh")], env=environment,
                                 text=True, capture_output=True)

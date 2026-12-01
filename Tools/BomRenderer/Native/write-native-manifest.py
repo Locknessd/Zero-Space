@@ -15,15 +15,16 @@ def main():
     parser.add_argument("--plugin", required=True, type=Path)
     args = parser.parse_args()
     helper = Path(__file__).resolve().parent
-    head = subprocess.check_output(["git", "-C", str(args.source), "rev-parse", "HEAD"], text=True).strip()
+    source_bundle = json.loads((args.source / ".bom-source.json").read_text())
+    head = source_bundle["upstreamCommit"]
     rust = subprocess.check_output(["rustc", "--version"], text=True).strip()
     compiler = subprocess.check_output([os.environ.get("CXX", "clang++"), "--version"], text=True).splitlines()[0]
     webrtc_build = (args.source / "webrtc-sys/build/src/lib.rs").read_text()
     webrtc_tag = re.search(r'pub const WEBRTC_TAG: &str = "([^"]+)"', webrtc_build).group(1)
-    submodules = subprocess.check_output(
-        ["git", "-C", str(args.source), "submodule", "status", "--recursive"], text=True).splitlines()
+    submodules = [item["commit"] + " " + item["destination"] for item in source_bundle["files"][1:]]
     result = {"upstreamCommit": head, "rustc": rust, "compiler": compiler,
-              "pipelineId": PIPELINE_ID, "hostGlibc": host_glibc(),
+              "pipelineId": PIPELINE_ID, "hostGlibc": host_glibc(), "sourceBundle": source_bundle,
+              "productionProfile": json.loads((helper.parent / "stream-profile.json").read_text()),
               "webrtcArtifactTag": webrtc_tag,
               "submoduleRevisions": submodules,
               "cargoLockSha256": digest(args.source / "Cargo.lock"),

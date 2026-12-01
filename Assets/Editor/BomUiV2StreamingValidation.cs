@@ -53,7 +53,7 @@ public static class BomUiV2StreamingValidation
             for (int index = 0; index < 4; index++) Environment.SetEnvironmentVariable(names[index], null);
             Call(publisher, "ApplyStreamingProfile");
             Require((Vector2Int)Get(publisher, "videoResolution") == new Vector2Int(1920, 1080) &&
-                (int)Get(publisher, "bitrateKbps") == 4500, "Missing env did not apply 1080p/4500 defaults.");
+                (int)Get(publisher, "bitrateKbps") == 6500, "Missing env did not apply 1080p/6500 defaults.");
             Environment.SetEnvironmentVariable("LIVEKIT_VIDEO_WIDTH", "2560");
             Environment.SetEnvironmentVariable("LIVEKIT_VIDEO_HEIGHT", "1440");
             Call(publisher, "ApplyStreamingProfile");
@@ -69,7 +69,7 @@ public static class BomUiV2StreamingValidation
                 "Explicit software fallback still stopped the session.");
             var options = (TrackPublishOptions)Call(publisher, "CreatePublishOptions");
             Require(options.VideoEncoder == VideoEncoderBackend.EncoderBackendSoftware &&
-                options.VideoEncoding.MaxBitrate == 4500000 && options.VideoEncoding.MaxFramerate == 60 &&
+                options.VideoEncoding.MaxBitrate == 6500000 && options.VideoEncoding.MaxFramerate == 60 &&
                 options.VideoCodec == LiveKit.Proto.VideoCodec.H264, "Requested encoder/options were changed or mislabeled.");
             Environment.SetEnvironmentVariable("LIVEKIT_VIDEO_ENCODER", "SOFTWARE");
             Environment.SetEnvironmentVariable("LIVEKIT_REQUIRE_HARDWARE_RENDERING", "1");

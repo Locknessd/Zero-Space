@@ -1,0 +1,32 @@
+{
+  "upstreamCommit": "7f3ddc08bda60e318d4acdd1625b0723ac6c009f",
+  "files": [
+    {
+      "file": "livekit-pinned.tar.gz",
+      "commit": "7f3ddc08bda60e318d4acdd1625b0723ac6c009f",
+      "destination": ".",
+      "source": "git archive 7f3ddc08bda60e318d4acdd1625b0723ac6c009f",
+      "stripComponents": 0,
+      "sha256": "2751c9d4f53b18df432d0e653b5730c9076180baef16d8ab2b473995b7fc677d",
+      "size": 10811497
+    },
+    {
+      "file": "protocol-pinned.tar.gz",
+      "commit": "3fbe509850cb24aa90a0bc20134936698333dceb",
+      "destination": "livekit-protocol/protocol",
+      "source": "https://codeload.github.com/livekit/protocol/tar.gz/3fbe509850cb24aa90a0bc20134936698333dceb",
+      "stripComponents": 1,
+      "sha256": "56ab5173ba657ec84037a69679dfa8f1d7ec275913669ac5f5c5ddb878ba375a",
+      "size": 875522
+    },
+    {
+      "file": "libyuv-pinned.tar.gz",
+      "commit": "917276084a49be726c90292ff0a6b0a3d571a6af",
+      "destination": "yuv-sys/libyuv",
+      "source": "https://chromium.googlesource.com/libyuv/libyuv/+archive/917276084a49be726c90292ff0a6b0a3d571a6af.tar.gz",
+      "stripComponents": 0,
+      "sha256": "d788313ae7d1f8601fa56484b4990179809d1203dc263affc9082eb1818ceb83",
+      "size": 594021
+    }
+  ]
+}

@@ -94,8 +94,12 @@ public static class LiveKitPublisherValidation
     private static void CheckOptionsAndBackoff(LiveKitPublisher publisher)
     {
         var options = (TrackPublishOptions)Call(publisher, "CreatePublishOptions");
-        Require(options.VideoEncoding.MaxBitrate == 4500000 && options.VideoEncoding.MaxFramerate == 60,
-            "Installed SDK accepts the 4.5 Mbps and 60 FPS encoding limits");
+        Require(options.VideoEncoding.MaxBitrate == 6500000 && options.VideoEncoding.MaxFramerate == 60,
+            "Installed SDK accepts the production 6.5 Mbps and 60 FPS encoding limits");
+        Require((int)Get(publisher, "lowSimulcastHeight") == 480 &&
+            (int)Get(publisher, "lowSimulcastBitrateKbps") == 1000 &&
+            (int)Get(publisher, "mediumSimulcastBitrateKbps") == 2500,
+            "Current Unity default lower layers are 480p/1000 and 720p/2500 on ABI v2");
         Require(options.VideoCodec == VideoCodec.H264 && !options.Simulcast &&
             options.VideoEncoder == VideoEncoderBackend.EncoderBackendSoftware &&
             options.DegradationPreference == DegradationPreference.MaintainFramerateAndResolution &&

@@ -193,6 +193,7 @@ public sealed partial class BattleVfxPlayer : MonoBehaviour
         battleCamera = FindBattleCamera();
         nextCue = 0;
         highWaterTime = -1;
+        BomVfxTelemetry.Begin(GetInstanceID(), move);
         if (!weaponTrails) weaponTrails = GetComponent<BattleWeaponTrails>();
         if (weaponTrails) weaponTrails.Begin(playback, source, profile, battleCamera);
         SequenceBegan?.Invoke(source, move, isLethal);
@@ -203,6 +204,7 @@ public sealed partial class BattleVfxPlayer : MonoBehaviour
     {
         if (!isActiveAndEnabled || owner != playback || sequence == null || !receiver ||
             !float.IsFinite(seconds) || seconds <= highWaterTime) return;
+        using var marker = BomVfxTelemetry.AdvanceMarker.Auto();
         highWaterTime = seconds;
         // Sample the actual cue pose, even when a slow frame crosses several different contacts.
         // Restore the displayed pose afterwards; preview sampling itself never emits effects.
@@ -575,34 +577,21 @@ public sealed partial class BattleVfxPlayer : MonoBehaviour
         Transform follow = null, Renderer followRenderer = null, float followCameraOffset = 0)
     {
         if (!prefab) return null;
-        var instance = instances.Find(i => i.prefab == prefab && i.root && !i.root.activeSelf);
+        using var marker = BomVfxTelemetry.SpawnMarker.Auto();
+        var instance = FindAvailableInstance(prefab);
+        if (instance != null) BomVfxTelemetry.Reused();
         if (instance == null)
         {
             if (instances.Count >= maxInstances)
             {
                 // A varied weapon pool must not reserve every slot forever for
                 // old prefab types and silently lose a new contact effect.
-                var spare = instances.Find(i => i.root && !i.root.activeSelf);
+                var spare = FindAvailableInstance(null);
                 if (spare == null) return null;
                 if (Application.isPlaying) Destroy(spare.root); else DestroyImmediate(spare.root);
                 instances.Remove(spare);
             }
-            if (!poolRoot)
-            {
-                var pool = new GameObject("Battle VFX (runtime)");
-                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(pool, gameObject.scene);
-                poolRoot = pool.transform;
-            }
-            var root = Instantiate(prefab, poolRoot);
-            root.SetActive(false);
-            instance = new Instance { prefab = prefab, root = root,
-                particles = root.GetComponentsInChildren<ParticleSystem>(true) };
-            foreach (var particles in instance.particles)
-            {
-                var main = particles.main; main.loop = false; main.playOnAwake = false;
-                main.stopAction = ParticleSystemStopAction.None;
-                main.useUnscaledTime = true;
-            }
+            instance = CreateInactiveInstance(prefab);
             instances.Add(instance);
         }
         instance.root.transform.SetPositionAndRotation(position, rotation * prefab.transform.localRotation);
@@ -699,6 +688,7 @@ public sealed partial class BattleVfxPlayer : MonoBehaviour
     public void EndSequence(FrankBattlePairPlayback playback, bool interrupted = false)
     {
         if (owner != playback) return;
+        BomVfxTelemetry.End(GetInstanceID(), interrupted ? "interrupted" : "complete");
         owner = null;
         sequence = null;
         attacker = receiver = null;
@@ -715,6 +705,7 @@ public sealed partial class BattleVfxPlayer : MonoBehaviour
 
     public void ResetForMatch()
     {
+        BomVfxTelemetry.End(GetInstanceID(), "reset");
         owner = null;
         sequence = null;
         attacker = receiver = null;

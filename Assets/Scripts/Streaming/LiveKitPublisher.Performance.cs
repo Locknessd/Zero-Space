@@ -16,7 +16,7 @@ public sealed partial class LiveKitPublisher
     [SerializeField] private bool requireHardwareEncoding;
     [Range(2, 8)] [SerializeField] private int readbackRingSize = 8;
     [Min(20)] [SerializeField] private float maxVideoFrameAgeMilliseconds = 150;
-    [Min(2)] [SerializeField] private float performanceLogInterval = 5;
+    [Min(5)] [SerializeField] private float performanceLogInterval = 5;
     [SerializeField] private bool collectFrameTimings = true;
     private long _busyDrops;
     private long _scheduleDrops;
@@ -35,6 +35,10 @@ public sealed partial class LiveKitPublisher
     private double _previousSubmissionMs;
     private double _previousCaptureToSubmitMs;
     private double _maxFrameIntervalMs;
+    private int _framesOver20Ms;
+    private int _framesOver33Ms;
+    private int _frameIntervalSamples;
+    private readonly int[] _frameIntervalHistogram = new int[101];
     private int _originalTargetFps;
     private int _originalVSync;
     private bool _ownsFrameSettings;
@@ -47,13 +51,14 @@ public sealed partial class LiveKitPublisher
             videoResolution = streamingPreset == StreamingPreset.QHD1440p60 ||
                 streamingPreset == StreamingPreset.FullHD1080p60 ? new Vector2Int(1920, 1080) : new Vector2Int(1280, 720);
             framesPerSecond = streamingPreset == StreamingPreset.HD720p30 ? 30 : 60;
-            bitrateKbps = streamingPreset == StreamingPreset.HD720p30 ? 2000 : 4500;
+            bitrateKbps = streamingPreset == StreamingPreset.HD720p30 ? 2000 :
+                videoResolution.y == 1080 ? 6500 : 4500;
         }
         if (BomRendererSettings.Enabled && BomRendererQuality.HighRequested)
         {
             videoResolution = new Vector2Int(1920, 1080);
             framesPerSecond = 60;
-            bitrateKbps = 4500;
+            bitrateKbps = 6500;
             codec = PublisherCodec.H264;
             collectFrameTimings = true;
         }
@@ -135,7 +140,7 @@ public sealed partial class LiveKitPublisher
     private void ResetPerformanceWindow()
     {
         _performanceWindow = Time.realtimeSinceStartupAsDouble;
-        _nextPerformanceLog = _performanceWindow + Math.Max(2, performanceLogInterval);
+        _nextPerformanceLog = _performanceWindow + Math.Max(5, performanceLogInterval);
         _previousRenderFrames = Time.renderedFrameCount;
         _previousCollections = GC.CollectionCount(0);
         _previousCaptured = _previousSubmitted = 0;
@@ -145,16 +150,27 @@ public sealed partial class LiveKitPublisher
         _captureCopyMilliseconds = _previousCaptureCopyMilliseconds = _maxCaptureCopyMilliseconds = 0;
         _busyDrops = _scheduleDrops = 0;
         _maxFrameIntervalMs = 0;
+        ResetFrameIntervalWindow();
+        ResetAdditionalMetrics();
     }
 
     private void Update()
     {
         if (!_started || _shuttingDown) return;
-        _maxFrameIntervalMs = Math.Max(_maxFrameIntervalMs, Time.unscaledDeltaTime * 1000);
+        double interval = Time.unscaledDeltaTime * 1000;
+        _maxFrameIntervalMs = Math.Max(_maxFrameIntervalMs, interval);
+        if (interval > 20) _framesOver20Ms++;
+        if (interval > 1000.0 / 30) _framesOver33Ms++;
+        _frameIntervalHistogram[Math.Min(100, Math.Max(0, (int)Math.Ceiling(interval)))]++;
+        _frameIntervalSamples++;
         if (collectFrameTimings) FrameTimingManager.CaptureFrameTimings();
+        ObserveRuntimeMetrics(interval);
         try
         {
+            long audioStarted = System.Diagnostics.Stopwatch.GetTimestamp();
             PumpGameAudio();
+            _audioPumpLatency.Add((System.Diagnostics.Stopwatch.GetTimestamp() - audioStarted) *
+                1000.0 / System.Diagnostics.Stopwatch.Frequency);
             UpdateWebRtcStatistics();
             if (Time.realtimeSinceStartupAsDouble >= _nextPerformanceLog) LogPerformanceWindow();
         }
@@ -179,8 +195,10 @@ public sealed partial class LiveKitPublisher
         double age = _videoSource?.CaptureToSubmitMilliseconds ?? 0;
         string timing = "cpuFrameMs=n/a gpuFrameMs=n/a";
         if (collectFrameTimings && FrameTimingManager.GetLatestTimings(1, _frameTimings) > 0)
-            timing = "cpuFrameMs=" + Number(_frameTimings[0].cpuFrameTime) +
-                " gpuFrameMs=" + Number(_frameTimings[0].gpuFrameTime);
+            timing = "cpuFrameMs=" + (_frameTimings[0].cpuFrameTime > 0
+                ? Number(_frameTimings[0].cpuFrameTime) : "n/a") +
+                " gpuFrameMs=" + (_frameTimings[0].gpuFrameTime > 0
+                    ? Number(_frameTimings[0].gpuFrameTime) : "n/a");
         Debug.Log("[StreamingPerf] utc=" + DateTime.UtcNow.ToString("O") + " renderFps=" +
             Number((Time.renderedFrameCount - _previousRenderFrames) / elapsed) + " captureFps=" +
             Number(captures / elapsed) + " ffiSubmittedFps=" + Number(sends / elapsed) +
@@ -198,16 +216,19 @@ public sealed partial class LiveKitPublisher
             " readbacksInFlight=" + (_videoSource?.InFlight ?? 0) + " ringSize=" + readbackRingSize +
             " frameFormat=" + (_videoSource?.FrameFormat ?? "n/a") +
             " readbackErrors=" + (_videoSource?.ReadbackErrors ?? 0) +
-            " maxFrameIntervalMs=" + Number(_maxFrameIntervalMs) + " gen0Collections=" +
+            " maxFrameIntervalMs=" + Number(_maxFrameIntervalMs) +
+            " frameP95Ms=" + FrameIntervalPercentile95() + " framesOver20Ms=" + _framesOver20Ms +
+            " framesOver33Ms=" + _framesOver33Ms + " gen0Collections=" +
             (GC.CollectionCount(0) - _previousCollections) + " " + timing +
             " audioQueueMs=" + Number((_audioBuffer?.BufferedFrames ?? 0) * 1000.0 / GameAudioBuffer.Rate) +
             " audioOverflowFrames=" + (_audioBuffer?.OverflowFrames ?? 0) +
             " audioStaleFrames=" + (_audioBuffer?.StaleFrames ?? 0) + " audioCaptureGapEpisodes=" +
             _audioGapEpisodes + " audioPackets=" + _audioPackets + " audioPeak=" +
             Number(_audioBuffer?.Peak ?? 0) + " audioCallbacks=" + (_audioBuffer?.Callbacks ?? 0) +
-            " gpuName=" + SystemInfo.graphicsDeviceName);
+            " gpuName=" + SystemInfo.graphicsDeviceName + AdditionalMetrics(elapsed));
+        BomVfxTelemetry.Flush();
         _performanceWindow = Time.realtimeSinceStartupAsDouble;
-        _nextPerformanceLog = _performanceWindow + Math.Max(2, performanceLogInterval);
+        _nextPerformanceLog = _performanceWindow + Math.Max(5, performanceLogInterval);
         _previousRenderFrames = Time.renderedFrameCount;
         _previousCollections = GC.CollectionCount(0);
         _previousCaptured = captured;
@@ -220,6 +241,27 @@ public sealed partial class LiveKitPublisher
         _previousSubmissionMs = submission;
         _previousCaptureToSubmitMs = age;
         _maxFrameIntervalMs = 0;
+        ResetFrameIntervalWindow();
+        ResetAdditionalMetrics();
+    }
+
+    private string FrameIntervalPercentile95()
+    {
+        if (_frameIntervalSamples == 0) return "n/a";
+        int target = (int)Math.Ceiling(_frameIntervalSamples * .95);
+        int count = 0;
+        for (int i = 0; i < _frameIntervalHistogram.Length; i++)
+        {
+            count += _frameIntervalHistogram[i];
+            if (count >= target) return i == 100 ? ">=100" : i.ToString(CultureInfo.InvariantCulture);
+        }
+        return "n/a";
+    }
+
+    private void ResetFrameIntervalWindow()
+    {
+        _framesOver20Ms = _framesOver33Ms = _frameIntervalSamples = 0;
+        Array.Clear(_frameIntervalHistogram, 0, _frameIntervalHistogram.Length);
     }
 
     private static string Number(double number) => number.ToString("0.00", CultureInfo.InvariantCulture);
@@ -227,6 +269,8 @@ public sealed partial class LiveKitPublisher
 
     private void RestoreFrameSettings()
     {
+        _runtimeMetrics?.Dispose();
+        _runtimeMetrics = null;
         if (!_ownsFrameSettings) return;
         Application.targetFrameRate = _originalTargetFps;
         QualitySettings.vSyncCount = _originalVSync;

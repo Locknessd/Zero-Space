@@ -41,6 +41,11 @@ internal sealed class LiveKitFrameSource : TextureVideoSource
     public double MaxReadbackBlockingMilliseconds { get; private set; }
     public double SubmissionMilliseconds { get; private set; }
     public double CaptureToSubmitMilliseconds { get; private set; }
+    public readonly StreamingDistribution ReadbackLatency = new StreamingDistribution();
+    public readonly StreamingDistribution CaptureAge = new StreamingDistribution();
+    public readonly StreamingDistribution SubmitLatency = new StreamingDistribution();
+    public long ReadbackStalls { get; private set; }
+    public long SubmitFailures { get; private set; }
     public int InFlight => inFlight;
     public int Capacity => slots.Length;
     public string FrameFormat => "RGBA_NATIVE_I420_CONVERSION";
@@ -149,6 +154,8 @@ internal sealed class LiveKitFrameSource : TextureVideoSource
         ReadbacksCompleted++;
         ReadbackMilliseconds += elapsed;
         MaxReadbackMilliseconds = Math.Max(MaxReadbackMilliseconds, elapsed);
+        ReadbackLatency.Add(elapsed);
+        if (elapsed >= 100) ReadbackStalls++;
         if (request.hasError)
         {
             ReadbackErrors++;
@@ -186,10 +193,17 @@ internal sealed class LiveKitFrameSource : TextureVideoSource
         _requestPending = true;
         try
         {
-            if (!SendFrame()) return false;
+            if (!SendFrame())
+            {
+                SubmitFailures++;
+                return false;
+            }
             lastSubmittedSequence = newest.Sequence;
-            SubmissionMilliseconds += MillisecondsSince(started);
+            double submitMs = MillisecondsSince(started);
+            SubmissionMilliseconds += submitMs;
             CaptureToSubmitMilliseconds += age;
+            CaptureAge.Add(age);
+            SubmitLatency.Add(submitMs);
             Submitted++;
             return true;
         }

@@ -88,6 +88,21 @@ public sealed partial class BomBattleState
         }
     }
 
+    public void ContinuingSnapshot(JObject snapshot)
+    {
+        if (snapshot.Value<string>("matchId") != MatchId) return;
+        MaxHp = Math.Max(1, snapshot.Value<long?>("maxHp") ?? MaxHp);
+        ApplyState(snapshot);
+        foreach (string name in new[] { "A", "B" })
+        {
+            SetBars(name, snapshot["sides"]?[name]);
+            var hp = snapshot["shownHp"]?.Value<long?>(name);
+            var block = snapshot["shownBlock"]?.Value<long?>(name);
+            if (hp.HasValue) Side(name).Hp = Math.Max(0, hp.Value);
+            if (block.HasValue) Side(name).Block = Math.Max(0, block.Value);
+        }
+    }
+
     public void PredictHit(string action, string target, JObject hit)
     {
         int index = hit.Value<int>("hitIndex");

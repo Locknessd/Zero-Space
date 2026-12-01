@@ -1,0 +1,19 @@
+{
+  "id": "bom-nvenc-1080-720-480-v2-20261123",
+  "schema": 1,
+  "codec": "H264",
+  "encoderPolicy": "NVENC_REQUIRED",
+  "nativePolicyAbi": 1,
+  "simulcastAbi": 2,
+  "pipelineMetricsAbi": 1,
+  "exact480Contract": 1,
+  "requiredLayers": 3,
+  "fpsTarget": 60,
+  "bitratesSubjectToCongestionControl": true,
+  "layers": [
+    { "name": "1080p", "width": 1920, "height": 1080, "initialKbps": 6500 },
+    { "name": "720p", "width": 1280, "height": 720, "initialKbps": 2500 },
+    { "name": "480p", "width": 854, "height": 480, "initialKbps": 1000 }
+  ],
+  "ridPolicy": "Discover negotiated non-empty unique RID per resolution from runtime stats; never assume f/h/q."
+}

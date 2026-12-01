@@ -16,8 +16,12 @@
     <Compile Include="../../../Assets/Scripts/Network/BomEventInbox.cs" Link="BomEventInbox.cs" />
     <Compile Include="../../../Assets/Scripts/Core/BomEffectPresentation.cs" Link="BomEffectPresentation.cs" />
     <Compile Include="Program.cs" />
+    <Compile Include="StandbyChecks.cs" />
+    <Compile Include="../../../Assets/Scripts/Network/BomRendererSession.cs" Link="BomRendererSession.cs" />
     <Compile Include="ReconciliationChecks.cs" />
     <Compile Include="ContractChecks.cs" />
+    <Compile Include="TelemetryChecks.cs" />
+    <Compile Include="../../../Assets/Scripts/Streaming/StreamingDistribution.cs" Link="StreamingDistribution.cs" />
     <None Include="../../../Docs/BomWeapons/manifest-*.json" Link="%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

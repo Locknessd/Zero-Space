@@ -28,7 +28,7 @@ public sealed partial class LiveKitPublisher : MonoBehaviour
     [SerializeField] private Camera streamCamera;
     [SerializeField] private Vector2Int videoResolution = new Vector2Int(1280, 720);
     [Range(1, 60)] [SerializeField] private int framesPerSecond = 60;
-    [Min(100)] [SerializeField] private int bitrateKbps = 4500;
+    [Min(100)] [SerializeField] private int bitrateKbps = 6500;
     [SerializeField] private PublisherCodec codec = PublisherCodec.H264;
     [Tooltip("Compensates the installed TextureVideoSource Y flip for Game View capture. " +
         "Toggle this if another graphics backend produces inverted video.")]
@@ -50,6 +50,8 @@ public sealed partial class LiveKitPublisher : MonoBehaviour
     public bool IsConnected => _room != null &&
         _room.ConnectionState == LiveKit.Proto.ConnectionState.ConnConnected;
     public bool IsPublishing => IsConnected && _videoPublished && _videoSource != null;
+    public long SubmittedVideoFrames => _videoSource?.Submitted ?? 0;
+    internal object VideoSubmissionSource => _videoSource;
     public event Action<PublisherState> StateChanged;
 
     private static LiveKitPublisher _activePublisher;
@@ -64,7 +66,7 @@ public sealed partial class LiveKitPublisher : MonoBehaviour
     private bool _videoPublished;
     private double _sdkReconnectStarted;
     private string _tokenAuthorization = "";
-    private Coroutine _bomWaitForPrimary;
+    private Coroutine _bomWaitForSubscription;
 
     private void Start()
     {
@@ -72,7 +74,12 @@ public sealed partial class LiveKitPublisher : MonoBehaviour
         if (readEnvironmentVariables) ApplyEnvironment();
         if (BomRendererSettings.Enabled)
         {
-            publisherIdentity = "";
+            if (!BomRendererSession.ValidId(BomRendererSettings.RendererId))
+            {
+                ReportError("Invalid BOM_RENDERER_ID; publisher not started.");
+                return;
+            }
+            publisherIdentity = BomRendererSettings.PublisherIdentity;
             Configure("", BomRendererSettings.RoomName, backendTokenEndpoint: BomRendererSettings.TokenEndpoint);
             SetTokenEndpointAuthorization("Bearer " + BomRendererSettings.RendererToken);
             autoConnect = true;
@@ -93,22 +100,22 @@ public sealed partial class LiveKitPublisher : MonoBehaviour
     private void AutoConnectConfiguredPublisher()
     {
         if (!BomRendererSettings.Enabled) { Connect(); return; }
-        if (_bomWaitForPrimary == null) _bomWaitForPrimary = StartCoroutine(WaitForPrimaryRenderer());
+        if (_bomWaitForSubscription == null) _bomWaitForSubscription = StartCoroutine(WaitForRendererSubscription());
     }
 
-    private System.Collections.IEnumerator WaitForPrimaryRenderer()
+    private System.Collections.IEnumerator WaitForRendererSubscription()
     {
         while (isActiveAndEnabled && !_shuttingDown)
         {
-            if (WebSocketManager.Instance != null && WebSocketManager.Instance.IsPrimaryRenderer)
+            if (WebSocketManager.Instance != null && WebSocketManager.Instance.IsRendererSubscribed)
             {
-                _bomWaitForPrimary = null;
+                _bomWaitForSubscription = null;
                 Connect();
                 yield break;
             }
             yield return null;
         }
-        _bomWaitForPrimary = null;
+        _bomWaitForSubscription = null;
     }
 
     [ContextMenu("Connect")]
@@ -116,9 +123,9 @@ public sealed partial class LiveKitPublisher : MonoBehaviour
     {
         if (!Application.isPlaying || !isActiveAndEnabled || _shuttingDown) return;
         if (BomRendererSettings.Enabled &&
-            (WebSocketManager.Instance == null || !WebSocketManager.Instance.IsPrimaryRenderer))
+            (WebSocketManager.Instance == null || !WebSocketManager.Instance.IsRendererSubscribed))
         {
-            ReportError("BOM publishing requires the active Socket.IO renderer role YOU.");
+            ReportError("BOM publishing requires an active Socket.IO renderer subscription.");
             return;
         }
         _wantConnection = true;
@@ -145,8 +152,8 @@ public sealed partial class LiveKitPublisher : MonoBehaviour
     public void Disconnect()
     {
         DiagnosticLifecycle("Disconnect requested at phase=" + _diagnosticStage);
-        if (_bomWaitForPrimary != null) StopCoroutine(_bomWaitForPrimary);
-        _bomWaitForPrimary = null;
+        if (_bomWaitForSubscription != null) StopCoroutine(_bomWaitForSubscription);
+        _bomWaitForSubscription = null;
         _wantConnection = false;
         _lifetime?.Cancel();
         ReleaseSession();
@@ -213,6 +220,8 @@ public sealed partial class LiveKitPublisher : MonoBehaviour
 
     private void OnDisable()
     {
+        _runtimeMetrics?.Dispose();
+        _runtimeMetrics = null;
         DiagnosticLifecycle("OnDisable");
         Disconnect();
     }

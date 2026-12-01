@@ -17,6 +17,8 @@ internal static partial class Program
         SlotContract();
         StateContract();
         InboxContract();
+        TelemetryContract();
+        StandbyContract();
         Console.WriteLine("PASS: " + assertions + " damage, slot, state and sequence assertions.");
     }
 

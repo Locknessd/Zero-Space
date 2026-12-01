@@ -50,6 +50,17 @@ public partial class GameManager
         if (type == "meme_battle_snapshot")
         {
             var snapshot = message["snapshot"] as JObject;
+            if (_bomActionRoutine != null && _bomLastFinished != _bomAction?.Value<string>("actionId") &&
+                BomRendererSession.SameAction(_bom.MatchId,
+                _bomAction?.Value<string>("actionId"), snapshot?.Value<string>("matchId"),
+                (snapshot?["action"] as JObject)?.Value<string>("actionId")))
+            {
+                // Promotion checkpoint: retain the live timeline and already-consumed milestones.
+                _bom.ContinuingSnapshot(snapshot);
+                RefreshBomDownPoses();
+                _bomHud?.Refresh();
+                return;
+            }
             bool preserveDown = snapshot?.Value<string>("matchId") == _bom.MatchId &&
                 (snapshot?.Value<string>("status") == "ENDED" || snapshot?["dying"] is JObject);
             StopBomAction();
@@ -70,11 +81,6 @@ public partial class GameManager
                 " status=" + snapshot.Value<string>("status") +
                 " turn=" + _bom.TurnNo + ". Snapshot history is not replayed.");
             _bomLastFinished = null;
-            if (snapshot.Value<string>("renderer") == "OTHER")
-            {
-                Debug.LogWarning("[BOM] Another renderer owns the battle. Publishing and signals are disabled here.");
-                foreach (var publisher in FindObjectsByType<LiveKitPublisher>()) publisher.Disconnect();
-            }
             _matchEnded = snapshot.Value<string>("status") == "ENDED";
             _bomHud?.SetNotice(_matchEnded ? "BATTLE ENDED" : "");
             if (snapshot["dying"] is JObject dying) BomDying(dying);

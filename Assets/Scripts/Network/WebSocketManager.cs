@@ -282,6 +282,7 @@ public partial class WebSocketManager : MonoBehaviour
                 Debug.LogError($"WebSocketManager: message handler exception: {ex}");
             }
         }
+        TickBomHeartbeat();
     }
 
     public async Task ConnectAsync()
@@ -293,11 +294,7 @@ public partial class WebSocketManager : MonoBehaviour
         _isClosing = false;
         var options = new SocketIOOptions
         {
-            Auth = new
-            {
-                clientType = "UNITY_RENDERER",
-                serviceToken = _serviceToken
-            }
+            Auth = BomRendererSession.Auth(_serviceToken, BomRendererSettings.Enabled ? BomRendererSettings.RendererId : "")
             ,
             Transport = SocketIOClient.Transport.TransportProtocol.WebSocket,
             EIO = SocketIOClient.EngineIO.V4,
@@ -350,6 +347,8 @@ public partial class WebSocketManager : MonoBehaviour
         _ws.OnConnected += async (sender, e) =>
         {
             if (_ws != socket || _isClosing) return;
+            _bomSubscribedSocket = null;
+            System.Threading.Interlocked.Exchange(ref _bomConnectionReset, 1);
             LogInfo("WebSocketManager: Connected.", true);
             EnqueueProgress(1f, "Connected");
             if (_connectProgressCts != null) { _connectProgressCts.Cancel(); _connectProgressCts.Dispose(); _connectProgressCts = null; }
@@ -447,6 +446,8 @@ public partial class WebSocketManager : MonoBehaviour
         _ws.OnDisconnected += async (sender, e) =>
         {
             if (_ws != socket) return;
+            _bomSubscribedSocket = null;
+            System.Threading.Interlocked.Exchange(ref _bomConnectionReset, 1);
             LogInfo($"WebSocketManager: Disconnected: {e}", true);
             EnqueueProgress(0f, $"Disconnected");
 #if UNITY_WEBGL && !UNITY_EDITOR
@@ -645,7 +646,10 @@ public partial class WebSocketManager : MonoBehaviour
         try
         {
             LogInfo($"WebSocketManager: Emit meme_battle_subscribe AS_STRINGIFIED_JSON payload={payload}", true);
-            await _ws.EmitAsync("meme_battle_subscribe", payload);
+            var subscribedSocket = _ws;
+            await subscribedSocket.EmitAsync("meme_battle_subscribe", payload);
+            if (_ws == subscribedSocket && subscribedSocket.Connected && BomRendererSettings.Enabled)
+                _bomSubscribedSocket = subscribedSocket;
             EnqueueProgress(0.95f, "Subscribed, waiting for snapshot...");
         }
         catch (Exception ex)

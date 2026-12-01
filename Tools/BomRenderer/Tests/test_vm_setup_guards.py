@@ -26,7 +26,7 @@ class VmSetupGuards(unittest.TestCase):
             plugin.write_bytes(b"unchanged-original-library")
             config = root / "renderer.env"
             config.write_text("BOM_RENDERER_TOKEN=synthetic-private-fixture\n")
-            shutil.copyfile(TOOLS / "setup-vps.sh", root / "setup-vps.sh")
+            shutil.copyfile(TOOLS / "Native/install-native-plugin.sh", root / "setup-vps.sh")
             (root / "verify-build-host.py").write_text("not called")
             (root / "verify-vm-nvenc.sh").write_text("#!/usr/bin/env bash\necho PREFLIGHT_FAILED\nexit 1\n")
             for file in ["patch-encoder.py", "verify-simulcast-plugin.py", "verify-nvenc-plugin.py",
@@ -36,7 +36,7 @@ class VmSetupGuards(unittest.TestCase):
             mocks = root / "mocks"
             mocks.mkdir()
             for name in ["git", "cargo", "clang-21", "clang++-21", "cmake", "pkg-config", "protoc",
-                         "nm", "python3", "install", "cmp", "readelf", "ldd", "getconf", "sha256sum"]:
+                         "nm", "python3", "install", "cmp", "readelf", "ldd", "getconf", "sha256sum", "chmod"]:
                 file = mocks / name
                 file.write_text("#!/usr/bin/env bash\nexit 0\n")
                 file.chmod(0o755)
@@ -44,7 +44,9 @@ class VmSetupGuards(unittest.TestCase):
             lock.write_text("#!/usr/bin/env bash\nexit " + ("0" if lock_available else "1") + "\n")
             lock.chmod(0o755)
             environment = dict(os.environ)
-            environment.update(BOM_RENDERER_DIR=str(root), BOM_NATIVE_TOOLS_DIR=str(native),
+            backups_path = root.parent / (root.name + "-native-backups")
+            environment.update(BOM_NATIVE_BACKUP_ROOT=posix(backups_path),
+                               BOM_RENDERER_DIR=str(root), BOM_NATIVE_TOOLS_DIR=str(native),
                                PATH=str(mocks) + os.pathsep + environment["PATH"])
             result = subprocess.run([BASH, posix(root / "setup-vps.sh"), "--mode", "NVENC_REQUIRED"],
                                     env=environment, text=True, capture_output=True)
@@ -54,9 +56,10 @@ class VmSetupGuards(unittest.TestCase):
             self.assertNotIn("WRONG_BUILD_CALLED", result.stdout + result.stderr)
             self.assertNotIn("synthetic-private-fixture", result.stdout + result.stderr)
             if lock_available:
-                backups = list(plugin.parent.glob("bom-native-before-*/liblivekit_ffi.so"))
-                self.assertEqual(len(backups), 1)
+                backups = list(backups_path.glob("bom-native-before-*/liblivekit_ffi.so"))
+                self.assertEqual(len(backups), 1, result.stdout + result.stderr)
                 self.assertEqual(backups[0].read_bytes(), plugin.read_bytes())
+                shutil.rmtree(backups_path)
             return result.stdout + result.stderr
 
     def test_required_preflight_failure_leaves_plugin_and_private_config_untouched(self):
