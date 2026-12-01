@@ -48140,6 +48140,7 @@ GameObject:
   - component: {fileID: 1096794221}
   - component: {fileID: 1096794222}
   - component: {fileID: 1096794223}
+  - component: {fileID: 1096794224}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -48147,6 +48148,20 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &1096794224
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1096794214}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21ec707b788e45ef9ad18a753e686d26, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::BattleUltimate
+  energyShader: {fileID: 4800000, guid: eca7b8b4b88d497b87ebad54cad23d4b, type: 3}
+  view: {fileID: 330585545}
 --- !u!4 &1096794215
 Transform:
   m_ObjectHideFlags: 0
@@ -48262,6 +48277,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 549de986be638a44a803c5348802b6f6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BattleVfxPlayer
+  ultimate: {fileID: 1096794224}
   gunMuzzleFlash: {fileID: 7050786460454766805, guid: ab0736f64118c384ba067c926e87c729,
     type: 3}
   timeline: {fileID: 11400000, guid: b9fcf333f3b779b4fb2f8b99c20645ad, type: 2}

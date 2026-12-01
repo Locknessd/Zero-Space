@@ -41,10 +41,11 @@ public sealed partial class BattleImpactFeedback : MonoBehaviour
     {
         if (!isActiveAndEnabled || !HasLivePlayback || clockPlayback != playback) return 1;
         if (IsHolding) return 0;
-        if (!IsSlowing) return 1;
+        float rate = vfx && vfx.ultimate ? vfx.ultimate.Rate(playback) : 1;
+        if (!IsSlowing) return rate;
         float recovery = Mathf.SmoothStep(0, 1,
             Mathf.Clamp01((slowAge - knockoutSeconds) / Mathf.Max(.001f, knockoutRecovery)));
-        return Mathf.Lerp(knockoutSpeed, 1, recovery);
+        return Mathf.Min(rate, Mathf.Lerp(knockoutSpeed, 1, recovery));
     }
 
     void BeginSequence(CharacterCombat source, CombatTripletData move, bool lethal)
@@ -72,6 +73,7 @@ public sealed partial class BattleImpactFeedback : MonoBehaviour
         float hold = impact.kind == BattleVfxPlayer.ContactKind.Heavy ? heavyHold :
             impact.kind == BattleVfxPlayer.ContactKind.Ground ? groundHold : lightHold;
         if (impact.finishing) hold = Mathf.Max(hold, finishingHold);
+        if (vfx && vfx.ultimate) hold = vfx.ultimate.Hold(impact, hold);
         if (hold > 0) HitStopCount++;
         if (hold > 0 && Application.isPlaying && Time.timeScale > 0 && impact.playback && impact.playback.Playing)
         {

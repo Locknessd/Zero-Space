@@ -14,7 +14,9 @@ public sealed partial class BattleVfxPlayer
             position = tip;
             rotation = Quaternion.LookRotation(direction);
         }
-        Spawn(prefab, position, rotation, sequenceImpactScale * (heavy ? heavyContactScale : lightContactScale),
+        float scale = sequenceImpactScale * (heavy ? heavyContactScale : lightContactScale);
+        if (ultimate && ultimate.Directing(owner)) scale *= .58f;
+        Spawn(prefab, position, rotation, scale,
             heavy ? "heavy_hit" : "light_hit");
     }
 }

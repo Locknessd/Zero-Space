@@ -35,6 +35,7 @@ public sealed partial class BattleVfxPlayer : MonoBehaviour
 
     [Header("Shared animation timeline")]
     public BattleSfxBank timeline;
+    public BattleUltimate ultimate;
     [Header("Battle effect prefabs")]
     public GameObject lightHit;
     public GameObject heavyHit;
@@ -196,6 +197,7 @@ public sealed partial class BattleVfxPlayer : MonoBehaviour
         BomVfxTelemetry.Begin(GetInstanceID(), move);
         if (!weaponTrails) weaponTrails = GetComponent<BattleWeaponTrails>();
         if (weaponTrails) weaponTrails.Begin(playback, source, profile, battleCamera);
+        if (ultimate) ultimate.Begin(playback, source, target, move, profile, groundHeight);
         SequenceBegan?.Invoke(source, move, isLethal);
         return true;
     }
@@ -359,8 +361,10 @@ public sealed partial class BattleVfxPlayer : MonoBehaviour
     void PublishContact(ContactKind kind, Vector3 position, BattleSfxBank.Cue cue)
     {
         if (!owner || !receiver) return;
-        ContactOccurred?.Invoke(new Impact(owner, attacker, receiver, owner.Move, kind,
-            position, cue.seconds, IsFinishingContact, cue, ((ulong)presentationSequence << 32) | (uint)nextCue));
+        var impact = new Impact(owner, attacker, receiver, owner.Move, kind, position, cue.seconds,
+            IsFinishingContact, cue, ((ulong)presentationSequence << 32) | (uint)nextCue);
+        if (ultimate) ultimate.Contact(impact);
+        ContactOccurred?.Invoke(impact);
     }
 
     public void ReplaceSequence(FrankBattlePairPlayback playback, BattleSfxBank.Move profile, float seconds)
@@ -688,6 +692,7 @@ public sealed partial class BattleVfxPlayer : MonoBehaviour
     public void EndSequence(FrankBattlePairPlayback playback, bool interrupted = false)
     {
         if (owner != playback) return;
+        if (ultimate) ultimate.Clear();
         BomVfxTelemetry.End(GetInstanceID(), interrupted ? "interrupted" : "complete");
         owner = null;
         sequence = null;
@@ -700,6 +705,7 @@ public sealed partial class BattleVfxPlayer : MonoBehaviour
     {
         foreach (var instance in instances) Release(instance);
         if (weaponTrails) weaponTrails.Clear();
+        if (ultimate) ultimate.Clear();
         EffectsCleared?.Invoke();
     }
 

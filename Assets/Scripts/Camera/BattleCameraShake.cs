@@ -52,8 +52,9 @@ public sealed class BattleCameraShake : MonoBehaviour
     void Contact(BattleVfxPlayer.Impact impact)
     {
         if (motionScale <= 0) return;
+        bool finisher = impact.finishing || (vfx && vfx.ultimate && vfx.ultimate.FinalBeat(impact));
         float impulse = screenSpaceImpulse
-            ? Mathf.Min(maximumPixels, impact.finishing ? finishingPixels :
+            ? Mathf.Min(maximumPixels, finisher ? finishingPixels :
                 impact.kind == BattleVfxPlayer.ContactKind.Heavy ? heavyPixels :
                 impact.kind == BattleVfxPlayer.ContactKind.Ground ? groundPixels : lightPixels)
             : impact.kind == BattleVfxPlayer.ContactKind.Heavy ? heavyStrength :
@@ -70,7 +71,7 @@ public sealed class BattleCameraShake : MonoBehaviour
         strength = Mathf.Max(residual, impulse);
         if (!carryingStronger)
         {
-            bool light = impact.kind == BattleVfxPlayer.ContactKind.Light && !impact.finishing;
+            bool light = impact.kind == BattleVfxPlayer.ContactKind.Light && !finisher;
             activeDuration = Mathf.Max(.01f, light ? lightDuration : duration);
             contactPosition = impact.position;
             frequency = impact.kind == BattleVfxPlayer.ContactKind.Ground ? 11 : 23;

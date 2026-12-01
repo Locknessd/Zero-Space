@@ -156,7 +156,14 @@ namespace FrankRetarget
             ActiveShot = key == null ? null : library.Find(key);
             FrankCameraLibrary.Frame frame;
             float time = 0;
-            if (ActiveShot != null && ActiveShot.frames != null && ActiveShot.frames.Length > 0)
+            var ultimate = battle.battleVfx ? battle.battleVfx.ultimate : null;
+            if (playing && ultimate && ultimate.Directing(playback))
+            {
+                key = playback.Move.moveName;
+                time = playback.SampleTime;
+                frame = ultimate.Shot(actionCenter, framingPoints);
+            }
+            else if (ActiveShot != null && ActiveShot.frames != null && ActiveShot.frames.Length > 0)
             {
                 time = playback.SampleTime;
                 frame = Sample(ActiveShot, time);

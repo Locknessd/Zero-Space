@@ -137,10 +137,11 @@ public sealed class BattleLightingRig : MonoBehaviour
     {
         bool fighting = combatDimming && battle && (battle.leftCombat && battle.leftCombat.IsBusy || battle.rightCombat && battle.rightCombat.IsBusy);
         combatBlend = Mathf.MoveTowards(combatBlend, fighting ? 1 : 0, Mathf.Max(0, deltaTime) / (fighting ? .18f : .3f));
-        float exposure = Mathf.Lerp(1, combatExposure, combatBlend);
+        float ultimate = vfx && vfx.ultimate ? vfx.ultimate.StageWeight : 0;
+        float exposure = Mathf.Lerp(1, combatExposure, combatBlend) * (1 - .38f * ultimate);
         if (key) key.intensity = keyIntensity * Mathf.Lerp(1, .9f, combatBlend);
         if (fill) fill.intensity = fillIntensity * exposure;
-        if (rim) rim.intensity = rimIntensity * Mathf.Lerp(1, .92f, combatBlend);
+        if (rim) rim.intensity = rimIntensity * Mathf.Lerp(1, .92f, combatBlend) * (1 + .65f * ultimate);
         if (backdropRenderers != null)
             for (int i = 0; i < backdropRenderers.Length; i++)
                 if (backdropRenderers[i])

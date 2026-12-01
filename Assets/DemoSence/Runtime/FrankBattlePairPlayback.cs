@@ -253,6 +253,8 @@ namespace FrankRetarget
             if (!Playing || waitingForGetUp) return;
             SampleTime = Mathf.Clamp(seconds, 0, Duration);
             attackActor.Evaluate(SampleTime);
+            if (battleVfx && battleVfx.ultimate)
+                battleVfx.ultimate.PoseWindup(this, attackActor.Pose);
             hitActor.Evaluate(lethalVariant != null || pair.reactions
                 ? SampleTime : Mathf.Max(0, SampleTime - pair.reactionDelay));
             Vector3 originalAttackHips = attackActor.Pose.targetHips.position;
