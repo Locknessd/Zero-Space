@@ -85,7 +85,8 @@ public sealed partial class BattleWeaponTrails
                 strip.thrustAxis = Vector3.zero;
                 strip.thrustDirection = Vector3.zero;
                 strip.mesh.Clear();
-                strip.meshRenderer.sharedMaterial = !window.shield && style.material ? style.material : material;
+                strip.meshRenderer.sharedMaterial = directedMaterial ? directedMaterial :
+                    !window.shield && style.material ? style.material : material;
                 if (!strip.source || !ReadGeometry(strip.source)) continue;
                 ChooseEndpoints(strip);
             }

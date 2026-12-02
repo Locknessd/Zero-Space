@@ -83,6 +83,7 @@ public sealed partial class BattleImpactFeedback : MonoBehaviour
             remaining = Mathf.Max(remaining, hold);
             if (impact.finishing) BeginKnockoutSlowMotion();
         }
+        if (vfx && vfx.ultimate && vfx.ultimate.Directing(impact.playback)) return;
         flashAge = 0; flashPosition = impact.position;
         HighlightDefender(impact.receiver);
         if (!flash) return;

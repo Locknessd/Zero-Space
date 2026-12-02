@@ -103,6 +103,7 @@ public sealed partial class BattleWeaponTrails : MonoBehaviour
     CharacterCombat attacker;
     Style style;
     Camera view;
+    Material directedMaterial;
     Mesh scratch;
     Transform poolRoot;
     Vector3 lastRootPosition;
@@ -110,13 +111,14 @@ public sealed partial class BattleWeaponTrails : MonoBehaviour
 
     public bool Owns(GameObject root) => root && pool.Exists(t => t.root == root);
 
-    public void Begin(FrankBattlePairPlayback playback, CharacterCombat source, BattleSfxBank.Move profile, Camera camera = null)
+    public void Begin(FrankBattlePairPlayback playback, CharacterCombat source, BattleSfxBank.Move profile, Camera camera = null, Material cinematicMaterial = null)
     {
         Clear();
         if (!playback || !source || profile?.cues == null) return;
         owner = playback;
         attacker = source;
         view = camera;
+        directedMaterial = cinematicMaterial;
         playbackId = playback.PlaybackId;
         lastRootPosition = source.transform.position;
         style = Array.Find(styles ?? Array.Empty<Style>(), s => s != null && s.weapon == playback.Move.weapon);

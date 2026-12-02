@@ -196,8 +196,9 @@ public sealed partial class BattleVfxPlayer : MonoBehaviour
         highWaterTime = -1;
         BomVfxTelemetry.Begin(GetInstanceID(), move);
         if (!weaponTrails) weaponTrails = GetComponent<BattleWeaponTrails>();
-        if (weaponTrails) weaponTrails.Begin(playback, source, profile, battleCamera);
         if (ultimate) ultimate.Begin(playback, source, target, move, profile, groundHeight);
+        if (weaponTrails) weaponTrails.Begin(playback, source, profile, battleCamera,
+            UltimateActive ? ultimate.BladeMaterial : null);
         SequenceBegan?.Invoke(source, move, isLethal);
         return true;
     }
@@ -291,12 +292,12 @@ public sealed partial class BattleVfxPlayer : MonoBehaviour
                     bool knockout = lethal && cue.finalLanding;
                     Spawn(landingDust, ground, Quaternion.identity, knockout ? 1.35f : 1,
                         knockout ? "knockout_fall" : "body_fall");
-                    Spawn(groundImpact, ground, Quaternion.identity, knockout ? 1.2f : .85f, "ground_impact");
-                    if (cue.finalLanding)
+                    if (!UltimateActive) Spawn(groundImpact, ground, Quaternion.identity, knockout ? 1.2f : .85f, "ground_impact");
+                    if (cue.finalLanding && !UltimateActive)
                         Spawn(landingText, ground + Vector3.up * .35f + CameraOffset(.4f),
                             FacingCamera(), knockout ? 1.15f : 1, "landing_text");
                     // Older scenes without a ground impact retain feedback on an unarmed throw.
-                    if (unarmed && cue.finalLanding && !groundImpact)
+                    if (unarmed && cue.finalLanding && !groundImpact && !UltimateActive)
                         Spawn(lightHit, ground + Vector3.up * .12f, FacingCamera(), .8f, "light_hit");
                     PublishContact(ContactKind.Ground, ground, cue);
                     break;
@@ -333,9 +334,10 @@ public sealed partial class BattleVfxPlayer : MonoBehaviour
         return heavy ? sequenceHeavyHit : sequenceLightHit;
     }
 
-    Quaternion ContactRotation(BattleSfxBank.Cue cue)
+    bool UltimateActive => ultimate && ultimate.Directing(owner);
+
+    Vector3 ContactMotion(BattleSfxBank.Cue cue)
     {
-        Quaternion facing = FacingCamera();
         Vector3 motion = Vector3.zero;
         if (Enum.TryParse(cue.contactSource, out HumanBodyBones limb))
         {
@@ -353,7 +355,13 @@ public sealed partial class BattleVfxPlayer : MonoBehaviour
                     if (delta.sqrMagnitude > fastest) { fastest = delta.sqrMagnitude; motion = delta; }
                 }
         }
-        Vector3 screen = Quaternion.Inverse(facing) * motion;
+        return motion;
+    }
+
+    Quaternion ContactRotation(BattleSfxBank.Cue cue)
+    {
+        Quaternion facing = FacingCamera();
+        Vector3 screen = Quaternion.Inverse(facing) * ContactMotion(cue);
         float angle = screen.sqrMagnitude > .000001f ? Mathf.Atan2(screen.y, screen.x) * Mathf.Rad2Deg : 0;
         return facing * Quaternion.Euler(0, 0, angle);
     }
@@ -363,7 +371,7 @@ public sealed partial class BattleVfxPlayer : MonoBehaviour
         if (!owner || !receiver) return;
         var impact = new Impact(owner, attacker, receiver, owner.Move, kind, position, cue.seconds,
             IsFinishingContact, cue, ((ulong)presentationSequence << 32) | (uint)nextCue);
-        if (ultimate) ultimate.Contact(impact);
+        if (UltimateActive) ultimate.Contact(impact, kind == ContactKind.Ground ? Vector3.down : ContactMotion(cue));
         ContactOccurred?.Invoke(impact);
     }
 
@@ -433,7 +441,7 @@ public sealed partial class BattleVfxPlayer : MonoBehaviour
             EffectPlayed?.Invoke(cue, trail);
             return;
         }
-        if (!prefab || !attacker) return;
+        if ((!prefab && !UltimateActive) || !attacker) return;
         Transform anchor = null;
         Renderer bladeAnchor = null;
         Vector3 point = BonePosition(attacker, HumanBodyBones.RightHand), movement = Vector3.zero;
@@ -458,6 +466,16 @@ public sealed partial class BattleVfxPlayer : MonoBehaviour
                 var limb = BoneTransform(attacker, bone);
                 if (limb) Consider(limb, limb.position);
             }
+        if (UltimateActive)
+        {
+            ultimate.StartSwing(anchor, point, movement, timing.seconds, useBlade && !unarmed);
+            if (anchor)
+            {
+                PlayedEffectCount++;
+                EffectPlayed?.Invoke(cue, anchor.gameObject);
+            }
+            return;
+        }
         Quaternion cameraRotation = FacingCamera();
         Vector3 screenMotion = Quaternion.Inverse(cameraRotation) * movement;
         // WHOOSH stays readable. Pack slash arcs rotate along the evaluated weapon sweep.

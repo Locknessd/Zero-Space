@@ -123,6 +123,8 @@ namespace FrankRetarget
             return "frank/" + index + role;
         }
 
+        int directedShot = -1;
+
         bool ApplyBattle(float deltaTime, bool immediate)
         {
             if (fixedBattleView) return ApplyFixedBattleView(deltaTime, immediate);
@@ -145,9 +147,12 @@ namespace FrankRetarget
                 battleRotation = playback.AttackerActor.transform.rotation;
             }
             if (!playing) { battlePlayback = null; battlePlaybackId = -1; }
-            CollectFramingPoints(framingPoints);
+            var ultimate = battle.battleVfx ? battle.battleVfx.ultimate : null;
+            bool directing = playing && ultimate && ultimate.Directing(playback);
+            bool fitMeshes = !directing || ultimate.ReturningToWide;
+            if (fitMeshes) CollectFramingPoints(framingPoints);
             Vector3 actionCenter = (battle.leftCombat.transform.position + battle.rightCombat.transform.position) * .5f + Vector3.up;
-            if (framingPoints.Count > 0)
+            if (fitMeshes && framingPoints.Count > 0)
             {
                 var bounds = new Bounds(framingPoints[0], Vector3.zero);
                 foreach (var point in framingPoints) bounds.Encapsulate(point);
@@ -156,12 +161,17 @@ namespace FrankRetarget
             ActiveShot = key == null ? null : library.Find(key);
             FrankCameraLibrary.Frame frame;
             float time = 0;
-            var ultimate = battle.battleVfx ? battle.battleVfx.ultimate : null;
-            if (playing && ultimate && ultimate.Directing(playback))
+            bool cut = false;
+            if (directing)
             {
                 key = playback.Move.moveName;
                 time = playback.SampleTime;
-                frame = ultimate.Shot(actionCenter, framingPoints);
+                frame = ultimate.Shot(actionCenter, framingPoints, out int shot);
+                // Directed framing uses bones and the contact location in place of baked mesh bounds.
+                framingPointOwners.Clear();
+                for (int i = 0; i < framingPoints.Count; i++) framingPointOwners.Add(null);
+                cut = !newSequence && directedShot >= 0 && shot != directedShot;
+                directedShot = shot;
             }
             else if (ActiveShot != null && ActiveShot.frames != null && ActiveShot.frames.Length > 0)
             {
@@ -192,11 +202,12 @@ namespace FrankRetarget
                 Vector3 focus = actionCenter;
                 frame = new FrankCameraLibrary.Frame { focus = focus, position = focus + new Vector3(0, .65f, battleIdleDistance), fov = 42 };
             }
+            if (!directing) directedShot = -1;
             // Dolly along the existing viewing ray: preserve each take's angle and lens.
             // ApplyFrame still fits the actual bodies and weapons when a take needs more room.
             frame.position = frame.focus + (frame.position - frame.focus) * battleDistanceScale;
             return ApplyFrame(battleCamera, frame, key, time, newSequence || key != currentKey,
-                deltaTime, immediate, false, true);
+                deltaTime, immediate || cut, false, true);
         }
 
         void LateUpdate()
@@ -228,6 +239,7 @@ namespace FrankRetarget
                 activeTransitionDuration = Mathf.Clamp(transitionDuration + angle * .009f + Mathf.Abs(Mathf.Log(radiusRatio)) * .22f + Vector3.Distance(transitionFrom.focus, frame.focus) * .045f, .65f, 1.45f);
                 if (battle && readableBattleFraming)
                     activeTransitionDuration = Mathf.Clamp(battleTransitionSeconds + angle * .002f, .15f, .65f);
+                if (battle && directedShot == 0) activeTransitionDuration = Mathf.Min(activeTransitionDuration, .14f);
                 transitionTime = 0;
                 transitioning = true;
                 SafetyDolly = 0;

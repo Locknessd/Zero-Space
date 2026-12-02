@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 /// <summary>One reusable draw for the luminous paths. Width is measured in arena units.</summary>
-internal sealed class UltimateEnergyMesh
+internal sealed partial class UltimateEnergyMesh
 {
     internal GameObject Root { get; }
     readonly Mesh mesh;
@@ -37,13 +37,13 @@ internal sealed class UltimateEnergyMesh
     }
 
     internal void Draw(BattleUltimateScore score, Transform camera, Vector3 hand, float facing,
-        float time, float charge, Vector3 hit, float age, float strength, bool final)
+        float time, float charge, Vector3 hit, Vector3 strike, float age, float strength, bool final)
     {
         positions.Clear();
         uv.Clear();
         colors.Clear();
         indices.Clear();
-        tint = score.tint;
+        tint = score.tint.linear;
         eye = camera.position;
         local = Root.transform.worldToLocalMatrix;
         Vector3 lane = Vector3.right * facing;
@@ -52,26 +52,10 @@ internal sealed class UltimateEnergyMesh
             Charge(hand, lane, time, charge, score);
             Glow(hand, camera, .22f + .14f * charge, charge * .52f);
         }
-        float life = final ? .48f : .19f;
+        DrawSwing(time);
+        float life = final ? .54f : .26f;
         if (age < life && strength > 0)
-        {
-            float u = Mathf.Clamp01(age / life);
-            float spread = 1 - (1 - u) * (1 - u);
-            float size = (.45f + .83f * spread) * Mathf.Lerp(.42f, 1.25f, strength);
-            Vector3 axis = Quaternion.AngleAxis(score.strokeAngle * facing, Vector3.forward) * lane;
-            if (final || strength > .5f)
-                Signature(score, hit, lane, axis, size, u);
-            if (final || strength > .5f)
-                Glow(hit, camera, size * (final ? .71f : .40f), .50f * (1 - u));
-            Sparks(hit, lane, axis, size, strength, u);
-            if (final)
-            {
-                Vector3 ground = new Vector3(hit.x, floorHeight + .045f, hit.z);
-                float radius = .22f + spread * 1.72f;
-                Arc(ground, lane, Vector3.forward, radius, radius, .08f, 3.04f, .055f, 1 - u);
-                Arc(ground, lane, Vector3.forward, radius, radius, 3.28f, 6.2f, .055f, 1 - u);
-            }
-        }
+            DrawContact(score, camera, hit, lane, strike, age / life, strength, final);
         renderer.enabled = positions.Count != 0;
         if (!renderer.enabled) return;
         mesh.Clear();
@@ -86,85 +70,23 @@ internal sealed class UltimateEnergyMesh
     void Charge(Vector3 hand, Vector3 lane, float time, float weight, BattleUltimateScore score)
     {
         Vector3 up = Vector3.up;
-        float radius = .12f + .23f * (1 - weight);
+        float radius = .09f + .14f * (1 - weight);
         Vector3 plane = (lane * .55f + Vector3.forward * .84f).normalized;
-        float spin = time * (score.offHand ? -6 : 6);
-        Arc(hand, plane, up, radius, radius * 1.14f, spin, spin + 4.8f, .036f, weight);
-        Arc(hand, lane, (up * .4f + Vector3.back).normalized, radius * 1.4f, radius,
-            2 - spin, 6.6f - spin, .025f, weight);
-        for (int i = 0; i < 3; i++)
+        float spin = time * (score.offHand ? -4 : 4);
+        if (score.shape == BattleUltimateScore.Shape.Halo || score.shape == BattleUltimateScore.Shape.Coil)
         {
-            float a = spin * .35f + Tau * i / 3f;
-            Vector3 outer = lane * Mathf.Cos(a) + up * Mathf.Sin(a) + Vector3.forward * .3f;
-            Bolt(hand + outer * (.24f + .34f * weight), hand, .05f, .021f, weight, i + Mathf.Floor(time * 14));
+            Arc(hand, plane, up, radius, radius * 1.14f, spin, spin + 4.8f, .025f, weight);
+            Arc(hand, lane, (up * .4f + Vector3.back).normalized, radius * 1.16f, radius,
+                2 - spin, 5.6f - spin, .014f, weight);
         }
-    }
-
-    void Signature(BattleUltimateScore score, Vector3 hit, Vector3 lane, Vector3 axis, float size, float u)
-    {
-        Vector3 up = Vector3.up;
-        Vector3 normal = new Vector3(-axis.y, axis.x, .12f).normalized;
-        float fade = 1 - u;
-        for (int i = 0; i < score.strokes; i++)
-        {
-            float f = score.strokes == 1 ? .5f : (float)i / (score.strokes - 1);
-            switch (score.shape)
-            {
-                case BattleUltimateScore.Shape.Halo:
-                    Vector3 plane = (Vector3.forward + lane * (.24f + f * .5f)).normalized;
-                    float radius = size * (.58f + f * .48f);
-                    Arc(hit + lane * size * f * .48f, up, plane, radius, radius,
-                        .2f + f * 2, 6.15f + f * 2, .075f - f * .025f, fade);
-                    break;
-                case BattleUltimateScore.Shape.Crescent:
-                    Arc(hit - axis * size * .12f, axis, normal, size * (1 + f * .35f),
-                        size * (.75f + f * .28f), -1.65f + f * .65f + u * .65f,
-                        1.70f + f * .2f + u * .65f, .105f - f * .045f, fade);
-                    break;
-                case BattleUltimateScore.Shape.Split:
-                    var edge = Quaternion.AngleAxis((f - .5f) * 92, Vector3.forward) * axis;
-                    Streak(hit - edge * size * 1.25f, hit + edge * size * 1.55f, .085f, fade);
-                    break;
-                case BattleUltimateScore.Shape.Lance:
-                case BattleUltimateScore.Shape.Tracer:
-                    float drift = (f - .5f) * size * .48f;
-                    Vector3 end = hit + axis * size * (1.3f + f * .6f) + normal * drift;
-                    if (score.shape == BattleUltimateScore.Shape.Tracer)
-                        Streak(hit - axis * size * (.8f - f * .38f) + normal * drift, end, .055f, fade);
-                    else
-                        Bolt(hit - axis * size * .75f, end, .09f, .062f, fade, i + 3);
-                    break;
-                case BattleUltimateScore.Shape.Coil:
-                    for (int j = 0; j < path.Length; j++)
-                    {
-                        float v = (float)j / (path.Length - 1);
-                        float theta = Tau * (v + f * .63f + u * .26f);
-                        path[j] = hit + lane * ((v - .35f) * size * 1.65f)
-                            + (up * Mathf.Sin(theta) + Vector3.forward * Mathf.Cos(theta)) * size * (.28f + .34f * v);
-                    }
-                    Ribbon(path.Length, .06f, fade);
-                    break;
-                case BattleUltimateScore.Shape.Fault:
-                    Vector3 ground = new Vector3(hit.x, floorHeight + .045f, hit.z);
-                    Vector3 foot = ground + lane * (f - .35f) * size * 2.3f + Vector3.forward * .12f;
-                    Bolt(foot, hit + up * size * (.45f + .8f * Mathf.Sin(Mathf.PI * f))
-                        + lane * (f - .52f) * size * 1.45f, .13f, .065f, fade, i + 8);
-                    break;
-            }
-        }
-    }
-
-    void Sparks(Vector3 hit, Vector3 lane, Vector3 axis, float size, float strength, float u)
-    {
-        int count = 5 + Mathf.RoundToInt(10 * strength);
+        int count = score.shape == BattleUltimateScore.Shape.Tracer ? 2 : 3;
         for (int i = 0; i < count; i++)
         {
-            float a = i * 2.39996f;
-            Vector3 dir = (axis * .72f + lane * Mathf.Cos(a) + Vector3.up * Mathf.Sin(a)
-                + Vector3.forward * (.18f + .42f * Mathf.Sin(a * 3))).normalized;
-            float speed = .55f + Mathf.Repeat(i * .618f, 1) * .95f;
-            Vector3 p = hit + dir * size * speed * (.22f + 1.15f * u) - Vector3.up * u * u * .32f;
-            Streak(p - dir * size * (.1f + .2f * (1 - u)), p, .018f + strength * .014f, 1 - u);
+            float a = spin * .35f + Tau * i / count;
+            Vector3 outer = lane * Mathf.Cos(a) + up * Mathf.Sin(a) + Vector3.forward * .3f;
+            float gather = 1 - Mathf.Repeat(time * 2 + i * .39f, 1);
+            Vector3 source = hand + outer * (.16f + .24f * gather);
+            Bolt(source, hand, .033f * gather, .012f + .006f * gather, weight * gather, i + Mathf.Floor(time * 13));
         }
     }
 

@@ -5,6 +5,32 @@ public sealed partial class BattleUltimate
 {
     Transform spine, head, leftArm, rightArm;
 
+    Transform swingAnchor;
+    Vector3 swingLocal;
+    float swingUntil;
+    bool swingBlade;
+
+    internal void StartSwing(Transform anchor, Vector3 point, Vector3 delta, float time, bool blade)
+    {
+        if (!anchor || energy == null) return;
+        swingAnchor = anchor;
+        swingLocal = anchor.InverseTransformPoint(point);
+        swingBlade = blade;
+        if (blade && pair.AttackerActor.TryGetSourceWeaponTip(out var tip, out _)) point = tip;
+        swingUntil = time + .23f;
+        energy.ClearSwing();
+        energy.AppendSwing(point - delta, time - 1f / 30, blade ? .045f : .029f);
+        energy.AppendSwing(point, time, blade ? .045f : .029f);
+    }
+
+    void SampleSwing(float time)
+    {
+        if (!swingAnchor || time > swingUntil) return;
+        Vector3 point = swingAnchor.TransformPoint(swingLocal);
+        if (swingBlade && pair.AttackerActor.TryGetSourceWeaponTip(out var tip, out _)) point = tip;
+        energy.AppendSwing(point, time, swingBlade ? .045f : .029f);
+    }
+
     void BindWindup(Animator animator)
     {
         spine = animator.GetBoneTransform(HumanBodyBones.Spine);

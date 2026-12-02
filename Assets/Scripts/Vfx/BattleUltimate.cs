@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using FrankRetarget;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -9,7 +8,11 @@ using UnityEngine.Rendering.Universal;
 [DefaultExecutionOrder(13600)]
 public sealed partial class BattleUltimate : MonoBehaviour
 {
-    [SerializeField] Shader energyShader;
+    [SerializeField] Shader energyShader, portraitShader, bladeShader;
+    internal Material BladeMaterial { get; private set; }
+    Vector3 strikeAxis, muzzle;
+    float shotTime;
+
     [SerializeField] Camera view;
     FrankBattlePairPlayback pair;
     BattleUltimateScore score;
@@ -18,12 +21,28 @@ public sealed partial class BattleUltimate : MonoBehaviour
     Volume grade;
     VolumeProfile profile;
     Light edge;
+    GameObject contactMarker;
+
     ColorAdjustments color;
     LensDistortion distortion;
     float first, accent, finish, facing, effectAge, strength;
     int playbackId;
     Vector3 impact;
     bool released;
+
+    internal void Gunshot(Vector3 origin, float time)
+    {
+        muzzle = origin;
+        shotTime = time;
+    }
+
+    internal bool OwnsContact(GameObject effect) => contactMarker && contactMarker == effect;
+
+    internal GameObject MarkContact(Vector3 position, Quaternion rotation)
+    {
+        contactMarker.transform.SetPositionAndRotation(position, rotation);
+        return contactMarker;
+    }
 
     public bool Directing(FrankBattlePairPlayback playback) =>
         isActiveAndEnabled && pair && pair == playback && pair.Playing && pair.PlaybackId == playbackId;
@@ -44,11 +63,18 @@ public sealed partial class BattleUltimate : MonoBehaviour
         chest = source.Animator.GetBoneTransform(HumanBodyBones.Chest);
         victim = target.Animator.GetBoneTransform(HumanBodyBones.Chest);
         victimHead = target.Animator.GetBoneTransform(HumanBodyBones.Head);
+        victimLeftShoulder = target.Animator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
+        victimRightShoulder = target.Animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
+        victimHips = target.Animator.GetBoneTransform(HumanBodyBones.Hips);
         hand = source.Animator.GetBoneTransform(score.offHand ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
         facing = Mathf.Sign(target.transform.position.x - source.transform.position.x);
         if (energy == null) PrepareStage();
         energy.floorHeight = groundHeight;
         BindWindup(source.Animator);
+        BindPortrait(source.Animator);
+        BindPortrait(target.Animator);
+        RetireUnusedPortraits();
+        if (BladeMaterial) BladeMaterial.SetColor("_EdgeColor", score.tint.linear);
         color.colorFilter.Override(Color.Lerp(Color.white, score.tint, .095f));
         grade.enabled = true;
         edge.enabled = true;
@@ -57,7 +83,10 @@ public sealed partial class BattleUltimate : MonoBehaviour
     void PrepareStage()
     {
         energy = new UltimateEnergyMesh(transform, energyShader);
+        if (bladeShader) BladeMaterial = new Material(bladeShader) { name = "Ultimate cutting edge" };
         var stage = energy.Root;
+        contactMarker = new GameObject("Ultimate contact");
+        contactMarker.transform.SetParent(stage.transform, false);
         grade = stage.AddComponent<Volume>();
         grade.isGlobal = true;
         grade.priority = 80;
@@ -65,11 +94,11 @@ public sealed partial class BattleUltimate : MonoBehaviour
         profile = ScriptableObject.CreateInstance<VolumeProfile>();
         grade.sharedProfile = profile;
         color = profile.Add<ColorAdjustments>();
-        color.contrast.Override(16);
-        color.saturation.Override(-12);
+        color.contrast.Override(9);
+        color.saturation.Override(-4);
         color.postExposure.Override(-.65f);
         var vignette = profile.Add<Vignette>();
-        vignette.intensity.Override(.38f);
+        vignette.intensity.Override(.23f);
         vignette.smoothness.Override(.65f);
         distortion = profile.Add<LensDistortion>();
         distortion.intensity.Override(0);
@@ -107,54 +136,29 @@ public sealed partial class BattleUltimate : MonoBehaviour
 
     internal bool FinalBeat(BattleVfxPlayer.Impact hit) => Directing(hit.playback) && At(hit.seconds, finish);
 
-    internal void Contact(BattleVfxPlayer.Impact hit)
+    internal void Contact(BattleVfxPlayer.Impact hit, Vector3 velocity)
     {
         if (!Directing(hit.playback) || released) return;
+        if (hit.kind == BattleVfxPlayer.ContactKind.Ground && !At(hit.seconds, finish) && !hit.cue.damageOnLanding) return;
         released = At(hit.seconds, finish);
+        if (released) SetReactionView();
+        var lane = Vector3.right * facing;
+        strikeAxis = velocity.sqrMagnitude > .000016f ? velocity.normalized
+            : Quaternion.AngleAxis(score.strokeAngle * facing, Vector3.forward) * lane;
+        energy.ClearTracer();
+        if (hit.cue.contactSource == "Gun" && At(hit.seconds, shotTime))
+        {
+            Vector3 travel = hit.position - muzzle;
+            if (travel.sqrMagnitude > .01f)
+            {
+                strikeAxis = travel.normalized;
+                energy.SetTracer(muzzle, hit.position);
+            }
+        }
         strength = released ? 1 : At(hit.seconds, accent) ? .62f : .24f;
         effectAge = 0;
-        impact = hit.position;
-    }
-
-    internal FrankCameraLibrary.Frame Shot(Vector3 center, List<Vector3> framingPoints)
-    {
-        float t = pair.SampleTime;
-        float opening = Ease(0, Mathf.Min(first, .65f), t);
-        float track = Ease(first * .65f, Mathf.Max(first, finish - .24f), t);
-        float cut = Ease(finish - .14f, finish + .006f, t);
-        float back = Recovery(t);
-        var subject = chest ? chest.position : center;
-        var opponent = victim ? victim.position : center;
-        // Open on the faces and charged grip, widen for the travelling stroke, then cut in on the reaction.
-        var faces = new Bounds(subject, Vector3.one * .32f);
-        faces.Encapsulate(opponent);
-        if (head) faces.Encapsulate(head.position + Vector3.up * .18f);
-        if (victimHead) faces.Encapsulate(victimHead.position + Vector3.up * .18f);
-        if (hand) faces.Encapsulate(hand.position);
-        if (released) faces.Encapsulate(impact);
-        faces.Expand(new Vector3(.44f, .32f, .24f));
-        float close = Mathf.Max(1 - opening, cut * (1 - back));
-        for (int i = 0; i < framingPoints.Count; i++)
-            framingPoints[i] = Vector3.Lerp(framingPoints[i], faces.ClosestPoint(framingPoints[i]), close);
-        Vector3 focus = Vector3.Lerp(center, faces.center, close * .85f);
-        focus = Vector3.Lerp(focus, subject, .24f * (1 - opening));
-        focus = Vector3.Lerp(focus, opponent, .35f * cut * (1 - back));
-        focus = Vector3.Lerp(focus, center, back);
-        float yaw = Mathf.Lerp(score.entryYaw, -score.entryYaw * .36f, track);
-        yaw = Mathf.Lerp(yaw, score.finishYaw, cut) * facing;
-        float pitch = Mathf.Lerp(-5f, 7f, opening);
-        pitch = Mathf.Lerp(pitch, score.elevation, cut);
-        float lens = Mathf.Lerp(31, 42, opening);
-        lens = Mathf.Lerp(lens, 30, cut);
-        float distance = Mathf.Lerp(2.65f, 4.5f, opening);
-        distance = Mathf.Lerp(distance, 2.85f, cut);
-        Vector3 offset = Quaternion.Euler(-pitch, yaw, 0) * Vector3.forward * distance;
-        return new FrankCameraLibrary.Frame
-        {
-            focus = focus,
-            position = focus + Vector3.Lerp(offset, new Vector3(0, .65f, 5), back),
-            fov = Mathf.Lerp(lens, 42, back)
-        };
+        impact = hit.kind != BattleVfxPlayer.ContactKind.Ground && hit.cue.impactAtWeaponTip
+            ? contactMarker.transform.position : hit.position;
     }
 
     void LateUpdate()
@@ -167,19 +171,25 @@ public sealed partial class BattleUltimate : MonoBehaviour
         float brace = Ease(finish - .36f, finish - .07f, t) * (1 - Ease(finish, finish + .055f, t));
         float pulse = strength * (1 - Ease(0, .43f, effectAge));
         grade.weight = weight;
-        color.postExposure.value = -.64f - brace * .45f + pulse * .35f;
-        distortion.intensity.value = -.12f * pulse;
+        color.postExposure.value = -.19f - brace * .18f + pulse * .09f;
+        distortion.intensity.value = -.055f * pulse;
         edge.color = score.tint;
         edge.intensity = weight * (1.4f + charge * 1.8f + pulse * 4);
-        edge.transform.position = Vector3.Lerp(hand.position, victim.position, Mathf.Max(brace, pulse))
-            + new Vector3(-facing * .35f, .45f, -.65f);
-        energy.Draw(score, view.transform, hand.position, facing, t, Mathf.Max(charge, brace * .82f),
-            impact, effectAge, strength, released);
+        edge.transform.position = Vector3.Lerp(hand.position, impact, pulse) + Vector3.forward * .32f;
+        UpdatePortrait(weight, charge, pulse);
+        SampleSwing(t);
+        energy.Draw(score, view.transform, hand.position, facing, t, released ? 0 : Mathf.Max(charge, brace * .70f),
+            impact, strikeAxis, effectAge, strength, released);
         if (Time.timeScale > 0) effectAge += Time.deltaTime;
     }
 
     internal void Clear()
     {
+        RestorePortrait();
+        swingAnchor = null;
+        energy?.ClearSwing();
+        shotTime = float.NegativeInfinity;
+        energy?.ClearTracer();
         pair = null;
         strength = 0;
         effectAge = 1;
@@ -193,6 +203,8 @@ public sealed partial class BattleUltimate : MonoBehaviour
 
     void OnDestroy()
     {
+        DisposePortrait();
+        if (BladeMaterial) Destroy(BladeMaterial);
         energy?.Dispose();
         if (profile)
         {

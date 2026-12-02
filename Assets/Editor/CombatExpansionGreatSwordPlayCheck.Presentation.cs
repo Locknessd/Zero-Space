@@ -167,7 +167,21 @@ namespace FrankRetarget.Editor
             sawFlash |= feedback.flash.isActiveAndEnabled && feedback.flash.Progress < 1 && feedback.flash.color.a > 0;
             sawTrail |= game.battleVfx.weaponTrails.ActiveTrailCount > 0 &&
                 game.battleVfx.weaponTrails.SampledPoseCount > trailsBefore;
-            if (expectSurface)
+            var director = game.battleVfx.ultimate;
+            if (director && director.Directing(pair) && feedback.IsHolding)
+            {
+                var stage = director.transform.Find("Ultimate strokes");
+                var mesh = stage ? stage.GetComponent<MeshFilter>() : null;
+                var lamp = stage ? stage.GetComponentInChildren<Light>() : null;
+                sawFlash |= mesh && mesh.sharedMesh && mesh.sharedMesh.vertexCount > 0 &&
+                    mesh.GetComponent<MeshRenderer>().enabled;
+                sawLights |= lamp && lamp.enabled && lamp.intensity > 0;
+                foreach (var skin in target.Animator.GetComponentsInChildren<SkinnedMeshRenderer>())
+                foreach (var material in skin.sharedMaterials)
+                    sawSurface |= material && material.shader.name == "Battle/Ultimate Portrait" &&
+                        material.GetVector("_Kicker").w > .1f;
+            }
+            else if (expectSurface)
                 foreach (var renderer in target.GetComponentsInChildren<Renderer>(false))
                 {
                     renderer.GetPropertyBlock(surfaceBlock);

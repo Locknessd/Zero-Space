@@ -108,6 +108,7 @@ public sealed class BattleLightingRig : MonoBehaviour
     void OnEffect(string cue, GameObject effect)
     {
         if (!effect || pulses == null || pulses.Length == 0) return;
+        if (vfx && vfx.ultimate && vfx.ultimate.OwnsContact(effect)) return;
         bool heavy = cue == "heavy_hit";
         bool ground = cue == "ground_impact";
         if (!heavy && !ground && cue != "light_hit") return;

@@ -7,7 +7,7 @@ public sealed partial class BattleVfxPlayer
 
     void PlayGunShot(BattleSfxBank.Cue cue)
     {
-        if (!gunMuzzleFlash || !owner || weapon != TrumpWeaponManager.WeaponType.GunSword)
+        if ((!gunMuzzleFlash && !UltimateActive) || !owner || weapon != TrumpWeaponManager.WeaponType.GunSword)
             return;
         var renderers = owner.AttackerActor?.Pose?.weaponRenderers;
         if (renderers == null)
@@ -31,6 +31,7 @@ public sealed partial class BattleVfxPlayer
             if (!mesh.bounds.IntersectRay(ray, out float distance))
                 continue;
             Vector3 muzzle = gun.transform.TransformPoint(ray.GetPoint(distance));
+            if (UltimateActive) ultimate.Gunshot(muzzle, cue.seconds);
             Spawn(gunMuzzleFlash, muzzle, Quaternion.LookRotation(direction), 1, "gun_shot");
             return;
         }

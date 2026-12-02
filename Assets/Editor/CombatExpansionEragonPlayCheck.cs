@@ -18,7 +18,7 @@ namespace FrankRetarget.Editor
         static int[] samples;
         static bool running, launched;
         static int step, frame, completed, contacts;
-        static int whiteBloodHits;
+        static int visualContacts;
         static string effectError;
         static double began;
         static Vector3 leftPosition, rightPosition;
@@ -83,10 +83,21 @@ namespace FrankRetarget.Editor
                 bool hasTip = active.AttackerActor.TryGetSourceWeaponTip(out Vector3 position, out Vector3 direction);
                 float distance = Vector3.Distance(effect.transform.position, position);
                 float alignment = Vector3.Dot(effect.transform.forward, direction);
-                if (!prefab || effect.name != prefab.name + "(Clone)" || !hasTip ||
-                    distance > .0001f || alignment < .999f)
-                    throw new InvalidOperationException($"Invalid white-blood origin: effect={effect.name}; " +
+                if (!hasTip || distance > .0001f || alignment < .999f)
+                    throw new InvalidOperationException($"Invalid Eragon contact origin: effect={effect.name}; " +
                         $"tip={hasTip}; distance={distance:F6}; alignment={alignment:F6}.");
+                var director = game.battleVfx.ultimate;
+                if (director && director.Directing(active))
+                {
+                    var paths = effect.GetComponentInParent<MeshFilter>();
+                    if (!effect.transform.IsChildOf(director.transform) || !paths || !paths.sharedMesh ||
+                        !paths.GetComponent<MeshRenderer>().sharedMaterial.shader.isSupported)
+                        throw new InvalidOperationException("Eragon contact has no directed VFX renderer.");
+                    visualContacts++;
+                    return;
+                }
+                if (!prefab || effect.name != prefab.name + "(Clone)")
+                    throw new InvalidOperationException("Missing Eragon weapon-tip prefab.");
                 var systems = effect.GetComponentsInChildren<ParticleSystem>();
                 if (systems.Length == 0 || systems.Sum(system => system.particleCount) == 0)
                     throw new InvalidOperationException("White-blood contact burst was empty.");
@@ -99,7 +110,7 @@ namespace FrankRetarget.Editor
                         !material.shader.isSupported)
                         throw new InvalidOperationException("White-blood particles have invalid color or simulation.");
                 }
-                whiteBloodHits++;
+                visualContacts++;
             }
             catch (Exception error)
             {
@@ -159,10 +170,9 @@ namespace FrankRetarget.Editor
                 if (game.IsAnimationTestPlaying)
                     return;
                 if (game.CompletedAnimationTests != completed + 1 || contacts != CombatExpansionEragonSetup.RepeatCount ||
-                    whiteBloodHits != CombatExpansionEragonSetup.RepeatCount)
+                    visualContacts != CombatExpansionEragonSetup.RepeatCount)
                     throw new InvalidOperationException("Eragon must finish once with exactly five live contacts.");
-                Report.AppendLine("PASS case=" + step + ": five white-blood bursts at the weapon tip; " +
-                    "white particles visible immediately, with world-space simulation.");
+                Report.AppendLine("PASS case=" + step + " five visual contacts aligned to the sampled weapon tip.");
                 for (int index = 0; index < CombatExpansionEragonSetup.RepeatCount; index++)
                 {
                     if (samples[index] < 2 || probes[index] == null)
@@ -200,7 +210,7 @@ namespace FrankRetarget.Editor
             probes = new CombatExpansionEragonSetup.MotionProbe[CombatExpansionEragonSetup.RepeatCount][];
             samples = new int[CombatExpansionEragonSetup.RepeatCount];
             contacts = 0;
-            whiteBloodHits = 0;
+            visualContacts = 0;
             effectError = null;
             completed = game.CompletedAnimationTests;
             if (!game.PlayAnimationTest(side, move))
