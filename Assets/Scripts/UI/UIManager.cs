@@ -30,6 +30,8 @@ public class MemeBattleUI : MonoBehaviour
 {
     public static MemeBattleUI Instance { get; private set; }
 
+    [System.NonSerialized] public DuelHud duel;
+
     public enum Side { Left, Right }
 
     /// <summary>
@@ -154,6 +156,7 @@ public class MemeBattleUI : MonoBehaviour
     /// </summary>
     public void SetFighterName(Side side, string name)
     {
+        duel?.Identity((int)side);
         var slot = GetSlot(side);
         if (slot?.nameText == null) return;
         slot.nameText.text = name ?? string.Empty;
@@ -171,6 +174,7 @@ public class MemeBattleUI : MonoBehaviour
     {
         var slot = GetSlot(side);
         if (slot == null) return;
+        if (duel && !BomRendererSettings.Enabled) duel.fighters[(int)side].SetHealth(currentHp, maxHp, false, false);
         int healthIndex = SideIndex(side);
         bool changed = _displayedHp[healthIndex].HasValue && _displayedHp[healthIndex].Value != currentHp;
         bool damaged = changed && currentHp < _displayedHp[healthIndex].Value;
@@ -205,6 +209,8 @@ public class MemeBattleUI : MonoBehaviour
     public void UpdateRage(Side side, float current, float max)
     {
         var slot = GetSlot(side);
+        if (duel && !BomRendererSettings.Enabled && max > 0f)
+            duel.fighters[(int)side].SetEnergy(current, max, 0, false);
         if (slot?.rageSlider == null) return;
         slot.rageSlider.value = max > 0f ? Mathf.Clamp01(current / max) : 0f;
     }
@@ -428,6 +434,7 @@ public class MemeBattleUI : MonoBehaviour
     /// </summary>
     public void ResetForNewMatch()
     {
+        duel?.ResetBout(false);
         ResetTransientEffects();
         _displayedHp[0] = _displayedHp[1] = null;
         HideResult();
@@ -439,7 +446,7 @@ public class MemeBattleUI : MonoBehaviour
             if (slot == null) continue;
 
             UpdateHealth(side, defaultInitialMaxHpAtomic, defaultInitialMaxHpAtomic);
-            UpdateRage(side, 0f, 1f);
+            if (slot.rageSlider) slot.rageSlider.value = 0f;
             ClearDialogue(side);
         }
 

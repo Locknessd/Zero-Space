@@ -27,7 +27,7 @@ public sealed class BomSkillEffects : MonoBehaviour
     {
         game = manager;
         hud = GetComponent<BomArenaHud>();
-        Prewarm();
+        if (!game.Duel) Prewarm();
     }
 
     private void Prewarm()
@@ -100,6 +100,7 @@ public sealed class BomSkillEffects : MonoBehaviour
             if (playHealing) hud.PlayHealing(side);
             return;
         }
+        if (game && game.Duel) return;
         if (badges.Count >= MaximumBadges) Remove(0);
         Badge badge = null;
         foreach (var candidate in pool)

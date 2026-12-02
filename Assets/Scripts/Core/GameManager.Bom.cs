@@ -70,6 +70,7 @@ public partial class GameManager
             if (snapshot == null)
             {
                 _bom.Reset(null, 100000000);
+                Duel?.ServerBoundary(_bom, false);
                 _matchEnded = false;
                 _bomLastFinished = null;
                 _bomHud?.SetNotice("WAITING FOR THE NEXT BATTLE");
@@ -77,6 +78,7 @@ public partial class GameManager
                 return;
             }
             _bom.Snapshot(snapshot);
+            Duel?.ServerBoundary(_bom, false);
             Debug.Log("[BOM] Applied snapshot match=" + _bom.MatchId +
                 " status=" + snapshot.Value<string>("status") +
                 " turn=" + _bom.TurnNo + ". Snapshot history is not replayed.");
@@ -115,6 +117,7 @@ public partial class GameManager
                 _matchEnded = false;
                 _bomLastFinished = null;
                 _bom.Reset(envelope.Value<string>("matchId"), payload.Value<long?>("hp") ?? 100000000);
+                Duel?.ServerBoundary(_bom, true);
                 _bomHud?.SetNotice("");
             }
             else if (envelope.Value<string>("matchId") == _bom.MatchId) ApplyBomEvent(eventType, payload);
@@ -239,6 +242,11 @@ public partial class GameManager
         _matchEnded = true;
         _bom.CompleteMatch(p);
         string winner = p.Value<string>("winner");
+        if (winner == "A" || winner == "B")
+        {
+            Duel?.ServerState(_bom);
+            Duel?.Finish(winner == "A" ? 0 : 1);
+        }
         bool ko = (p.Value<string>("reason") ?? p.Value<string>("endReason")) == "KO";
         _bomHud?.SetNotice(ko && (winner == "A" || winner == "B") ? "FIGHTER " + winner + " WINS" : "BATTLE ENDED");
         if (!ko || winner != "A" && winner != "B") return;

@@ -84,6 +84,9 @@ public partial class GameManager : MonoBehaviour
     private CharacterCombat CombatFor(PlayerUI.Side side) =>
         side == PlayerUI.Side.Left ? leftCombat : rightCombat;
 
+    public DuelHud hudPrefab;
+    public DuelHud Duel { get; private set; }
+
     private void Awake()
     {
         Instance = this;
@@ -100,6 +103,11 @@ public partial class GameManager : MonoBehaviour
         {
             Fault("BattleScene chưa cấu hình đủ hai CharacterCombat hợp lệ; event vẫn được giữ tại WebSocket.");
             return;
+        }
+        if (hudPrefab)
+        {
+            Duel = Instantiate(hudPrefab, transform);
+            Duel.Bind(this, UI);
         }
         InitializeCharacterSelection();
         if (positioningController != null)
@@ -583,6 +591,7 @@ public partial class GameManager : MonoBehaviour
                 leftCombat?.ResetCombat();
                 rightCombat?.ResetCombat();
                 UI?.ResetForNewMatch();
+                Duel?.ResetBout(true);
                 var ids = payload["characterIds"] as JArray;
                 long initialHp = payload.Value<long?>("initialHpAtomic") ?? defaultInitialMaxHpAtomic;
                 if (ids != null && ids.Count >= 2)
@@ -635,6 +644,7 @@ public partial class GameManager : MonoBehaviour
                 if (winner.HasValue)
                 {
                     UI?.SetDialogue(ToUISide(winner.Value), "VICTORY!");
+                    Duel?.Finish((int)winner.Value);
                     CombatFor(winner.Value)?.PlayVictory();
                     var defeated = winner.Value == PlayerUI.Side.Left ? PlayerUI.Side.Right : PlayerUI.Side.Left;
                     CombatFor(defeated)?.MarkDead();

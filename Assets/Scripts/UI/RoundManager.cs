@@ -22,6 +22,7 @@ public class RoundManager : MonoBehaviour
     // Countdown timer state
     private System.DateTime _turnClosesAtUtc;
     private bool _timerRunning = false;
+    [System.NonSerialized] public DuelHud duel;
 
     void Update()
     {
@@ -57,6 +58,7 @@ public class RoundManager : MonoBehaviour
     // Start a turn timer using ISO-8601 UTC opens/closes strings from server
     public void StartTurnTimer(int turnNumber, string opensAtIsoUtc, string closesAtIsoUtc)
     {
+        duel?.Deadline(turnNumber, 0);
         if (roundNumberText != null)
         {
             roundNumberText.text = $"Turn {turnNumber}";
@@ -72,6 +74,7 @@ public class RoundManager : MonoBehaviour
         if (System.DateTime.TryParse(closesAtIsoUtc, null, System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal, out var closes))
         {
             _turnClosesAtUtc = closes.ToUniversalTime();
+            duel?.Deadline(turnNumber, new System.DateTimeOffset(_turnClosesAtUtc).ToUnixTimeMilliseconds());
             _timerRunning = true;
         }
         else
@@ -83,6 +86,7 @@ public class RoundManager : MonoBehaviour
 
     public void StopTimer()
     {
+        duel?.StopClock();
         _timerRunning = false;
     }
 

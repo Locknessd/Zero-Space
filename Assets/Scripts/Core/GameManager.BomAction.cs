@@ -62,6 +62,8 @@ public partial class GameManager
             Debug.LogError("[BOM] Could not start " + move.moveName + "; waiting for server resync.");
             yield break;
         }
+        if (action.Value<string>("kind") == "ULTIMATE")
+            Duel?.Ultimate(actor == "A" ? 0 : 1, damagePlan.TotalHpLoss);
         _bom.BeginDistributedAction(actionId, target, damagePlan);
         Debug.Log("[BOM] Damage plan animation=" + move.moveName + " serverHits=" + damagePlan.ServerHitCount +
             " visualHits=" + damagePlan.VisualHitCount + " totalHpLoss=" + damagePlan.TotalHpLoss +

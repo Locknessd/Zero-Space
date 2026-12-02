@@ -19,6 +19,7 @@ public sealed partial class BomArenaHud : MonoBehaviour
     private Font font;
     private BomStatusVfx statusVfx;
     private BomApprovedHudView approved;
+    private DuelHud duel;
     public BomApprovedHudView ApprovedView => approved;
     private bool cursorWasVisible;
     private long lastCountdownSecond = long.MinValue;
@@ -27,6 +28,7 @@ public sealed partial class BomArenaHud : MonoBehaviour
     public void Initialize(GameManager game, MemeBattleUI legacy, BomBattleState presentation)
     {
         state = presentation;
+        duel = game.Duel;
         ui = legacy;
         font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         var canvas = legacy ? legacy.GetComponentInParent<Canvas>(true) : null;
@@ -36,7 +38,14 @@ public sealed partial class BomArenaHud : MonoBehaviour
             canvas = legacy.right.hpSlider.GetComponentInParent<Canvas>(true);
         var textRoot = new GameObject("BOM information text", typeof(RectTransform));
         Root = (RectTransform)textRoot.transform;
-        if (canvas)
+        if (duel)
+        {
+            Root.SetParent(duel.layout, false);
+            Root.anchorMin = Vector2.zero;
+            Root.anchorMax = Vector2.one;
+            Root.offsetMin = Root.offsetMax = Vector2.zero;
+        }
+        else if (canvas)
         {
             Root.SetParent(canvas.transform, false);
             Root.anchorMin = Vector2.zero;
@@ -62,7 +71,12 @@ public sealed partial class BomArenaHud : MonoBehaviour
         }
         Canvas.ForceUpdateCanvases();
         var skin = Resources.Load<BomApprovedHudSkin>("Bom/ApprovedHudSkin");
-        if (skin)
+        if (duel)
+        {
+            for (int i = 0; i < 2; i++)
+                statusLabels[i] = new BomStatusLabels(this, null, i == 1, skin, Root);
+        }
+        else if (skin)
         {
             approved = new BomApprovedHudView(this, game, ui, skin);
             information[0] = approved.Details(0);
@@ -84,7 +98,8 @@ public sealed partial class BomArenaHud : MonoBehaviour
         }
         Canvas.willRenderCanvases += Reflow;
         for (int i = 0; i < 2; i++)
-            statusLabels[i] = new BomStatusLabels(this, information[i], i == 1, skin, approved?.DesignRoot);
+            if (!duel)
+                statusLabels[i] = new BomStatusLabels(this, information[i], i == 1, skin, approved?.DesignRoot);
         if (game.roundManager) game.roundManager.enabled = false;
 #if !UNITY_EDITOR
         foreach (var panel in FindObjectsByType<BattleAnimationTestPanel>(FindObjectsInactive.Include))
@@ -135,6 +150,7 @@ public sealed partial class BomArenaHud : MonoBehaviour
 
     public void SetNotice(string value)
     {
+        duel?.Notice(value);
         if (notice) notice.text = value;
         approved?.Animate(Time.unscaledTime);
     }
@@ -185,6 +201,7 @@ public sealed partial class BomArenaHud : MonoBehaviour
             ui?.UpdateRage(side, fighter.Energy, Math.Max(1, fighter.Threshold));
             resources[i]?.Refresh(values.block, state.MaxHp, fighter.Energy, fighter.Threshold, fighter.Level);
         }
+        duel?.ServerState(state);
         approved?.Refresh(state);
         RefreshInformation();
     }
@@ -193,13 +210,13 @@ public sealed partial class BomArenaHud : MonoBehaviour
     {
         for (int i = 0; i < 2; i++)
         {
-            if (!information[i]) continue;
+            if (!duel && !information[i]) continue;
             string name = i == 0 ? "A" : "B";
             var fighter = state.Side(name);
             string condition = fighter.Condition == "DYING"
                 ? "DYING " + Math.Max(0, (state.DyingDeadline - state.ServerNow) / 1000) + "s"
                 : fighter.Condition ?? "";
-            information[i].text = approved != null ? condition : "RESCUES " + fighter.Rescues +
+            if (information[i]) information[i].text = approved != null ? condition : "RESCUES " + fighter.Rescues +
                 "  |  TURN " + state.TurnNo +
                 (condition.Length > 0 ? "\n" + condition : "");
             statusLabels[i]?.Refresh(fighter.Status, state.TurnNo,
