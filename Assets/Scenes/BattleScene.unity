@@ -17,7 +17,7 @@ RenderSettings:
   m_Fog: 1
   m_FogColor: {r: 0.255, g: 0.265, b: 0.345, a: 1}
   m_FogMode: 3
-  m_FogDensity: .026
+  m_FogDensity: 0.026
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
   m_AmbientSkyColor: {r: 0.31, g: 0.36, b: 0.53, a: 1}
@@ -11033,6 +11033,11 @@ PrefabInstance:
       propertyPath: m_Name
       value: Tideworks - East Basin
       objectReference: {fileID: 0}
+    - target: {fileID: 5070314070357382752, guid: e3c6ba81ce3c08e4d946bdec77fe4946,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7017042244167032776, guid: e3c6ba81ce3c08e4d946bdec77fe4946,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -19881,7 +19886,7 @@ Light:
     m_Type: 2
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 0.90
+    m_Strength: 0.9
     m_Bias: 0.025
     m_NormalBias: 0.18
     m_NearPlane: 0.2
@@ -19934,7 +19939,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 410087039}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.116544233, y: 0.290192410, z: -0.035631148, w: 0.949176605}
+  m_LocalRotation: {x: 0.11654423, y: 0.2901924, z: -0.035631146, w: 0.9491766}
   m_LocalPosition: {x: 0, y: 3, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -39636,6 +39641,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c6303b81a42192849991b3458e9c98ce, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LiveKitPublisher
+  publishGameAudio: 1
+  streamAudioListener: {fileID: 0}
+  audioBitrateKbps: 96
+  maxAudioQueueMilliseconds: 60
+  encoderMode: 0
+  detailedDiagnostics: 1
+  fullExceptionStacks: 1
+  streamingPreset: 3
+  encoderBackend: 1
+  manageRenderFrameRate: 1
+  requireHardwareRendering: 1
+  requireHardwareEncoding: 0
+  readbackRingSize: 8
+  maxVideoFrameAgeMilliseconds: 150
+  performanceLogInterval: 5
+  collectFrameTimings: 1
+  enableSimulcast: 1
+  lowSimulcastHeight: 480
+  lowSimulcastBitrateKbps: 1000
+  mediumSimulcastBitrateKbps: 2500
   serverUrl: ws://127.0.0.1:7880
   roomName: unity-local-test
   accessToken: 
@@ -39647,6 +39672,7 @@ MonoBehaviour:
   framesPerSecond: 60
   bitrateKbps: 2000
   codec: 0
+  flipVideoVertically: 1
   autoConnect: 1
   autoReconnect: 1
   operationTimeoutSeconds: 30
@@ -48151,42 +48177,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1986102421
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1096794214}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ce578feb15a6bc5a1ad34264ab329fb0, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  openingVenue: 4
-  tideworks: {fileID: 1986102422}
-  rig: {fileID: 1096794219}
---- !u!1 &1986102422 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 5070314070357382752, guid: e3c6ba81ce3c08e4d946bdec77fe4946, type: 3}
-  m_PrefabInstance: {fileID: 256168777}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1096794224
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1096794214}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 21ec707b788e45ef9ad18a753e686d26, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::BattleUltimate
-  portraitShader: {fileID: 4800000, guid: 1a739de20a544c8bbdfa0a92a255d928, type: 3}
-  bladeShader: {fileID: 4800000, guid: 8d60518b52c842c690dde5535c41aad7, type: 3}
-  energyShader: {fileID: 4800000, guid: eca7b8b4b88d497b87ebad54cad23d4b, type: 3}
-  view: {fileID: 330585545}
 --- !u!4 &1096794215
 Transform:
   m_ObjectHideFlags: 0
@@ -48218,9 +48208,69 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c086e837cf728c3479649d1d55c9dbff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
+  bomSlotActions:
+  - Heavy_8
+  - Heavy_2
+  - Heavy_7
+  - combo_02
+  - Heavy_Katana
+  - Heavy_Assassin
+  - Vol10_CmnAtemi
+  - Frank_GreatSword_Attack_Execution1
+  - Heavy_6
+  - Heavy_5
+  bomUltimateAction: Heavy_Eragon_Standing
+  bomWeaponPools:
+  - weaponId: 0
+    animations:
+    - Light_1
+    - Light_3
+    - Vol10_CmnAtemi
+    - Vol10_CmnAtemi2
+    - Vol10_CmnAtemi3
+    - Light_JPBOM
+    - Light_SIHO
+    - Light_GSWING
+    - SlapFace_Sequence1
+    - SlapFace_Sequence2
+  - weaponId: 1
+    animations:
+    - Heavy_2
+  - weaponId: 2
+    animations:
+    - Heavy_Assassin
+  - weaponId: 3
+    animations:
+    - Heavy_8
+  - weaponId: 4
+    animations:
+    - Heavy_6
+  - weaponId: 5
+    animations:
+    - Heavy_Katana
+    - Samurai_Execution01
+    - Samurai_Execution10
+  - weaponId: 6
+    animations:
+    - Heavy_7
+  - weaponId: 7
+    animations:
+    - Heavy_5
+  - weaponId: 8
+    animations:
+    - combo_01
+    - combo_02
+    - combo_03
+  - weaponId: 9
+    animations:
+    - Frank_GreatSword_Attack_Ambush
+    - Frank_GreatSword_Attack_Execution1
+    - Frank_GreatSword_Attack_Execution2
+    - Frank_GreatSword_Attack_Execution3
+  bomAllowLegacySlotFallback: 1
+  bomActionSafetySeconds: 0.5
   characterCatalog: {fileID: 11400000, guid: 230146169534e2c4b8a663b365fcf728, type: 2}
   uiManager: {fileID: 548356363}
-  hudPrefab: {fileID: 717774534365230981, guid: 21924fde1e9fa027eb96dc1920825efc, type: 3}
   playerUI: {fileID: 0}
   roundManager: {fileID: 1131032068}
   leftCombat: {fileID: 1339689621}
@@ -48234,6 +48284,7 @@ MonoBehaviour:
   debugMode: 1
   battleSfx: {fileID: 1096794217}
   battleVfx: {fileID: 1096794218}
+  hudPrefab: {fileID: 0}
 --- !u!114 &1096794217
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -48303,10 +48354,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 549de986be638a44a803c5348802b6f6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BattleVfxPlayer
-  ultimate: {fileID: 1096794224}
   gunMuzzleFlash: {fileID: 7050786460454766805, guid: ab0736f64118c384ba067c926e87c729,
     type: 3}
   timeline: {fileID: 11400000, guid: b9fcf333f3b779b4fb2f8b99c20645ad, type: 2}
+  ultimate: {fileID: 1096794224}
   lightHit: {fileID: 107209302594185456, guid: 1fbc5484a7aea20428117ecc90f690f9, type: 3}
   heavyHit: {fileID: 8513164919196455565, guid: 2995e83097d1a014f935fef108f33302,
     type: 3}
@@ -48692,6 +48743,22 @@ MonoBehaviour:
   rightPortrait: {fileID: 887226133}
   battle: {fileID: 1096794216}
   showSelector: 1
+--- !u!114 &1096794224
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1096794214}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21ec707b788e45ef9ad18a753e686d26, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BattleUltimate
+  energyShader: {fileID: 4800000, guid: eca7b8b4b88d497b87ebad54cad23d4b, type: 3}
+  portraitShader: {fileID: 4800000, guid: 1a739de20a544c8bbdfa0a92a255d928, type: 3}
+  bladeShader: {fileID: 4800000, guid: 8d60518b52c842c690dde5535c41aad7, type: 3}
+  view: {fileID: 330585545}
 --- !u!1 &1096831466
 GameObject:
   m_ObjectHideFlags: 0
@@ -51185,6 +51252,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d920b5b910204bfd86b7a733cc83ffd6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatPositioningController
+  keepArenaCentered: 1
+  maximumStandingSeparation: 4
+  arenaReturnSeconds: 0.22
   leftFighter: {fileID: 1339689623}
   rightFighter: {fileID: 978362329}
   moveDuration: 0.35
@@ -87411,6 +87481,27 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1983031770}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1986102421
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1096794214}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce578feb15a6bc5a1ad34264ab329fb0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  openingVenue: 4
+  tideworks: {fileID: 1986102422}
+  rig: {fileID: 1096794219}
+--- !u!1 &1986102422 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5070314070357382752, guid: e3c6ba81ce3c08e4d946bdec77fe4946,
+    type: 3}
+  m_PrefabInstance: {fileID: 256168777}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1987962846
 GameObject:
   m_ObjectHideFlags: 0
