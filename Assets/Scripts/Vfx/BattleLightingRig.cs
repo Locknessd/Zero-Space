@@ -48,6 +48,14 @@ public sealed class BattleLightingRig : MonoBehaviour
     float[] backdropExposure;
     bool capturedLighting;
 
+    public void SetVenueIntensities(float sunlight, float front, float edge)
+    {
+        key.intensity = keyIntensity = sunlight;
+        fill.intensity = fillIntensity = front;
+        rim.intensity = rimIntensity = edge;
+        if (capturedLighting) RefreshLighting(0);
+    }
+
     public void InitializeRig()
     {
         if (!capturedLighting)

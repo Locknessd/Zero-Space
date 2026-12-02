@@ -80,6 +80,7 @@ namespace FrankRetarget
                     renderer.enabled = true;
                     if (renderer is SkinnedMeshRenderer skin) skin.updateWhenOffscreen = true;
                 }
+                BattleArmory.Apply(weapon, pose.weaponRenderers);
                 sourceClip = pose.sourceClips[0];
                 graph = PlayableGraph.Create(name + " combat weapon");
                 graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);

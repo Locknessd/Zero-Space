@@ -183,6 +183,7 @@ namespace FrankRetarget
                 attackActor = Actor(source, pair.attackerDriver, pair.attack, true,
                     pair.showWeapon || move.weapon != TrumpWeaponManager.WeaponType.None, pair.unarmedIndex >= 0,
                     entryBlend, pair.attackerWeaponPrefab, pair.attackerWeaponSocket);
+                BattleArmory.Apply(move.weapon, attackActor.Pose.weaponRenderers);
                 attackActor.SetAttackTrack(pair.attacks);
                 hitActor = Actor(target, pair.receiverDriver, ReceiverClip, false, false, pair.unarmedIndex >= 0, entryBlend);
                 hitActor.SetReactionTrack(lethalVariant == null ? pair.reactions : null, lethal);

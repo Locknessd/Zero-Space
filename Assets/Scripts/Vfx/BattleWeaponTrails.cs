@@ -104,6 +104,9 @@ public sealed partial class BattleWeaponTrails : MonoBehaviour
     Style style;
     Camera view;
     Material directedMaterial;
+    readonly List<Material> finishSlots = new List<Material>(2);
+    MaterialPropertyBlock edgeProperties;
+    static readonly int Inlay = Shader.PropertyToID("_Inlay");
     Mesh scratch;
     Transform poolRoot;
     Vector3 lastRootPosition;

@@ -48143,6 +48143,7 @@ GameObject:
   - component: {fileID: 1096794222}
   - component: {fileID: 1096794223}
   - component: {fileID: 1096794224}
+  - component: {fileID: 1986102421}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -48150,6 +48151,26 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &1986102421
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1096794214}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce578feb15a6bc5a1ad34264ab329fb0, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  openingVenue: 1
+  tideworks: {fileID: 1986102422}
+  rig: {fileID: 1096794219}
+--- !u!1 &1986102422 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5070314070357382752, guid: e3c6ba81ce3c08e4d946bdec77fe4946, type: 3}
+  m_PrefabInstance: {fileID: 256168777}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &1096794224
 MonoBehaviour:
   m_ObjectHideFlags: 0

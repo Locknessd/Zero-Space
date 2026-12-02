@@ -88,6 +88,16 @@ public sealed partial class BattleWeaponTrails
                 strip.meshRenderer.sharedMaterial = directedMaterial ? directedMaterial :
                     !window.shield && style.material ? style.material : material;
                 if (!strip.source || !ReadGeometry(strip.source)) continue;
+                if (directedMaterial)
+                {
+                    strip.source.GetSharedMaterials(finishSlots);
+                    var edge = finishSlots.Count > 0 ? finishSlots[finishSlots.Count - 1] : null;
+                    edgeProperties ??= new MaterialPropertyBlock();
+                    edgeProperties.Clear();
+                    if (edge && edge.HasProperty(Inlay)) edgeProperties.SetColor(Inlay, edge.GetColor(Inlay));
+                    strip.meshRenderer.SetPropertyBlock(edgeProperties);
+                }
+                else strip.meshRenderer.SetPropertyBlock(null);
                 ChooseEndpoints(strip);
             }
             // Keep the authored sampling density, but evaluate only the portion due now.

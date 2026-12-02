@@ -62,7 +62,23 @@ internal sealed partial class UltimateEnergyMesh
             float flight = Mathf.Clamp01(u / .46f);
             Vector3 from = Vector3.Lerp(muzzle, target, flight * flight);
             Streak(from, target, .022f * (1 - flight), 1 - flight);
+            Vector3 ray = (target - muzzle).normalized;
+            Vector3 lateral = Vector3.Cross(ray, camera.up);
+            if (lateral.sqrMagnitude < .01f) lateral = Vector3.Cross(ray, camera.right);
+            lateral.Normalize();
+            Vector3 vertical = Vector3.Cross(ray, lateral);
+            var savedTint = tint;
+            tint = new Color(.18f, .71f, 1.0f);
+            float radius = .055f + .085f * flight;
+            Vector3 collar = muzzle + ray * (.04f + flight * .18f);
+            for (int i = 0; i < 3; i++)
+            {
+                float angle = i * Tau / 3 + flight;
+                Arc(collar, lateral, vertical, radius, radius, angle, angle + 1.35f,
+                    .012f * (1 - flight), .82f * (1 - flight));
+            }
             Glow(muzzle, camera, .13f, .68f * (1 - flight));
+            tint = savedTint;
         }
         if (u < .4f)
         {

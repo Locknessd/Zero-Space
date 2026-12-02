@@ -84,6 +84,7 @@ public partial class TrumpWeaponManager : MonoBehaviour
     private void Start()
     {
         ApplyWeaponVisibility(activeWeapon);
+        ApplyFinish(activeWeapon);
     }
 
     private void OnValidate()
@@ -110,6 +111,14 @@ public partial class TrumpWeaponManager : MonoBehaviour
         unarmedPresentationHeld = false;
         activeWeapon = type;
         ApplyWeaponVisibility(type);
+        ApplyFinish(type);
+    }
+
+    void ApplyFinish(WeaponType type)
+    {
+        var selected = WeaponObject(type);
+        if (Application.isPlaying && selected)
+            BattleArmory.Apply(type, selected.GetComponentsInChildren<Renderer>(true));
     }
 
     public void EquipCombatWeapon(WeaponType type)

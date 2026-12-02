@@ -1,6 +1,10 @@
 Shader "Battle/Ultimate Blade"
 {
-    Properties { [HDR] _EdgeColor ("Stroke colour", Color) = (1,.45,.12,1) }
+    Properties
+    {
+        [HDR] _EdgeColor ("Cinematic stroke", Color) = (1,.45,.12,1)
+        [HDR] _Inlay ("Weapon filament", Color) = (1,.74,.4,1)
+    }
     SubShader
     {
         Tags { "RenderType"="Transparent" "Queue"="Transparent+30" }
@@ -12,7 +16,7 @@ Shader "Battle/Ultimate Blade"
             #pragma vertex vert
             #pragma fragment frag
             #include "UnityCG.cginc"
-            half4 _EdgeColor;
+            half4 _EdgeColor, _Inlay;
             struct Input
             {
                 float4 position : POSITION;
@@ -38,12 +42,15 @@ Shader "Battle/Ultimate Blade"
                 half x = i.uv.x;
                 half aa = max(.012, fwidth(x));
                 half filament = 1 - smoothstep(.016, .016 + aa, abs(x - .94));
-                half caustic = pow(saturate(1 - abs(x - .73 - .045*sin(i.uv.y*32)) * 13), 3);
-                half body = smoothstep(.06,.85,x) * (.11 + .13*sin(18*x - i.uv.y*38));
-                half edge = saturate(filament + .53 * caustic);
-                half opacity = saturate(body + edge) * i.freshness * smoothstep(0,.08,1-x+aa);
-                half3 light = _EdgeColor.rgb * (1.3 + edge * 1.8) + filament * .85;
-                return half4(light * opacity, opacity * .80);
+                half wake = 1.0h - i.freshness;
+                half fork = abs(x - (.81h - .19h*wake + .027h*sin(i.uv.y*44)));
+                half hairline = (1-smoothstep(.009h, .009h+aa, fork)) * smoothstep(.1h,.62h,wake);
+                half etch = pow(saturate(.5h+.5h*cos(78*x+24*i.uv.y)),12);
+                half film = smoothstep(.14h,.84h,x)*(.11h + .12h*etch);
+                half envelope = i.freshness * smoothstep(0,.055h,1-x+aa);
+                half3 core = lerp(_EdgeColor.rgb, _Inlay.rgb, .68h) + half3(.74h,.72h,.66h);
+                half3 radiance = film*_EdgeColor.rgb + filament*core*1.7h + hairline*_Inlay.rgb*.62h;
+                return half4(radiance*envelope, saturate(film + filament + .38h*hairline)*envelope*.82h);
             }
             ENDCG
         }
