@@ -1,6 +1,16 @@
 # Sàn đấu và vũ khí trong BattleScene
 
-Nhấn **Play** trong `Assets/Scenes/BattleScene.unity` để bắt đầu ở Meridian. Nhấn **F6** trong cửa sổ Game để lần lượt qua CinderGate, Moonveil, Tideworks và trở lại Meridian. Để đổi sàn mở đầu, chọn `GameManager → Battle Arena Selector → Opening Venue`. Bản chạy độc lập nhận `-battleArena Moonveil`, hoặc thay tên bằng `Meridian`, `CinderGate` hay `Tideworks`.
+Nhấn **Play** trong `Assets/Scenes/BattleScene.unity` để vào **Bureau of Bonk**. Nhấn **F6** trong cửa sổ Game để đi qua Tideworks, Meridian, CinderGate, Moonveil rồi quay về Bureau of Bonk. Có thể chọn sàn mở đầu bằng `GameManager → Battle Arena Selector → Opening Venue` hoặc dùng `-battleArena BonkBureau` trong bản chạy độc lập.
+
+## Bureau of Bonk
+
+Doge đeo kính một tròng làm thanh tra ở quầy bên trái. Pepe trực quầy duyệt hồ sơ bên phải. Máy đóng dấu hạ xuống, để lại dấu mực rồi chuyển tờ đơn. Hai áp phích in thạch bản đưa Donald Trump vào “The Deal Desk” và Shiba Inu vào “Much Order”. Mặt sàn terrazzo khảm đồng, cột đồng thau và mái vòm hình quạt tạo thành đại sảnh Art Deco.
+
+[![Bureau of Bonk từ camera chiến đấu](BonkBureau.jpg)](BonkBureau.jpg)
+
+Hai tượng được dựng bằng mesh riêng. Bộ áp phích và huy hiệu Doge dùng tranh tạo riêng cho map. Đã kiểm tra ánh sáng bake, 45 điểm lấy mẫu ánh sáng, mặt sàn ở 15 vị trí, một đòn heavy trong Play Mode và một đòn ultimate qua luồng sự kiện BOM.
+
+[Góc rộng toàn đại sảnh](BonkBureau-Hall.jpg) · [Prefab sàn đấu](../../Assets/Rendering/BattleAtlas/Resources/BattleVenues/BonkBureau.prefab)
 
 ## Ba sàn mới
 

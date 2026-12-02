@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 [DisallowMultipleComponent]
 public sealed class BattleArenaSelector : MonoBehaviour
 {
-    public enum Venue { Tideworks, Meridian, CinderGate, Moonveil }
+    public enum Venue { Tideworks, Meridian, CinderGate, Moonveil, BonkBureau }
     [Tooltip("Opening venue. F6 cycles venues in Play Mode. The player also accepts -battleArena <name>.")]
     public Venue openingVenue = Venue.Meridian;
     public GameObject tideworks;
@@ -41,10 +41,12 @@ public sealed class BattleArenaSelector : MonoBehaviour
         Select(selected);
     }
 
+    static readonly int VenueCount = Enum.GetValues(typeof(Venue)).Length;
+
     void Update()
     {
         if (Input.GetKeyDown(KeyCode.F6))
-            Select((Venue)(((int)Current + 1) % 4));
+            Select((Venue)(((int)Current + 1) % VenueCount));
     }
 
     public bool Select(Venue next)
