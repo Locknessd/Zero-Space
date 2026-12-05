@@ -33,7 +33,7 @@ def main():
     account = pwd.getpwnam(state["rendererUser"])
     os.chown(path, account.pw_uid, account.pw_gid)
     os.chown(root / "setup-state.json", account.pw_uid, account.pw_gid)
-    emit("Boot Resources", "done", "Scoped NVIDIA X11/audio usable; no native replacement or Unity startup.")
+    emit("Boot Resources", "done", "Package X11/audio usable; no native replacement or Unity startup.")
 
 
 if __name__ == "__main__":

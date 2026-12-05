@@ -15,6 +15,7 @@ public partial class GameManager
     private float _bomNextStartupDiagnostic;
     private readonly Vector3[] _bomHomePosition = new Vector3[2];
     private readonly Quaternion[] _bomHomeRotation = new Quaternion[2];
+    public bool BomUsesRageRules => _bom.IsRage;
 
     private void InitializeBomRenderer()
     {
@@ -22,7 +23,7 @@ public partial class GameManager
         enableLocalInputTesting = false;
         debugMode = false;
         initialMatchId = "";
-        _bom.Reset(null, 100000000);
+        _bom.Reset(null, 0, "RAGE");
         var quality = GetComponent<BomRendererQuality>();
         if (!quality) quality = gameObject.AddComponent<BomRendererQuality>();
         quality.Initialize();
@@ -50,7 +51,8 @@ public partial class GameManager
         if (type == "meme_battle_snapshot")
         {
             var snapshot = message["snapshot"] as JObject;
-            if (_bomActionRoutine != null && _bomLastFinished != _bomAction?.Value<string>("actionId") &&
+            bool holding = leftCombat && leftCombat.SourcePlayback && leftCombat.SourcePlayback.IsTerminalPoseHeld;
+            if (_bomActionRoutine != null && (_bomLastFinished != _bomAction?.Value<string>("actionId") || holding) &&
                 BomRendererSession.SameAction(_bom.MatchId,
                 _bomAction?.Value<string>("actionId"), snapshot?.Value<string>("matchId"),
                 (snapshot?["action"] as JObject)?.Value<string>("actionId")))
@@ -69,7 +71,7 @@ public partial class GameManager
             ResetBomStage(preserveDown);
             if (snapshot == null)
             {
-                _bom.Reset(null, 100000000);
+                _bom.Reset(null, 0, "RAGE");
                 Duel?.ServerBoundary(_bom, false);
                 _matchEnded = false;
                 _bomLastFinished = null;
@@ -116,7 +118,9 @@ public partial class GameManager
                 ResetBomStage();
                 _matchEnded = false;
                 _bomLastFinished = null;
-                _bom.Reset(envelope.Value<string>("matchId"), payload.Value<long?>("hp") ?? 100000000);
+                long maxHp = payload.Value<long?>("maxHp") ??
+                    (payload["hp"]?.Type == JTokenType.Integer ? payload.Value<long>("hp") : 0);
+                _bom.Reset(envelope.Value<string>("matchId"), maxHp, payload.Value<string>("rules"));
                 Duel?.ServerBoundary(_bom, true);
                 _bomHud?.SetNotice("");
             }
@@ -128,6 +132,7 @@ public partial class GameManager
 
     private void RefreshBomDownPoses()
     {
+        if (_bom.MaxHp <= 0) return;
         foreach (string side in new[] { "A", "B" })
         {
             var fighter = CombatFor(BomSide(side));
@@ -139,6 +144,7 @@ public partial class GameManager
 
     private void ApplyBomEvent(string eventType, JObject p)
     {
+        if (_bom.IsRage && BomBattleState.RetiredRageEvent(eventType)) return;
         string side = p.Value<string>("side");
         switch (eventType)
         {
@@ -154,6 +160,7 @@ public partial class GameManager
                     " actor=" + p.Value<string>("actor") + " target=" + p.Value<string>("target") +
                     " slot=" + p["slot"]);
                 StopBomAction();
+                _bom.ActionStarted(p);
                 _bomAction = p;
                 _bomActionRoutine = StartCoroutine(PlayBomAction(p));
                 break;
@@ -161,7 +168,13 @@ public partial class GameManager
                 _bom.ConfirmHit(p);
                 break;
             case "ACTION_ENDED":
-                if (_bomAction?.Value<string>("actionId") == p.Value<string>("actionId")) StopBomAction();
+                if (_bomAction?.Value<string>("actionId") == p.Value<string>("actionId") &&
+                    !(p.Value<string>("reason") == "ANIMATION_ENDED" &&
+                    _bomLastFinished == p.Value<string>("actionId") && BomBattleState.HoldBetweenActions(_bomAction)))
+                    StopBomAction();
+                break;
+            case "SKILL_USED":
+                _bom.SkillUsed(p);
                 break;
             case "BLOCK_ADDED":
             case "HEAL_APPLIED":
@@ -181,7 +194,7 @@ public partial class GameManager
                 _bom.TurnNo = p.Value<int?>("turnNo") ?? _bom.TurnNo;
                 break;
             case "ULTIMATE_READY":
-                if (_bom.Side(side) != null) _bom.Side(side).Energy = p.Value<long>("energy");
+                _bom.SetUltimate(side, p, true);
                 _bomEffects?.Show(side, "ULTIMATE READY");
                 break;
             case "ULTIMATE_LEVEL_UP":

@@ -6,11 +6,18 @@ static CONFIG: Mutex<Option<(u32, u32, u32, u32, u32)>> = Mutex::new(None);
 
 extern "C" {
     fn livekit_bom_exact_480_native_v1() -> u32;
+    fn livekit_bom_exact_480_software_native_v1() -> u32;
 }
 
 #[no_mangle]
 pub extern "C" fn livekit_bom_simulcast_480_contract_v1() -> u32 {
     unsafe { livekit_bom_exact_480_native_v1() }
+}
+
+/// Additional capability, without changing ABI v2 or weakening NVENC-required enforcement.
+#[no_mangle]
+pub extern "C" fn livekit_bom_software_simulcast_v1() -> u32 {
+    unsafe { livekit_bom_exact_480_software_native_v1() }
 }
 
 /// Configure the two lower layers. HIGH is the upstream VideoEncoding provided by Unity.

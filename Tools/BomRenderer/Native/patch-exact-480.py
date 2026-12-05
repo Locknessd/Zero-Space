@@ -27,6 +27,11 @@ def plan(root, factory_text=None):
     return encoder_->InitEncode(codec_settings, settings);'''
         text = text.replace(anchor, replacement, 1)
         text += '\nextern "C" unsigned int livekit_bom_exact_480_native_v1() { return 1; }\n'
+    # Resolution correctness applies to explicit SOFTWARE as well as NVENC. Update older patched caches too.
+    text = text.replace("if (BomNvencRequired() && codec_settings &&", "if (codec_settings &&")
+    software_export = 'extern "C" unsigned int livekit_bom_exact_480_software_native_v1() { return 1; }'
+    if software_export not in text:
+        text += "\n" + software_export + "\n"
     options = root / "livekit/src/room/options.rs"
     source = options.read_text()
     marker = "// BOM even480 signaling matches actual encoder contract"
@@ -40,4 +45,5 @@ def plan(root, factory_text=None):
                 854
             } else { (width as f64 / scale) as u32 },'''
         source = source.replace(anchor, replacement, 1)
+    source = source.replace('\n                && std::env::var("LIVEKIT_BOM_NVENC_REQUIRED").as_deref() == Ok("1")', "")
     return {factory: text, options: source}

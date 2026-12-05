@@ -251,7 +251,7 @@ namespace FrankRetarget
 
         public void EvaluateAt(float seconds)
         {
-            if (!Playing || waitingForGetUp) return;
+            if ((!Playing && !IsTerminalPoseHeld) || waitingForGetUp) return;
             SampleTime = Mathf.Clamp(seconds, 0, Duration);
             attackActor.Evaluate(SampleTime);
             if (battleVfx && battleVfx.ultimate)
@@ -306,6 +306,13 @@ namespace FrankRetarget
 
         void LateUpdate()
         {
+            if (IsTerminalPoseHeld)
+            {
+                if (attacker && receiver && attacker.SourcePlayback == this && receiver.SourcePlayback == this)
+                    EvaluateAt(Duration);
+                else Cancel();
+                return;
+            }
             if (!Playing) return;
             if (!ParticipantsValid() || recoveryFailed)
             {

@@ -118,6 +118,7 @@ python3 "$tools_dir/verify-plugin-abi.py" --plugin "$built" --max-glibc "$BOM_NA
 probe_args=(--plugin "$built" --sessions "$layers")
 if [[ "$mode" != NVENC_REQUIRED ]]; then probe_args+=(--allow-unavailable); fi
 python3 "$tools_dir/verify-nvenc-plugin.py" "${probe_args[@]}"
+if [[ "$mode" == SOFTWARE ]]; then python3 "$tools_dir/verify-software-plugin.py" --plugin "$built"; fi
 temporary="$(mktemp "${plugin}.new.XXXXXX")"
 install -m 755 "$built" "$temporary"
 cmp -s -- "$built" "$temporary"
@@ -140,6 +141,7 @@ python3 "$tools_dir/verify-plugin-abi.py" --plugin "$plugin" --max-glibc "$BOM_N
 installed_probe_args=(--plugin "$plugin" --sessions "$layers")
 if [[ "$mode" != NVENC_REQUIRED ]]; then installed_probe_args+=(--allow-unavailable); fi
 python3 "$tools_dir/verify-nvenc-plugin.py" "${installed_probe_args[@]}"
+if [[ "$mode" == SOFTWARE ]]; then python3 "$tools_dir/verify-software-plugin.py" --plugin "$plugin"; fi
 install_started=0
 printf 'VM native library installed; mode=%s layers=%s. Previous plugin: %s\n' "$mode" "$layers" "$backup"
 sha256sum "$plugin"

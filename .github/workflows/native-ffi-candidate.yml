@@ -2,10 +2,17 @@
 name: Private native FFI candidate (ABI only)
 on:
   workflow_dispatch:
+    inputs:
+      nativeMode:
+        description: Explicit native encoder build (GPU or CPU)
+        type: choice
+        options: [NVENC, SOFTWARE, WINDOWS_SOFTWARE]
+        default: NVENC
 permissions:
   contents: read
 jobs:
   build:
+    if: ${{ inputs.nativeMode != 'WINDOWS_SOFTWARE' }}
     runs-on: ubuntu-22.04
     timeout-minutes: 70
     steps:
@@ -38,10 +45,45 @@ jobs:
           docker build --pull -f Deployment/native-builder.Dockerfile -t bom-native-candidate Deployment
           docker run --rm --security-opt=no-new-privileges \
             -e BOM_NATIVE_COMPILE_ONLY=1 \
+            -e BOM_NATIVE_BUILD_MODE=${{ inputs.nativeMode || 'NVENC' }} \
             -v "$PWD:/src:ro" -v "$PWD/native-artifact:/out" -v "$PWD/native-work:/build" \
             bom-native-candidate
+      - name: Verify dual-mode FFI loads without CUDA or NVIDIA drivers
+        run: |
+          docker run --rm --security-opt=no-new-privileges \
+            -v "$PWD:/src:ro" -v "$PWD/native-artifact:/out" \
+            ubuntu:22.04 bash /src/Deployment/verify-cpu-load.sh
       - name: Preserve private build artifact and provenance
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-ffi-${{ github.sha }}
+          path: native-artifact/
+          if-no-files-found: error
+          retention-days: 7
+  windows:
+    if: ${{ inputs.nativeMode == 'WINDOWS_SOFTWARE' }}
+    runs-on: windows-2025
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          lfs: false
+      - name: Require the intended private repository
+        shell: pwsh
+        env:
+          REPOSITORY: ${{ github.repository }}
+          PRIVATE_REPOSITORY: ${{ github.event.repository.private }}
+        run: |
+          if ($env:REPOSITORY -ne 's0nkate/bom-renderer-source' -or $env:PRIVATE_REPOSITORY -ne 'true') { throw 'Private native repository required.' }
+      - name: Install pinned protoc used by upstream Windows builds
+        uses: arduino/setup-protoc@a8b67ba40b37d35169e222f3bb352603327985b6
+        with:
+          version: '25.2'
+      - name: Build and load actual Windows x64 ABI2 SOFTWARE DLL
+        shell: pwsh
+        run: ./Deployment/build-windows-ffi.ps1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: native-ffi-${{ github.sha }}
           path: native-artifact/

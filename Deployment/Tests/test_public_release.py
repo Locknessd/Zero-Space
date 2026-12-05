@@ -15,10 +15,53 @@ import publish_release as publisher
 import release_common as common
 from security_audit import scan_file
 from native_release import inspect
+import native_release
 from prepare_release import credentials
 
 
 class PublicReleaseTests(unittest.TestCase):
+    def test_auto_native_requires_both_encoders_and_clean_cpu_load_evidence(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            plugin = root/"liblivekit_ffi.so"
+            plugin.write_bytes(b"synthetic-elf-body")
+            report = root/"validation.json"
+            data = {"sha256":common.sha(plugin), "abi":{"eagerLoadVerified":True,"hostGlibc":"2.35"},
+                    "policyAbi":1,"simulcastAbi":2,"exact480Contract":1,"nvencCompiled":True,
+                    "softwareSimulcastAbi":1,"encoderPolicy":"NVENC_REQUIRED"}
+            symbols = set(native_release.REQUIRED) | {"livekit_bom_software_simulcast_v1"}
+            with mock.patch.object(native_release, "exports", return_value=symbols):
+                common.write(report,data)
+                self.assertEqual(inspect(plugin,report,automatic=True)["status"],"BLOCKED_NATIVE_DISTRIBUTION")
+                data["cpuOnlyHostEagerLoadVerified"] = True
+                common.write(report,data)
+                self.assertEqual(inspect(plugin,report,automatic=True)["status"],"NATIVE_ARTIFACT_ATTESTED")
+                data["nvencCompiled"] = False
+                common.write(report,data)
+                self.assertEqual(inspect(plugin,report,automatic=True)["status"],"BLOCKED_NATIVE_DISTRIBUTION")
+                with self.assertRaises(ValueError):
+                    inspect(plugin,report,software=True,automatic=True)
+
+    def test_cpu_native_cannot_reuse_gpu_only_attestation(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            plugin = root/"liblivekit_ffi.so"
+            plugin.write_bytes(b"synthetic-elf-body")
+            report = root/"validation.json"
+            data = {"sha256":common.sha(plugin), "abi":{"eagerLoadVerified":True,"hostGlibc":"2.35"},
+                    "policyAbi":1,"simulcastAbi":2,"exact480Contract":1,"nvencCompiled":True}
+            common.write(report, data)
+            symbols = set(native_release.REQUIRED)
+            with mock.patch.object(native_release, "exports", return_value=symbols):
+                self.assertEqual(inspect(plugin, report)["status"], "NATIVE_ARTIFACT_ATTESTED")
+                self.assertEqual(inspect(plugin, report, software=True)["status"], "BLOCKED_NATIVE_DISTRIBUTION")
+                symbols.add("livekit_bom_software_simulcast_v1")
+                data.update(softwareSimulcastAbi=1, encoderPolicy="SOFTWARE", nvencCompiled=False)
+                common.write(report, data)
+                cpu = inspect(plugin, report, software=True)
+                self.assertEqual(cpu["status"], "NATIVE_ARTIFACT_ATTESTED")
+                self.assertFalse(cpu["runtimeLayersVerified"])
+
     def test_public_json_token_endpoint_is_not_treated_as_private_credential(self):
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary)/"config.json"

@@ -1,6 +1,21 @@
 using System;
 using System.Globalization;
 
+/// <summary>Platform-specific encoder policy; Windows SOFTWARE never weakens Linux NVENC enforcement.</summary>
+internal static class BomStreamingPlatformPolicy
+{
+    public static bool SoftwareProfile(string variant, bool windowsPlayer) =>
+        variant == "CPU" || (windowsPlayer && variant == "WINDOWS");
+
+    public static bool ValidEncoder(string variant, bool windowsPlayer, bool software, bool nvencRequired,
+        bool requireHardwareEncoding, bool requireHardwareRendering)
+    {
+        if (variant == "WINDOWS" && !windowsPlayer) return false;
+        if (!SoftwareProfile(variant, windowsPlayer)) return nvencRequired;
+        return software && !requireHardwareEncoding && (variant == "WINDOWS" || !requireHardwareRendering);
+    }
+}
+
 /// <summary>Fixed 0.25 ms buckets; no allocation or sorting when recording a sample.</summary>
 internal sealed class StreamingDistribution
 {

@@ -40,6 +40,12 @@ def native_environment(root, config):
     env["BOM_RENDERER_DIR"] = str(root)
     env["BOM_NATIVE_TOOLS_DIR"] = str(Path(root) / "Tools/BomRenderer/Native")
     env["CUDA_HOME"] = config.get("CUDA_HOME") or os.environ.get("CUDA_HOME") or "/usr/local/cuda-12.8"
+    from deploy_profile import is_cpu, activate
+    activate(config)
+    if is_cpu():
+        env.pop("CUDA_HOME", None)
+        env.update(LIBGL_ALWAYS_SOFTWARE="1", GALLIUM_DRIVER="llvmpipe", BOM_RENDERER_USE_VIRTUALGL="0",
+                   LIVEKIT_BOM_NVENC_REQUIRED="0", LIVEKIT_PREFERRED_HW_ENCODER="", __GLX_VENDOR_LIBRARY_NAME="mesa")
     env["CC"] = os.environ.get("CC", "clang-21")
     env["CXX"] = os.environ.get("CXX", "clang++-21")
     env["PATH"] = str(Path.home() / ".cargo/bin") + ":" + env.get("PATH", "")

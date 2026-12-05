@@ -1,8 +1,10 @@
 {
-  "id": "bom-nvenc-1080-720-480-v2-20261123",
+  "id": "bom-auto-1080-720-480-v2-20261204",
   "schema": 1,
+  "runtimeVariant": "AUTO",
   "codec": "H264",
-  "encoderPolicy": "NVENC_REQUIRED",
+  "encoderPolicy": "AUTO_DEVICE",
+  "deviceSelection": "GPU when NVIDIA is exposed; CPU only when absent or explicitly selected. Driver/NVENC errors fail closed.",
   "nativePolicyAbi": 1,
   "simulcastAbi": 2,
   "pipelineMetricsAbi": 1,

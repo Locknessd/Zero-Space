@@ -36,9 +36,8 @@ public static class BomWeaponProtocol
     private static readonly int[] BackendSlotWeapons = { 3, 1, 6, 8, 5, 2, 0, 9, 4, 7 };
 
     public static BomWeaponPool[] Defaults() => new[] {
-        new BomWeaponPool(BomWeaponId.None, "Light_1", "Light_3", "Vol10_CmnAtemi", "Vol10_CmnAtemi2",
-            "Vol10_CmnAtemi3", "Light_JPBOM", "Light_SIHO", "Light_GSWING",
-            "SlapFace_Sequence1", "SlapFace_Sequence2"),
+        new BomWeaponPool(BomWeaponId.None, "Light_1", "Light_3", "Light_JPBOM", "Light_SIHO", "Light_GSWING",
+            "SlapFace_Sequence1", "SlapFace_Sequence2", "KickGroin_Sequence1", "KickGroin_Sequence2"),
         new BomWeaponPool(BomWeaponId.HeavyAxe, "Heavy_2"),
         new BomWeaponPool(BomWeaponId.AssassinSword, "Heavy_Assassin"),
         new BomWeaponPool(BomWeaponId.DualSwords, "Heavy_8"),

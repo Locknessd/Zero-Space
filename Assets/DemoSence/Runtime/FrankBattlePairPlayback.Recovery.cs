@@ -15,6 +15,7 @@ namespace FrankRetarget
 
         void ResetRecovery()
         {
+            HoldTerminalPoseOnComplete = IsTerminalPoseHeld = false;
             ClearRecoveryPoses();
             ResetStandingRecovery();
             waitingForGetUp = false;
@@ -64,6 +65,7 @@ namespace FrankRetarget
 
         void CompleteSourceMotion()
         {
+            if (TryHoldTerminalPose()) return;
             receiverDownAtEnd = !lethal && ShouldHoldReceiverDown?.Invoke() == true;
             ShouldHoldReceiverDown = null;
             if (receiver && !lethal && (receiverDownAtEnd || BomRendererSettings.Enabled && RecoveryClip))
@@ -178,6 +180,7 @@ namespace FrankRetarget
 
         public void Cancel()
         {
+            HoldTerminalPoseOnComplete = IsTerminalPoseHeld = false;
             ShouldHoldReceiverDown = null;
             ClearRecoveryPoses();
             ResetStandingRecovery();

@@ -1,20 +1,22 @@
 # BOM Arena — complete Linux deployment
 
-Legacy private SSH deployment documentation. The new public GitHub Releases workflow is documented in
-[Deployment/README-DEPLOY.md](../Deployment/README-DEPLOY.md). The Unity SSH menu is retired; existing private
-tools are retained for history and rollback. Public runtime packaging excludes private source/build tools.
+Compiled renderer packages remain private. Use the existing private GitHub token deployment or the Unity SSH
+tool; never publish these ZIPs as public release assets. Do not follow historical public-release instructions.
 
-Updated 2026-11-23. Actual VM/GPU/frontend validation is pending for this release.
+Updated 2026-12-04. One AUTO package replaces separate GPU/CPU packages; VM/frontend validation remains pending.
 Room `bom-arena-live`, identity `unity-bom-arena-live`, track `battle-camera`, Socket.IO and match behavior are unchanged.
 Linux uses graphical OpenGLCore. Do not use Dedicated Server, `-nographics`, `-nosound` or `-quit`.
 
 ## Build and Windows Editor deployment
 
 1. Install Linux Build Support for Unity 6000.4.0f1. Wait for C# compilation.
-2. Use **Tools → Streaming → BOM → Build Linux Renderer**, choose a NEW output folder.
+2. Use **Tools → Streaming → BOM → Build Linux Renderer (Auto GPU or CPU)**, choose an output folder.
    Every successful graphical Linux build now copies the entire `Tools/BomRenderer` tree, root launchers,
    README, native tools, immutable manifest and automatically creates the adjacent `.zip` and `.sha256`.
    Missing files, private config/key files, duplicate native plugins or packaging errors fail the build.
+   Unity produces one graphical Player, one complete AUTO folder and one ZIP, without a `-CPU` sibling.
+   The verified dual-mode native receipt is `Library/BomRendererNativeArtifact.json` (local, never commit).
+   A missing or mismatched NVENC/software/clean-CPU attestation stops the build instead of shipping a bootstrap FFI.
 3. Open **Tools → BOM Renderer → Deploy to VPS**. Select the complete build folder.
 4. Enter host, port (22), user (root or a user with passwordless sudo), key and optional transient passphrase.
    OpenSSH, PEM and PuTTY PPK v2/v3 keys are handled by SSH.NET 2026.0.0.
@@ -38,6 +40,39 @@ The private key never leaves Windows. Closing the Editor stops local monitoring/
 remote activation transaction continues detached with health checks and rollback.
 
 ## Remote setup and runtime
+
+### Automatic device selection
+
+- Set `BOM_RENDERER_DEVICE=AUTO`. Setup selects the device before Unity starts and persists GPU/CPU in config.
+- **NVIDIA exposed:** NVIDIA rendering and H.264 NVENC required. Driver/GL/NVENC errors fail closed.
+- **CPU:** Mesa llvmpipe rendering, authenticated Xvfb and H.264 OpenH264. Setup does not require/install
+  NVIDIA drivers or CUDA. The Player still needs a graphical GL context; never use `-nographics`.
+- Both retain the 1080p/720p/480p, 60 FPS targets and configurable 6500/2500/1000 kbps targets. A CPU-only
+  VPS is not guaranteed to sustain these targets. Benchmark actual combat, all three RID layers and FE playback.
+- Select the same AUTO folder for either host in the SSH tool. No backend switch occurs during combat/reconnect.
+  Explicit `BOM_RENDERER_DEVICE=GPU/CPU` is supported; stop, run setup and restart after changing it.
+  `setup-vps.sh` migrates public variant/video fields while preserving credentials, renderer ID and working audio.
+  Keep archives private. This source change does not upload, publish or deploy anything automatically.
+
+After privately uploading/extracting the chosen ZIP into a dedicated directory:
+
+```bash
+cd /workspace/bom-renderer
+# New host only: create renderer.env securely from renderer.env.example and fill the existing BE credential.
+chmod +x BomRenderer.x86_64 *.sh
+sudo bash ./setup-vps.sh
+sudo bash ./run-game.sh --boot
+bash ./check-status.sh
+```
+
+Both selected modes use the existing service supervisor/rollback and the same prebuilt dual-mode FFI.
+CPU setup provisions Xvfb/Mesa and reuses the current audio setup, without NVENC session requirements.
+CPU health requires three OpenH264 outbound layers and reports hardwareEncodingVerified=false. GPU health
+continues requiring three NVIDIA NVENC outbound layers. Neither health result proves FE decoded FPS.
+CPU setup requires `livekit_bom_software_simulcast_v1`. Prebuilt release validation errors stop deployment;
+no automatic source fetch, bootstrap FFI or codec fallback is allowed.
+
+### GPU-specific checks
 
 Setup supports actual Ubuntu 22.04/glibc 2.35/Python 3.10+ and Ubuntu 24.04 on Linux x64, subject to real probes.
 No target GPU model list is hardcoded. NVIDIA visibility, GL rendering, ABI, policy and simultaneous encoder

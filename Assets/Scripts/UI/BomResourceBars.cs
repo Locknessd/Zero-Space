@@ -116,15 +116,17 @@ public sealed class BomResourceBars : IDisposable
         return image;
     }
 
-    public void Refresh(long block, long maxHp, long energy, long threshold, int level)
+    public void Refresh(long block, long maxHp, long energy, long threshold, int level, bool rage = false)
     {
         // Shield has no server-provided capacity: HP maximum is the visual scale, never a gameplay cap.
         ShieldFraction = Mathf.Clamp01((float)((double)Math.Max(0, block) / Math.Max(1, maxHp)));
         UltimateFraction = Mathf.Clamp01((float)((double)Math.Max(0, energy) / Math.Max(1, threshold)));
         SetFill(shieldFill, ShieldFraction);
+        shieldFill.parent.gameObject.SetActive(!rage);
         SetFill(ultimateFill, UltimateFraction);
         shieldText.text = "SHIELD " + BomArenaHud.Hp(block);
-        ultimateText.text = "ULT " + energy + "/" + Math.Max(1, threshold) + "  LV " + level;
+        string tickets = threshold > 0 ? energy + "/" + threshold : "--";
+        ultimateText.text = rage ? tickets : "ULT " + tickets + "  LV " + level;
         spark.gameObject.SetActive(UltimateFraction > 0);
     }
 

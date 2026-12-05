@@ -17,6 +17,8 @@ public sealed partial class LiveKitPublisher
         uint lowKbps, uint mediumKbps);
     [DllImport("livekit_ffi", CallingConvention = CallingConvention.Cdecl)]
     private static extern uint livekit_bom_simulcast_480_contract_v1();
+    [DllImport("livekit_ffi", CallingConvention = CallingConvention.Cdecl)]
+    private static extern uint livekit_bom_software_simulcast_v1();
 
     private void ApplySimulcastProfile()
     {
@@ -43,14 +45,22 @@ public sealed partial class LiveKitPublisher
             throw new InvalidOperationException("Production requires an 854x480 lower layer on simulcast ABI v2.");
         if (lowSimulcastBitrateKbps >= mediumSimulcastBitrateKbps || mediumSimulcastBitrateKbps >= bitrateKbps)
             throw new InvalidOperationException("Require low bitrate < medium bitrate < high bitrate.");
+        string variant = Environment.GetEnvironmentVariable("BOM_RENDERER_VARIANT");
+        bool windowsPlayer = Application.platform == RuntimePlatform.WindowsPlayer;
+        bool softwareProfile = BomStreamingPlatformPolicy.SoftwareProfile(variant, windowsPlayer);
+        bool validEncoder = BomStreamingPlatformPolicy.ValidEncoder(variant, windowsPlayer,
+            encoderMode == VideoEncoderMode.Software, encoderMode == VideoEncoderMode.NvencRequired,
+            requireHardwareEncoding, requireHardwareRendering);
         if (!Application.isEditor && BomRendererSettings.Enabled &&
-            (encoderMode != VideoEncoderMode.NvencRequired || framesPerSecond != 60 ||
+            (!validEncoder || framesPerSecond != 60 ||
              videoResolution != new Vector2Int(1920, 1080)))
-            throw new InvalidOperationException("Production requires 1080p60, H264 and NVENC_REQUIRED.");
+            throw new InvalidOperationException("Require 1080p60 H264 with the package's explicit GPU/NVENC or CPU/SOFTWARE policy.");
         uint lowKbps = (uint)lowSimulcastBitrateKbps;
         uint mediumKbps = (uint)mediumSimulcastBitrateKbps;
         try
         {
+            if (softwareProfile && livekit_bom_software_simulcast_v1() != 1)
+                throw new InvalidOperationException("CPU package requires the matching software simulcast FFI.");
             simulcastNativeReady = livekit_bom_simulcast_v2((uint)framesPerSecond, 854,
                 (uint)lowSimulcastHeight, lowKbps, mediumKbps) == 2 && livekit_bom_simulcast_480_contract_v1() == 1;
         }

@@ -6,11 +6,13 @@ import shutil
 import tempfile
 import urllib.request
 import sys
+import time
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from release_common import GIT, ROOT, command, config, gh_path, read, repository, sha, version, write, public_git_workspace
 from github_policy import publication_gate, runtime_evidence, verify_repository
 from source_transport import git_auth
 from private_entry import trusted_command
+from public_policy import REPOSITORY_FILES
 
 
 def api(gh, path):
@@ -37,6 +39,17 @@ def access(gh, cfg):
         verify_repository(api(gh,"repos/"+cfg[key]),cfg[key],True)
 
 
+def await_created_release(gh, repository_name, tag):
+    # GitHub may acknowledge draft creation before its list/by-tag endpoints are indexed.
+    for attempt in range(8):
+        release = find_release(gh, repository_name, tag)
+        if release is not None:
+            return release
+        if attempt < 7:
+            time.sleep(2)
+    raise ValueError("Private draft indexing is pending; retry the same version. No assets uploaded or overwritten.")
+
+
 def push_source(gh, cfg, tag, release):
     # Compatibility guard for old launchers. The owner explicitly revoked source migration.
     raise ValueError("SOURCE_MIGRATION_DISABLED_BY_OWNER: publish compiled runtime only.")
@@ -45,6 +58,7 @@ def push_source(gh, cfg, tag, release):
 def publish(cfg, release, approved=False, dry=False):
     summary = read(release / "release-summary.json")
     tag = version(summary["version"])
+    variant = summary.get("runtimeVariant", "GPU")
     if dry:
         result = {"status":"DRY_RUN", "mutations":False, "sourceRepository":cfg["sourceRepository"],
                   "deploymentRepository":cfg["deploymentRepository"], "version":tag,
@@ -66,7 +80,8 @@ def publish(cfg, release, approved=False, dry=False):
         if not contents.issubset(allowed):
             raise ValueError("Public repo contains files outside the approved public-root allowlist.")
         command([GIT, "checkout", "-B", cfg["deploymentBranch"]], cwd=checkout)
-        for name in ["bootstrap.sh", "README.md", "release-channel.json"]:
+        repository_files = REPOSITORY_FILES
+        for name in repository_files:
             if name not in allowed:
                 raise ValueError("Public repository file is not approved: "+name)
             source = release / "public-repository" / name
@@ -74,7 +89,7 @@ def publish(cfg, release, approved=False, dry=False):
             if name == "release-channel.json" and (checkout/name).is_file():
                 continue
             shutil.copyfile(source, checkout/name)
-        command([GIT, "add", "--", "bootstrap.sh", "README.md", "release-channel.json"], cwd=checkout)
+        command([GIT, "add", "--", *repository_files], cwd=checkout)
         if command([GIT, "diff", "--cached", "--name-only"], cwd=checkout):
             command([GIT, "commit", "-m", "Private token-authenticated deployment bootstrap "+tag], cwd=checkout)
         access(gh, cfg)
@@ -83,9 +98,9 @@ def publish(cfg, release, approved=False, dry=False):
         remote=find_release(gh,public,tag)
         if remote is None:
             command([gh, "release", "create", tag, "--repo", public, "--target", public_commit,
-                     "--draft", "--prerelease", "--latest=false", "--title", "BOM "+tag+" PENDING_VM_VALIDATION",
+                     "--draft", "--prerelease", "--latest=false", "--title", "BOM "+tag+" "+variant+" PENDING_VM_VALIDATION",
                      "--notes-file", release / "assets/release-notes.md"])
-            remote = find_release(gh,public,tag)
+            remote = await_created_release(gh,public,tag)
         if remote is None:
             raise ValueError("Private draft creation was not confirmed; nothing uploaded.")
         asset_names = ["BomRenderer-Linux-x86_64.zip", "SHA256SUMS", "build-manifest.json", "release-notes.md"]
@@ -122,7 +137,11 @@ def publish(cfg, release, approved=False, dry=False):
             if error.code != 404:
                 raise ValueError("Could not confirm anonymous access is denied.") from None
         channel = read(checkout / "release-channel.json")
-        channel["candidate"] = {"version":tag, "archiveSha256":summary["sha256"], "status":"PENDING_VM_VALIDATION"}
+        entry = {"version":tag, "archiveSha256":summary["sha256"], "runtimeVariant":variant,
+                 "status":"PENDING_VM_VALIDATION"}
+        channel.setdefault("candidates", {})[variant] = entry
+        if variant in {"GPU", "AUTO"}:
+            channel["candidate"] = entry  # AUTO replaces two-package deployment; retain legacy variants for rollback.
         write(checkout / "release-channel.json", channel)
         command([GIT, "add", "--", "release-channel.json"], cwd=checkout)
         if command([GIT, "diff", "--cached", "--name-only"], cwd=checkout):
@@ -132,7 +151,8 @@ def publish(cfg, release, approved=False, dry=False):
         public_commit = command([GIT, "rev-parse", "HEAD"], cwd=checkout)
         result = {"status":"PENDING_VM_VALIDATION", "unitySourcePushed":False,
                   "deploymentScope":"compiled-runtime-only", "bootstrapCommit":public_commit,
-                  "version":tag, "archiveSha256":summary["sha256"], "bootstrapSha256":sha(checkout / "bootstrap.sh"),
+                  "version":tag, "runtimeVariant":variant,
+                  "archiveSha256":summary["sha256"], "bootstrapSha256":sha(checkout / "bootstrap.sh"),
                   "deploymentRepository":public, "visibility":"private",
                   "releaseUrl":"https://github.com/"+public+"/releases/tag/"+tag,
                   "authenticatedDownloadsVerified":True,"anonymousAccessDenied":True,"nativeRuntimeVerified":False}
@@ -141,7 +161,7 @@ def publish(cfg, release, approved=False, dry=False):
         write(release / "publication-result.json", result)
         (release/"putty-command.txt").write_text(result["puttyCommand"]+"\n",encoding="utf-8")
         result["puttyCommands"] = {}
-        for renderer_id in ["gpu1", "gpu2"]:
+        for renderer_id in (["cpu1", "cpu2"] if variant == "CPU" else ["gpu1", "gpu2"]):
             command_line = trusted_command(public, public_commit, result["bootstrapSha256"], tag,
                                            summary["sha256"], cfg["remoteInstallRoot"], renderer_id)
             result["puttyCommands"][renderer_id] = command_line

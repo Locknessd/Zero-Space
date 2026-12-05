@@ -23,7 +23,8 @@ public static partial class BomDeployPackaging
     internal static readonly string[] RootScripts = {
         "setup-vps.sh", "run-renderer.sh", "run-game.sh", "stop-game.sh", "restart-game.sh", "check-status.sh",
         "start.sh", "stop-renderer.sh", "load-renderer-env.sh", "renderer.env.example", "verify-vm-nvenc.sh",
-        "verify-build-host.py", "verify-vm-drivers.py", "inspect-renderer-gpu.sh", "capture-vm-metrics.sh"
+        "verify-build-host.py", "verify-vm-drivers.py", "inspect-renderer-gpu.sh", "capture-vm-metrics.sh",
+        "renderer-flavor"
     };
     internal static readonly string[] Required = {
         "BomRenderer.x86_64", "UnityPlayer.so", "BomRenderer_Data/Plugins/liblivekit_ffi.so",
@@ -62,11 +63,14 @@ public static partial class BomDeployPackaging
         Directory.CreateDirectory(Path.Combine(output, "Docs"));
         foreach (string name in new[] { "BOM_ONE_CLICK_DEPLOY.md", "BOM_DEPLOY_AUDIT_20261123.md",
             "BOM_VFX_PIPELINE_AUDIT.md", "BOM_COMBAT_FRAME_PACING.md", "NVENC-SOURCE-AUDIT.md",
-            "BOM_SIMULCAST480_20261123.md" })
+            "BOM_SIMULCAST480_20261123.md", "BOM_DEPLOY_AUTO.md" })
             File.Copy(Path.Combine("Docs", name), Path.Combine(output, "Docs", name), true);
         BomLinuxBuildDiagnostics.Export(output, report);
         foreach (string required in Required.Concat(RootScripts).Concat(new[] { "README-DEPLOY.md" }))
             if (!File.Exists(Path.Combine(output, required))) throw new BuildFailedException("Missing " + required);
+        string native = AutoNativeArtifact();
+        if (native != null)
+            File.Copy(native, Path.Combine(output, "BomRenderer_Data/Plugins/liblivekit_ffi.so"), true);
         WriteManifest(output, report);
         WriteArchive(output);
         File.WriteAllText("Library/BomRendererLatestBuild.txt", output);

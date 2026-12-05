@@ -19,11 +19,16 @@ def main():
     parser.add_argument("--user")
     parser.add_argument("--skip-dependencies", action="store_true")
     parser.add_argument("--quality", choices=["preserve", "sharp"], default="preserve")
-    parser.add_argument("--mode", choices=["NVENC_REQUIRED"], default="NVENC_REQUIRED")
+    parser.add_argument("--mode", choices=["NVENC_REQUIRED", "SOFTWARE"])
     parser.add_argument("--layers", choices=["1", "3"])
     parser.add_argument("--boot", action="store_true")
     parser.add_argument("--wait", type=int, default=0)
     args = parser.parse_args()
+    from deploy_profile import is_cpu, is_auto
+    if is_auto() and args.mode is not None:
+        raise DeployError("AUTO selects the device during setup. Use BOM_RENDERER_DEVICE=AUTO/GPU/CPU instead of --mode.")
+    if args.mode is not None and args.mode != ("SOFTWARE" if is_cpu() else "NVENC_REQUIRED"):
+        raise DeployError("--mode conflicts with the selected immutable GPU/CPU package.")
     if sys.platform != "linux":
         raise DeployError("Runtime deployment commands require the actual Linux host.")
     if args.action == "setup":

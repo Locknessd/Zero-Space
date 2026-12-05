@@ -77,7 +77,7 @@ public sealed partial class BomVpsDeployWindow : EditorWindow
             boot = EditorGUILayout.Toggle("Enable boot startup (systemd)", boot);
             using (new EditorGUILayout.HorizontalScope())
             {
-                if (GUILayout.Button("Build Linux + complete ZIP"))
+                if (GUILayout.Button("Build Linux AUTO ZIP"))
                 {
                     string path = EditorUtility.OpenFolderPanel("New Linux output folder", "Builds", "");
                     if (!string.IsNullOrEmpty(path))
@@ -89,6 +89,8 @@ public sealed partial class BomVpsDeployWindow : EditorWindow
                 if (GUILayout.Button("Save non-secret profile"))
                     EditorPrefs.SetString(Preference, JsonUtility.ToJson(profile));
             }
+            EditorGUILayout.HelpBox("One AUTO Linux package: setup selects NVIDIA/NVENC when available, " +
+                "otherwise Mesa/OpenH264 on CPU. CPU 60 FPS remains a target, not a guarantee.", MessageType.Info);
             if (GUILayout.Button("DEPLOY TO VPS", GUILayout.Height(34))) Begin("deploy");
             using (new EditorGUILayout.HorizontalScope())
             {

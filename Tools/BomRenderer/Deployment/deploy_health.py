@@ -10,6 +10,7 @@ from deploy_manifest import NATIVE, duplicate_ffi
 from deploy_process import find_renderer, loaded_ffi
 from deploy_host_status import current as host_status
 from deploy_layers import layers as layer_evidence
+from deploy_profile import is_cpu
 
 
 def log_rows(root):
@@ -45,12 +46,15 @@ def recent(row, seconds=20):
 
 def status(root):
     root = Path(root).resolve()
+    from deploy_profile import activate, PROFILE
+    activate(read_env(renderer_env(root)))
     processes = find_renderer(root)
     lines, rows = log_rows(root)
     current = [row for row in rows if recent(row)]
     perf = next((row for row in reversed(current) if row["tag"] == "StreamingPerf"), {})
     rtc = [row for row in current if row["tag"] == "StreamingWebRTC"][-12:]
-    layer_status = layer_evidence(rtc)
+    software = is_cpu()
+    layer_status = layer_evidence(rtc, software=software)
     graphics = next((row for row in reversed(rows) if row["tag"] == "Graphics"), {})
     native_path = root / NATIVE
     state = setup_state(root)
@@ -63,9 +67,10 @@ def status(root):
     encoded = [row for row in rtc if (number(row.get("encodedInWindow")) or 0) > 0]
     hardware = any(row.get("hardwareEncoding") == "true" and "nvidia" in row.get("encoderName", "").lower() and
                    row.get("selectedBackend") == "EncoderBackendNvenc" for row in encoded)
-    wrong_encoder = any(row.get("hardwareEncoding") == "false" for row in encoded)
+    wrong_encoder = any(row.get("hardwareEncoding") == ("true" if software else "false") for row in encoded)
     gpu_name = perf.get("gpuName") or graphics.get("name", "")
     gpu_ok = "nvidia" in gpu_name.lower() and not re.search(r"llvmpipe|softpipe|swrast", gpu_name, re.I)
+    rendering_ok = "llvmpipe" in gpu_name.lower() if software else gpu_ok
     capture = number(perf.get("captureFps")) or 0
     submission = number(perf.get("ffiSubmittedFps")) or 0
     states = [line for line in lines if re.search(
@@ -81,15 +86,24 @@ def status(root):
     native_policy = (native_state.get("policyAbi") == 1 and native_state.get("simulcastAbi") == 2 and
                      native_state.get("exact480Contract") == 1 and native_state.get("pipelineMetricsAbi") == 1 and
                      expected_hash == actual_hash)
-    operational = bool(len(processes) == 1 and native_ok and native_policy and not duplicate and gpu_ok and
-                       connected and published and capture > 0 and submission > 0 and requested == "NVENC_REQUIRED")
+    if software:
+        native_policy = native_policy and native_state.get("softwareSimulcastAbi") == 1 and \
+            native_state.get("encoderPolicy") == "SOFTWARE"
+    expected_encoder = "SOFTWARE" if software else "NVENC_REQUIRED"
+    operational = bool(len(processes) == 1 and native_ok and native_policy and not duplicate and rendering_ok and
+                       connected and published and capture > 0 and submission > 0 and requested == expected_encoder)
     operational = operational and host["displayVerified"]
     high = any(row.get("width") == "1920" and row.get("height") == "1080" for row in encoded)
     failed = bool(duplicate or wrong_encoder or len(processes) > 1 or len(maps) > 1 or
                   any("EncoderRequirementFailure" in line for line in lines[-100:]))
-    result = {"utc": utc(), "status": "failed" if failed else "healthy" if operational and layer_status["threeLayersNvencVerified"]
+    verified = layer_status["threeLayersVerified"]
+    result = {"utc": utc(), "status": "failed" if failed else "healthy" if operational and verified
               else "pending-media" if operational else "not-ready", "processes": processes,
               "gpuName": gpu_name or "unverified", "gpuRenderingVerified": bool(gpu_ok),
+              "runtimeVariant": "CPU" if software else "GPU",
+              "packageRuntimeVariant": PROFILE.get("runtimeVariant", "GPU"),
+              "deviceSelectionPolicy": config.get("BOM_RENDERER_DEVICE", "explicit package"),
+              "softwareRenderingVerified": bool(software and rendering_ok),
               "hostCurrent": host,
               "display": state.get("display", {}), "displayEvidence": "setup attestation; runtime GPU from Player.log",
               "ffiPath": intended, "ffiSha256": actual_hash, "nativeHashMatchesSetup": expected_hash == actual_hash,
@@ -116,9 +130,9 @@ def status(root):
     result["validationStates"] = {
         "CONFIGURED":bool(state), "NATIVE_PREFLIGHT_PASSED":bool(native_policy and native_ok),
         "RENDERER_STARTED":len(processes) == 1,
-        "PUBLISHER_HEALTHY":bool(operational and hardware and high),
-        "PENDING_MEDIA_VALIDATION":not layer_status["threeLayersNvencVerified"],
-        "THREE_LAYERS_VERIFIED":layer_status["threeLayersNvencVerified"], "FRONTEND_VERIFIED":False}
+        "PUBLISHER_HEALTHY":bool(operational and high and (verified if software else hardware)),
+        "PENDING_MEDIA_VALIDATION":not verified,
+        "THREE_LAYERS_VERIFIED":verified, "FRONTEND_VERIFIED":False}
     return result
 
 

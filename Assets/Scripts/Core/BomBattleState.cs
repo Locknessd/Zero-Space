@@ -8,7 +8,8 @@ public sealed partial class BomBattleState
     public sealed class Fighter
     {
         public long Hp, Block;
-        public long Energy, Threshold = 100;
+        public long Energy, Threshold;
+        public bool UltimateReady;
         public int Level = 1, Rescues = 3;
         public JObject Status = new JObject();
         public string Condition = "";
@@ -24,7 +25,9 @@ public sealed partial class BomBattleState
     public readonly Fighter A = new Fighter();
     public readonly Fighter B = new Fighter();
     public string MatchId { get; private set; }
-    public long MaxHp { get; private set; } = 100000000;
+    public long MaxHp { get; private set; }
+    public string Rules { get; private set; } = "SLOTS";
+    public bool IsRage => Rules == "RAGE";
     public long ClockOffsetMs { get; private set; }
     public long DyingDeadline { get; set; }
     public int TurnNo { get; set; }
@@ -33,10 +36,11 @@ public sealed partial class BomBattleState
     public Fighter Side(string side) => side == "A" ? A : side == "B" ? B : null;
     public long ServerNow => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + ClockOffsetMs;
 
-    public void Reset(string matchId, long maxHp)
+    public void Reset(string matchId, long maxHp, string rules = null)
     {
         MatchId = matchId;
-        MaxHp = Math.Max(1, maxHp);
+        MaxHp = Math.Max(0, maxHp);
+        Rules = rules ?? Rules;
         predictions.Clear();
         ClearDistributedActions();
         DyingDeadline = 0;
@@ -46,7 +50,8 @@ public sealed partial class BomBattleState
             side.Hp = MaxHp;
             side.Block = side.Energy = 0;
             side.Level = 1;
-            side.Threshold = 100;
+            side.Threshold = 0;
+            side.UltimateReady = false;
             side.Rescues = 3;
             side.Status = new JObject();
             side.Condition = "";
@@ -55,15 +60,18 @@ public sealed partial class BomBattleState
 
     public void Snapshot(JObject snapshot)
     {
-        Reset(snapshot.Value<string>("matchId"), snapshot.Value<long?>("maxHp") ?? 100000000);
+        Reset(snapshot.Value<string>("matchId"), snapshot.Value<long?>("maxHp") ?? 0,
+            snapshot.Value<string>("rules") ?? "SLOTS");
         if (snapshot.Value<long?>("serverTime") is long time)
             ClockOffsetMs = time - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         foreach (string name in new[] { "A", "B" })
         {
             var data = snapshot["sides"]?[name];
             var side = Side(name);
-            side.Hp = data?.Value<long?>("shownHp") ?? snapshot["shownHp"]?.Value<long?>(name) ?? MaxHp;
-            side.Block = data?.Value<long?>("shownBlock") ?? snapshot["shownBlock"]?.Value<long?>(name) ?? 0;
+            side.Hp = data?.Value<long?>("shownHp") ?? snapshot["shownHp"]?.Value<long?>(name) ??
+                data?.Value<long?>("hp") ?? snapshot["hp"]?.Value<long?>(name) ?? MaxHp;
+            side.Block = IsRage ? 0 :
+                data?.Value<long?>("shownBlock") ?? snapshot["shownBlock"]?.Value<long?>(name) ?? 0;
         }
         ApplyState(snapshot);
     }
@@ -71,6 +79,8 @@ public sealed partial class BomBattleState
     public void ApplyState(JObject state)
     {
         if (state.Value<string>("matchId") != MatchId) return;
+        Rules = state.Value<string>("rules") ?? Rules;
+        MaxHp = Math.Max(0, state.Value<long?>("maxHp") ?? MaxHp);
         TurnNo = state.Value<int?>("turnNo") ?? TurnNo;
         if (state.Value<long?>("serverTime") is long time)
             ClockOffsetMs = time - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
@@ -79,11 +89,11 @@ public sealed partial class BomBattleState
             var data = state["sides"]?[name];
             if (data == null) continue;
             var side = Side(name);
-            side.Energy = data["ultimate"]?.Value<long?>("energy") ?? side.Energy;
-            side.Threshold = data["ultimate"]?.Value<long?>("threshold") ?? side.Threshold;
+            SetUltimate(name, data["ultimate"]);
             side.Level = data["ultimate"]?.Value<int?>("level") ?? side.Level;
             side.Rescues = data.Value<int?>("rescuesLeft") ?? side.Rescues;
-            if (data["status"] != null) side.Status = data["status"] is JObject status
+            if (IsRage) { side.Block = 0; side.Status = new JObject(); }
+            else if (data["status"] != null) side.Status = data["status"] is JObject status
                 ? (JObject)status.DeepClone() : new JObject();
         }
     }
@@ -91,7 +101,7 @@ public sealed partial class BomBattleState
     public void ContinuingSnapshot(JObject snapshot)
     {
         if (snapshot.Value<string>("matchId") != MatchId) return;
-        MaxHp = Math.Max(1, snapshot.Value<long?>("maxHp") ?? MaxHp);
+        MaxHp = Math.Max(0, snapshot.Value<long?>("maxHp") ?? MaxHp);
         ApplyState(snapshot);
         foreach (string name in new[] { "A", "B" })
         {
@@ -99,7 +109,7 @@ public sealed partial class BomBattleState
             var hp = snapshot["shownHp"]?.Value<long?>(name);
             var block = snapshot["shownBlock"]?.Value<long?>(name);
             if (hp.HasValue) Side(name).Hp = Math.Max(0, hp.Value);
-            if (block.HasValue) Side(name).Block = Math.Max(0, block.Value);
+            if (block.HasValue) Side(name).Block = IsRage ? 0 : Math.Max(0, block.Value);
         }
     }
 
@@ -126,8 +136,8 @@ public sealed partial class BomBattleState
                 hp -= prediction.Hp;
                 block -= prediction.Block;
             }
-        return ((long)Math.Min(MaxHp, Math.Max(0, hp)),
-            (long)Math.Min(long.MaxValue, Math.Max(0, block)));
+        return ((long)Math.Min(MaxHp > 0 ? MaxHp : long.MaxValue, Math.Max(0, hp)),
+            IsRage ? 0 : (long)Math.Min(long.MaxValue, Math.Max(0, block)));
     }
 
     public void ConfirmHit(JObject payload)
@@ -144,8 +154,8 @@ public sealed partial class BomBattleState
         var side = Side(name);
         if (side == null || data == null) return;
         side.Hp = Math.Max(0, data.Value<long?>(hpField) ?? side.Hp);
-        side.Block = Math.Max(0, data.Value<long?>("shownBlock") ?? side.Block);
-        if (data["status"] != null) side.Status = data["status"] is JObject status
+        side.Block = IsRage ? 0 : Math.Max(0, data.Value<long?>("shownBlock") ?? side.Block);
+        if (!IsRage && data["status"] != null) side.Status = data["status"] is JObject status
             ? (JObject)status.DeepClone() : new JObject();
     }
 
@@ -169,7 +179,8 @@ public sealed partial class BomBattleState
             var shown = name == "A" ? shownA : shownB;
             var side = Side(name);
             side.Hp = Math.Max(0, payload?["hp"]?.Value<long?>(name) ?? shown.hp);
-            side.Block = Math.Max(0, payload?["shownBlock"]?.Value<long?>(name) ?? shown.block);
+            side.Block = IsRage ? 0 : Math.Max(0, payload?["shownBlock"]?.Value<long?>(name) ?? shown.block);
+            side.UltimateReady = false;
             side.Condition = "";
         }
     }

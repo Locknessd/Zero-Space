@@ -116,7 +116,7 @@ def signed_repository(url, fingerprint, name, repository):
     source.write_text(repository.format(keyring=keyring) + "\n", encoding="utf-8")
 
 
-def native_dependencies(root, ubuntu, env):
+def native_dependencies(root, ubuntu, env, require_cuda=True):
     required = [package for package in BASE if not package_installed(package)]
     apt_env = {**env, "DEBIAN_FRONTEND": "noninteractive"}
     apt_install(required, apt_env)
@@ -126,8 +126,8 @@ def native_dependencies(root, ubuntu, env):
                           "deb [signed-by={keyring}] https://apt.llvm.org/" + codename +
                           "/ llvm-toolchain-" + codename + "-21 main")
         apt_install(["clang-21", "lld-21"], apt_env)
-    cuda = Path(env["CUDA_HOME"])
-    if not (cuda / "include/cuda.h").is_file():
+    cuda = Path(env.get("CUDA_HOME", "/usr/local/cuda-12.8"))
+    if require_cuda and not (cuda / "include/cuda.h").is_file():
         distribution = "ubuntu2204" if ubuntu == "22.04" else "ubuntu2404"
         repository = "https://developer.download.nvidia.com/compute/cuda/repos/" + distribution + "/x86_64"
         signed_repository(repository + "/3bf863cc.pub", NVIDIA_FINGERPRINT, "bom-cuda-12-8",

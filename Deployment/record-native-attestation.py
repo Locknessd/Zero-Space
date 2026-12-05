@@ -18,6 +18,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--plugin", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--mode", choices=["NVENC", "SOFTWARE"], default="NVENC")
     p.add_argument("--compiled-only", action="store_true",
                    help="Private Linux build without GPU: verify real ABI/compiled capability only; VM session checks remain required.")
     a = p.parse_args()
@@ -25,12 +26,16 @@ if __name__ == "__main__":
         p.error("Actual ABI and session attestation requires the Linux NVIDIA build host.")
     abi = probe("verify-plugin-abi.py", a.plugin, "--max-glibc", "2.35")
     layers = probe("verify-simulcast-plugin.py", a.plugin)
+    software = probe("verify-software-plugin.py", a.plugin)
     nvenc = probe("verify-nvenc-plugin.py", a.plugin,
-                  *( ["--compiled-only"] if a.compiled_only else ["--sessions", "3"] ))
+                  *( ["--compiled-only", "--allow-unavailable"] if a.mode == "SOFTWARE" else
+                     ["--compiled-only"] if a.compiled_only else ["--sessions", "3"] ))
     report = {"sha256":sha(a.plugin), "policyAbi":nvenc["policyAbi"], "simulcastAbi":layers["simulcastAbi"],
               "exact480Contract":layers["exact480Contract"], "nvencCompiled":nvenc["nvencCompiled"],
               "sessionsOpened":nvenc["simultaneousH264CapableSessionsOpened"],
-              "hardwareSessionsVerified":not a.compiled_only,
+              "hardwareSessionsVerified":not a.compiled_only and a.mode == "NVENC",
+              "encoderPolicy":"SOFTWARE" if a.mode == "SOFTWARE" else "NVENC_REQUIRED",
+              "softwareSimulcastAbi":software.get("softwareSimulcastAbi",0),
               "abi":{k:abi[k] for k in ["eagerLoadVerified", "hostGlibc", "requiredGlibcVersions"]},
               "runtimeLayersVerified":False, "frontendVerified":False}
     write(a.out, report)

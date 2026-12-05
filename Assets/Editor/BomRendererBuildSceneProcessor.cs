@@ -17,6 +17,7 @@ public sealed class BomRendererBuildSceneProcessor : IProcessSceneWithReport
             foreach (var publisher in root.GetComponentsInChildren<LiveKitPublisher>(true))
             {
                 var fields = new SerializedObject(publisher);
+                fields.FindProperty("readEnvironmentVariables").boolValue = true;
                 fields.FindProperty("accessToken").stringValue = "";
                 fields.FindProperty("serverUrl").stringValue = "";
                 fields.FindProperty("publisherIdentity").stringValue = "";

@@ -84,9 +84,9 @@ def deploy(stage, stable, username, supplied=None, replace=False, boot=False, wa
         write_json(Path(str(stable) + ".shared") / "release.json",
                    {"current": str(stage), "previous": str(old) if old else None, "utc": utc()})
         emit("Health Checks", health["status"],
-             "Three actual NVENC RID layers (1080/720/480) verified in the same stats batch; stable60/FE still unverified."
+             "Three actual package encoder RID layers (1080/720/480) verified; stable60/FE still unverified."
              if health["status"] == "healthy" else
-             "PENDING VM VALIDATION: all three actual NVENC RID layers have not been observed. Keep viewers subscribed and check status.")
+             "PENDING VM VALIDATION: all three package RID layers have not been observed. Keep viewers subscribed and check status.")
         return health
     except BaseException as failure:
         try:

@@ -7,6 +7,28 @@ cd "$renderer_dir"
 config_path="${BOM_RENDERER_ENV:-$renderer_dir/renderer.env}"
 source "$renderer_dir/load-renderer-env.sh"
 bom_load_renderer_env "$config_path"
+variant=GPU
+if [[ -f "$renderer_dir/renderer-flavor" ]]; then
+  variant="$(tr -d '\r\n' < "$renderer_dir/renderer-flavor")"
+fi
+case "$variant" in
+  AUTO)
+    case "${BOM_RENDERER_VARIANT:-}" in
+      GPU|CPU) variant="$BOM_RENDERER_VARIANT" ;;
+      *) echo 'AUTO package needs setup to select and validate GPU/CPU before launch.' >&2; exit 1 ;;
+    esac
+    ;;
+  GPU) export BOM_RENDERER_VARIANT=GPU ;;
+  CPU)
+    export BOM_RENDERER_VARIANT=CPU LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe __GLX_VENDOR_LIBRARY_NAME=mesa
+    export BOM_RENDERER_USE_VIRTUALGL=0
+    ;;
+  *) echo 'Unknown package renderer-flavor; refusing launch.' >&2; exit 1 ;;
+esac
+if [[ "$variant" == CPU ]]; then
+  export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe __GLX_VENDOR_LIBRARY_NAME=mesa
+  export BOM_RENDERER_USE_VIRTUALGL=0
+fi
 export BOM_RENDERER_MODE=1
 # This unattended renderer needs no IME. Avoid SDL's Fcitx init dereferencing a missing D-Bus context.
 if [[ "${BOM_RENDERER_DISABLE_IME:-1}" == 1 ]]; then
@@ -23,15 +45,23 @@ export LIVEKIT_VIDEO_FPS="${LIVEKIT_VIDEO_FPS:-60}"
 export LIVEKIT_VIDEO_BITRATE_KBPS="${LIVEKIT_VIDEO_BITRATE_KBPS:-6500}"
 export LIVEKIT_VIDEO_CODEC="${LIVEKIT_VIDEO_CODEC:-H264}"
 # VM mode is explicit. Existing SOFTWARE remains a supported diagnostic/fallback mode.
-export LIVEKIT_VIDEO_ENCODER="${LIVEKIT_VIDEO_ENCODER:-NVENC_REQUIRED}"
+default_encoder=NVENC_REQUIRED
+if [[ "$variant" == CPU ]]; then default_encoder=SOFTWARE; fi
+export LIVEKIT_VIDEO_ENCODER="${LIVEKIT_VIDEO_ENCODER:-$default_encoder}"
 case "$LIVEKIT_VIDEO_ENCODER" in
   NVENC_REQUIRED) export LIVEKIT_REQUIRE_HARDWARE=1 LIVEKIT_BOM_NVENC_REQUIRED=1 ;;
   AUTO|SOFTWARE) export LIVEKIT_REQUIRE_HARDWARE=0 LIVEKIT_BOM_NVENC_REQUIRED=0 ;;
   *) echo 'Set LIVEKIT_VIDEO_ENCODER=NVENC_REQUIRED, AUTO or SOFTWARE.' >&2; exit 1 ;;
 esac
-export LIVEKIT_PREFERRED_HW_ENCODER=nvenc
+if [[ "$variant" == CPU ]]; then
+  export LIVEKIT_PREFERRED_HW_ENCODER=''
+else
+  export LIVEKIT_PREFERRED_HW_ENCODER=nvenc
+fi
 export LIVEKIT_GPU_I420=0
-export LIVEKIT_REQUIRE_HARDWARE_RENDERING="${LIVEKIT_REQUIRE_HARDWARE_RENDERING:-1}"
+default_hardware_rendering=1
+if [[ "$variant" == CPU ]]; then default_hardware_rendering=0; fi
+export LIVEKIT_REQUIRE_HARDWARE_RENDERING="${LIVEKIT_REQUIRE_HARDWARE_RENDERING:-$default_hardware_rendering}"
 export BOM_HUD_BOTTOM_INSET="${BOM_HUD_BOTTOM_INSET:-128}"
 export LIVEKIT_AUDIO_ENABLED="${LIVEKIT_AUDIO_ENABLED:-1}"
 export LIVEKIT_READBACK_RING_SIZE="${LIVEKIT_READBACK_RING_SIZE:-8}"
@@ -83,8 +113,8 @@ if ! flock -n 9; then
   exit 1
 fi
 mkdir -p "$renderer_dir/logs"
-printf '[BOM launch] target=%sx%s fps=%s bitrateKbps=%s codec=%s requestedEncoder=%s; not verified yet\n' \
-  "$LIVEKIT_VIDEO_WIDTH" "$LIVEKIT_VIDEO_HEIGHT" "$LIVEKIT_VIDEO_FPS" "$LIVEKIT_VIDEO_BITRATE_KBPS" \
+printf '[BOM launch] selectedDevice=%s target=%sx%s fps=%s bitrateKbps=%s codec=%s requestedEncoder=%s; not verified yet\n' \
+  "$variant" "$LIVEKIT_VIDEO_WIDTH" "$LIVEKIT_VIDEO_HEIGHT" "$LIVEKIT_VIDEO_FPS" "$LIVEKIT_VIDEO_BITRATE_KBPS" \
   "$LIVEKIT_VIDEO_CODEC" "$LIVEKIT_VIDEO_ENCODER"
 player=("$renderer_dir/BomRenderer.x86_64" -force-glcore
   -screen-width "$LIVEKIT_VIDEO_WIDTH"

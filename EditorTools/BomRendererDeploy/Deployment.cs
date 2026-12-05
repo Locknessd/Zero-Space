@@ -29,7 +29,12 @@ internal sealed class Deployment(Transport transport, Request request)
         string hash = Hash(archive);
         string user = transport.Run("id -un").Trim();
         if (!Regex.IsMatch(user, @"^[a-z_][a-z0-9_-]*[$]?$")) throw new InvalidDataException("Invalid remote user.");
-        Program.Stage("GPU Detection", transport.Run("cat /etc/os-release; nvidia-smi --query-gpu=name,driver_version --format=csv,noheader"));
+        using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(build, "build-manifest.json")));
+        bool cpu = manifest.RootElement.TryGetProperty("runtimeVariant", out var flavor) && flavor.GetString() == "CPU";
+        bool auto = flavor.ValueKind == JsonValueKind.String && flavor.GetString() == "AUTO";
+        Program.Stage(auto ? "AUTO Renderer" : cpu ? "CPU Renderer" : "GPU Detection", transport.Run(cpu || auto
+            ? "cat /etc/os-release; uname -m; getconf _NPROCESSORS_ONLN"
+            : "cat /etc/os-release; nvidia-smi --query-gpu=name,driver_version --format=csv,noheader"));
         string bootstrap = ". /etc/os-release; case \"$ID:$VERSION_ID\" in ubuntu:22.04|ubuntu:24.04) ;; *) exit 2;; esac; " +
             "command -v python3 >/dev/null || { apt-get update && apt-get install -y --no-install-recommends python3; }";
         transport.Run(transport.Privilege + "bash -c " + Q(bootstrap), true, 600);

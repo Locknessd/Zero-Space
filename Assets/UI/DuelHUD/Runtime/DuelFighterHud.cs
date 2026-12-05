@@ -56,6 +56,7 @@ public sealed class DuelFighterHud : MonoBehaviour
     string fighterCondition;
     long lastBlock = -1;
     int lastRescues = -1;
+    bool lastShowBlock = true;
     int nextPopup;
     readonly float[] born = new float[3];
 
@@ -159,12 +160,13 @@ public sealed class DuelFighterHud : MonoBehaviour
         Status();
     }
 
-    public void SetDefense(long block, int rescues, string activeCondition)
+    public void SetDefense(long block, int rescues, string activeCondition, bool showBlock = true)
     {
-        if (lastBlock != block || lastRescues != rescues)
+        if (lastBlock != block || lastRescues != rescues || lastShowBlock != showBlock)
         {
             defensePlate.enabled = true;
-            guard.text = "SHIELD  " + Number(block, true) + "     RESCUES  " + rescues;
+            guard.text = (showBlock ? "SHIELD  " + Number(block, true) + "     " : "") + "RESCUES  " + rescues;
+            lastShowBlock = showBlock;
             lastBlock = block;
             lastRescues = rescues;
         }

@@ -78,6 +78,15 @@ def inspect(env, username):
                            if env.get("BOM_RENDERER_USE_VIRTUALGL") == "1" else []) + ["glxinfo", "-B"],
                           env, username, check=False)
     renderer = next((line.strip() for line in output.splitlines() if "OpenGL renderer string:" in line), "")
+    from deploy_profile import is_cpu
+    if is_cpu():
+        from deploy_cpu import gl_usable
+        valid, renderer = gl_usable(output)
+        if code or not valid:
+            return None
+        return {"display": env["DISPLAY"], "xauthority": env.get("XAUTHORITY", ""),
+                "dimensions": values, "renderer": renderer, "hardwareVerified": False,
+                "softwareRenderingVerified": True}
     if code or "nvidia" not in renderer.lower() or re.search(r"llvmpipe|softpipe|swrast", output, re.I):
         return None
     return {"display": env["DISPLAY"], "xauthority": env.get("XAUTHORITY", ""),
@@ -85,6 +94,10 @@ def inspect(env, username):
 
 
 def create_display(shared, env, username):
+    from deploy_profile import is_cpu
+    if is_cpu():
+        from deploy_cpu import create_display as create_cpu_display
+        return create_cpu_display(shared, env, username)
     if os.geteuid() != 0:
         raise DeployError("No usable NVIDIA X11 display; provisioning requires root/passwordless sudo.")
     if not shutil.which("Xorg"):
@@ -140,7 +153,7 @@ def ensure_display(shared, env, username):
         found = inspect(probe, username)
         if found:
             env.update(DISPLAY=display)
-            emit("X11 Configuration", "done", "Existing NVIDIA X11 display is usable by " + username)
+            emit("X11 Configuration", "done", "Selected package X11 renderer is usable by " + username)
             return found
         for authority in authorities(username, env.get("XAUTHORITY")):
             private = Path(shared) / "display/Xauthority"
@@ -152,5 +165,5 @@ def ensure_display(shared, env, username):
                     emit("X11 Configuration", "done", "Scoped X11 authorization verified; no xhost changes.")
                     return found
     result = create_display(shared, env, username)
-    emit("X11 Configuration", "done", "Created a private, authenticated NVIDIA display.")
+    emit("X11 Configuration", "done", "Created a private, authenticated display for the selected package.")
     return result

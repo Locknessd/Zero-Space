@@ -12,7 +12,7 @@ def number(value):
         return None
 
 
-def layers(rows):
+def layers(rows, software=False):
     if rows:
         last = rows[-1]
         # sid/sourceEpoch disambiguate reconnects; statsBatch disambiguates windows.
@@ -30,12 +30,15 @@ def layers(rows):
         sent = number(row.get("sentInWindow")) or 0
         hardware = (row.get("hardwareEncoding") == "true" and "nvidia" in row.get("encoderName", "").lower()
                     and row.get("selectedBackend") == "EncoderBackendNvenc" and row.get("codec", "").lower() == "video/h264")
+        cpu_encoder = (row.get("hardwareEncoding") == "false" and "openh264" in row.get("encoderName", "").lower()
+                       and row.get("selectedBackend") == "EncoderBackendSoftware"
+                       and row.get("codec", "").lower() == "video/h264")
         deltas = row.get("encodedDeltaValid") == "true" and row.get("sentDeltaValid") == "true"
         if not row:
             state = "unobserved"
         elif len(matches) != 1:
             state = "ambiguous"
-        elif row.get("hardwareEncoding") == "false":
+        elif not software and row.get("hardwareEncoding") == "false":
             state = "wrong-encoder"
         elif str(row.get("active", "")).lower() == "false":
             state = "inactive"
@@ -43,10 +46,10 @@ def layers(rows):
             state = "unverified"
         elif encoded <= 0 or sent <= 0:
             state = "stalled-or-paused"
-        elif not hardware:
+        elif not (cpu_encoder if software else hardware):
             state = "unverified-encoder"
         else:
-            state = "active-nvenc"
+            state = "active-openh264" if software else "active-nvenc"
         result[name] = {"status": state, "rid": rid or None, "width": width, "height": height,
                         "encodeFps": number(row.get("encodeFps")), "outboundFps": number(row.get("streamFps")),
                         "encodeMs": number(row.get("encodeMs")), "encodedInWindow": encoded,
@@ -58,7 +61,9 @@ def layers(rows):
                         "utc": row.get("utc"), "statsBatch": row.get("statsBatch"), "sid": row.get("sid")}
     rids = [item["rid"] for item in result.values() if item["rid"]]
     distinct = len(rids) == 3 and len(set(rids)) == 3
-    verified = distinct and all(item["status"] == "active-nvenc" for item in result.values())
-    return {"layers": result, "threeDistinctNegotiatedRids": distinct, "threeLayersNvencVerified": verified,
+    verified = distinct and all(item["status"] == ("active-openh264" if software else "active-nvenc")
+                               for item in result.values())
+    return {"layers": result, "threeDistinctNegotiatedRids": distinct,
+            "threeLayersVerified": verified, "threeLayersNvencVerified": verified and not software,
             "observedDimensions": sorted({str(row.get("width")) + "x" + str(row.get("height")) for row in batch}),
             "frontendVerified": False, "stable60FpsVerified": False}

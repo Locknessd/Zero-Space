@@ -4,7 +4,10 @@
   "publicRepositoryFiles": [
     "bootstrap.sh",
     "README.md",
-    "release-channel.json"
+    "release-channel.json",
+    "DEPLOY-GPU.md",
+    "DEPLOY-CPU.md",
+    "DEPLOY-AUTO.md"
   ],
   "runtimeRootFiles": [
     "setup-vps.sh",
@@ -18,7 +21,8 @@
     "renderer.env.example",
     "verify-vm-nvenc.sh",
     "verify-build-host.py",
-    "verify-vm-drivers.py"
+    "verify-vm-drivers.py",
+    "renderer-flavor"
   ],
   "publicDeploymentPython": [
     "Tools/BomRenderer/Deployment/deploy_apt.py",
@@ -31,6 +35,8 @@
     "Tools/BomRenderer/Deployment/deploy_download.py",
     "Tools/BomRenderer/Deployment/deploy_download_state.py",
     "Tools/BomRenderer/Deployment/deploy_gpu.py",
+    "Tools/BomRenderer/Deployment/deploy_cpu.py",
+    "Tools/BomRenderer/Deployment/deploy_auto.py",
     "Tools/BomRenderer/Deployment/deploy_health.py",
     "Tools/BomRenderer/Deployment/deploy_host_status.py",
     "Tools/BomRenderer/Deployment/deploy_layers.py",
@@ -47,6 +53,7 @@
     "Tools/BomRenderer/Native/verify-plugin-abi.py",
     "Tools/BomRenderer/Native/verify-nvenc-plugin.py",
     "Tools/BomRenderer/Native/verify-simulcast-plugin.py",
+    "Tools/BomRenderer/Native/verify-software-plugin.py",
     "Tools/BomRenderer/collect-vfx-performance.py",
     "Tools/BomRenderer/summarize-vfx-performance.py",
     "Tools/BomRenderer/fe-inbound-diagnostics.js",

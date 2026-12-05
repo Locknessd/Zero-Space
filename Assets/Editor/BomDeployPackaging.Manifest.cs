@@ -33,15 +33,18 @@ public static partial class BomDeployPackaging
         if (copies.Any(path => Path.GetFullPath(path) != Path.GetFullPath(ffi)))
             throw new BuildFailedException("Duplicate FFI under Unity plugin scan paths; backups belong outside the Player.");
         var symbols = ElfExports(ffi);
+        var profile = JObject.Parse(File.ReadAllText(Path.Combine(output, "Tools/BomRenderer/stream-profile.json")));
+        string variant = profile.Value<string>("runtimeVariant") ?? "GPU";
         string gameData = Path.Combine(output, "BomRenderer_Data/Managed/Assembly-CSharp.dll");
         if (!File.Exists(gameData)) gameData = Path.Combine(output, "BomRenderer_Data/globalgamemanagers");
         var manifest = new JObject {
             ["schema"] = 1,
             ["buildId"] = "bom-" + DateTime.UtcNow.ToString("yyyyMMddTHHmmssZ") + "-" +
-                HashFile(gameData).Substring(0, 12),
+                HashFile(gameData).Substring(0, 12) + "-" + variant.ToLowerInvariant(),
             ["buildUtc"] = DateTime.UtcNow.ToString("O"), ["unityVersion"] = Application.unityVersion,
             ["target"] = "Linux x86_64 graphical Player", ["applicationVersion"] = Application.version,
-            ["productionVideoProfile"] = JObject.Parse(File.ReadAllText("Tools/BomRenderer/stream-profile.json")),
+            ["runtimeVariant"] = variant,
+            ["productionVideoProfile"] = profile,
             ["nativeFfi"] = new JObject {
                 ["path"] = "BomRenderer_Data/Plugins/liblivekit_ffi.so", ["sha256"] = HashFile(ffi),
                 ["exportedBomSymbols"] = new JArray(symbols.Where(name => name.StartsWith("livekit_bom_"))),
@@ -51,7 +54,8 @@ public static partial class BomDeployPackaging
                 ["pipelineMetricsSymbolPresent"] = symbols.Contains("livekit_bom_pipeline_metrics_v1"),
                 ["setupBuildRequired"] = !symbols.Contains("livekit_bom_simulcast_480_contract_v1") ||
                     !symbols.Contains("livekit_bom_pipeline_metrics_v1") ||
-                    !symbols.Contains("livekit_bom_encoder_policy_v1"),
+                    !symbols.Contains("livekit_bom_encoder_policy_v1") ||
+                    (variant == "CPU" || variant == "AUTO") && !symbols.Contains("livekit_bom_software_simulcast_v1"),
                 ["productionRuntimeValidation"] = "PENDING VM VALIDATION",
                 ["policyRuntimeVerified"] = false, ["nvencRuntimeVerified"] = false,
                 ["note"] = "ELF symbol presence is not proof of CUDA/NVENC availability; setup probes the actual VM."
@@ -59,7 +63,7 @@ public static partial class BomDeployPackaging
             ["compatibility"] = new JObject { ["supportedTargets"] = new JArray("Ubuntu 22.04", "Ubuntu 24.04"),
                 ["testedVmTargets"] = new JArray(), ["nativeGlIbcVerification"] = "required on target VM",
                 ["requiredPolicyAbi"] = 1, ["requiredSimulcastAbi"] = 2, ["preferredSimulcastAbi"] = 2,
-                ["requiredLayers"] = 3, ["encoderPolicy"] = "NVENC_REQUIRED" },
+                ["requiredLayers"] = 3, ["encoderPolicy"] = profile.Value<string>("encoderPolicy") },
             ["files"] = files
         };
         File.WriteAllText(Path.Combine(output, "build-manifest.json"), manifest.ToString());

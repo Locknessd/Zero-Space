@@ -1,0 +1,84 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0dcfa8577ab5249259fa110adbb5792e, type: 3}
+  m_Name: KickGroin_Sequence2_Pepe
+  m_EditorClassIdentifier: Assembly-CSharp::CombatActionDefinition
+  lethalPairVariant:
+    rid: -2
+  actionId: KickGroin_Sequence2
+  displayName: KickGroin Sequence2
+  gameplayTrigger: RAGE ordinary ATTACK, slot:null; one authored contact. Server
+    owns damage.
+  entryAndInterruption: Existing unarmed Humanoid pair playback and cancellation.
+  recovery: Complete native receiver continuation, then existing living standing
+    recovery.
+  presentation: Contact sampled from foot/hip proximity at 120Hz; skin polish requires
+    visual review.
+  presentationProfile:
+    rid: 3719477493045133429
+  authoredAttackSources: []
+  contacts:
+  - strikeId: KickGroin_Sequence2/01
+    attack: {fileID: 8993902097722301239, guid: b0a696c337b04554795b199ab9e79c93,
+      type: 3}
+    reaction: {fileID: 8993902097722301239, guid: d12857f7962d932408998e2bc6a5578f,
+      type: 3}
+    seconds: 1.2333325
+    activeWindowSeconds: {x: 1.2249992, y: 1.2416658}
+    strikingLimb: 6
+    targetRegion: Lower torso
+    directionInVictimSpace: {x: -0.61700815, y: 0.6996966, z: -0.36017445}
+    reactionPolicy: 0
+    result: 0
+    presentationGroup: light_hit
+    nonDamagingInteraction: 0
+    continuation: Native paired continuation; apply only the accepted server damage.
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 3719477493045133429
+      type: {class: BattleSfxBank/Move, ns: , asm: Assembly-CSharp}
+      data:
+        label: KickGroin_Sequence2
+        fighter: 0
+        attack: {fileID: 8993902097722301239, guid: b0a696c337b04554795b199ab9e79c93,
+          type: 3}
+        reaction: {fileID: 8993902097722301239, guid: d12857f7962d932408998e2bc6a5578f,
+          type: 3}
+        cues:
+        - seconds: 1.1333325
+          group: light_swing
+          finalLanding: 0
+          hasContactPoint: 0
+          contactBone: 8
+          contactOffset: {x: 0, y: 0, z: 0}
+          contactSource: 
+          impactPrefab: {fileID: 0}
+          impactAtWeaponTip: 0
+          avatarContacts: []
+          damageOnLanding: 0
+        - seconds: 1.2333325
+          group: light_hit
+          finalLanding: 0
+          hasContactPoint: 1
+          contactBone: 0
+          contactOffset: {x: 0.073185176, y: -0.025091568, z: 0.01643484}
+          contactSource: RightFoot
+          impactPrefab: {fileID: 0}
+          impactAtWeaponTip: 0
+          avatarContacts:
+          - avatar: {fileID: 9000000, guid: 59dc3f26824c72872aa4cf6baeec671e, type: 3}
+            bone: 0
+            offset: {x: 0.073185176, y: -0.025091568, z: 0.01643484}
+          damageOnLanding: 0

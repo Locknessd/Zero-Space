@@ -18,7 +18,7 @@ public static class BomRendererBuild
     [MenuItem("Tools/Streaming/BOM/Build Windows Renderer")]
     public static void Windows() => Interactive(BuildTarget.StandaloneWindows64);
 
-    [MenuItem("Tools/Streaming/BOM/Build Linux Renderer")]
+    [MenuItem("Tools/Streaming/BOM/Build Linux Renderer (Auto GPU or CPU)")]
     public static void Linux() => Interactive(BuildTarget.StandaloneLinux64);
 
     [MenuItem("Tools/Streaming/BOM/Build Linux Diagnostic Renderer")]
@@ -28,6 +28,7 @@ public static class BomRendererBuild
     public static void BatchWindows() => Build(BuildTarget.StandaloneWindows64, OutputArgument());
     public static void BatchLinux() => Build(BuildTarget.StandaloneLinux64, OutputArgument());
     public static void BuildLinuxTo(string output) => Build(BuildTarget.StandaloneLinux64, output);
+    public static void BuildWindowsTo(string output) => Build(BuildTarget.StandaloneWindows64, output);
 
     private static void Interactive(BuildTarget target, BuildOptions options = BuildOptions.None)
     {
@@ -63,6 +64,7 @@ public static class BomRendererBuild
             throw new InvalidOperationException("Choose a build output folder, not the project root.");
         foreach (string scene in Scenes)
             if (!File.Exists(scene)) throw new FileNotFoundException("Required scene missing", scene);
+        if (target == BuildTarget.StandaloneLinux64) BomDeployPackaging.AutoNativeArtifact();
         using var graphics = new BomRendererGraphicsScope(target);
         // Deployment configuration is deliberately blank. Credentials are never copied out of the project.
         Directory.CreateDirectory(output);

@@ -113,7 +113,9 @@ public sealed partial class LiveKitPublisher
             " memoryMB=" + SystemInfo.graphicsMemorySize + " version=" + SystemInfo.graphicsDeviceVersion +
             " asyncReadback=" + SystemInfo.supportsAsyncGPUReadback + " softwareDetected=" +
             IsSoftwareGraphics(SystemInfo.graphicsDeviceName, SystemInfo.graphicsDeviceVendor));
-        Diagnostic("Profile", videoResolution + " captureFps=" + framesPerSecond + " renderTargetFps=" +
+        Diagnostic("Profile", videoResolution + " runtimeVariant=" +
+            (Environment.GetEnvironmentVariable("BOM_RENDERER_VARIANT") ?? "GPU") +
+            " captureFps=" + framesPerSecond + " renderTargetFps=" +
             Application.targetFrameRate + " vSync=" + QualitySettings.vSyncCount + " codec=" + codec +
             " requestedMode=" + encoderMode + " requestedEncoder=" + encoderBackend +
             " requireHardwareRendering=" + requireHardwareRendering +

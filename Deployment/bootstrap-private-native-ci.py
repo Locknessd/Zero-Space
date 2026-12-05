@@ -14,7 +14,9 @@ from source_transport import git_auth
 from security_audit import findings, scan_file
 
 
-def bootstrap(settings):
+def bootstrap(settings, native_mode="NVENC"):
+    if native_mode not in {"NVENC", "SOFTWARE", "WINDOWS_SOFTWARE"}:
+        raise ValueError("Explicit NVENC/SOFTWARE build mode required.")
     gh = gh_path()
     repository = settings["sourceRepository"]
     verify_repository(json.loads(command([gh,"api","repos/"+repository])),repository,True)
@@ -27,8 +29,10 @@ def bootstrap(settings):
             raise ValueError("Native input does not match its manifest: "+relative)
         files.append(relative)
     files += ["Deployment/"+name for name in [".dockerignore","native-builder.Dockerfile",
-              "build-native-artifact.sh","record-native-attestation.py","release_common.py"]]
+              "build-native-artifact.sh","record-native-attestation.py","release_common.py","verify-cpu-load.sh"]]
     files.append(".github/workflows/native-ffi-candidate.yml")
+    if native_mode == "WINDOWS_SOFTWARE":
+        files += ["Deployment/build-windows-ffi.ps1", "Deployment/windows_native.py"]
     branch = "ci/native-ffi-"+datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     with tempfile.TemporaryDirectory(prefix="bom-private-native-") as temporary:
         checkout = Path(temporary)
@@ -67,7 +71,8 @@ def bootstrap(settings):
         time.sleep(3)
     else:
         raise ValueError("Private inputs pushed; workflow registration pending. Inspect the saved receipt before retrying dispatch.")
-    command([gh,"workflow","run","native-ffi-candidate.yml","--repo",repository,"--ref",branch],timeout=120)
+    command([gh,"workflow","run","native-ffi-candidate.yml","--repo",repository,"--ref",branch,
+             "-f","nativeMode="+native_mode],timeout=120)
     print("Private native build dispatched. ABI/runtime results must be inspected; nothing published publicly.",flush=True)
 
 
@@ -75,7 +80,8 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config",type=Path,required=True)
     parser.add_argument("--approve-private-ci",action="store_true")
+    parser.add_argument("--native-mode",choices=["NVENC","SOFTWARE","WINDOWS_SOFTWARE"],default="NVENC")
     args=parser.parse_args()
     if not args.approve_private_ci:
         parser.error("Explicit private workflow/source authorization required.")
-    bootstrap(config(args.config,require_repositories=True))
+    bootstrap(config(args.config,require_repositories=True),args.native_mode)

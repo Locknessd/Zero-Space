@@ -9,10 +9,10 @@ public partial class GameManager
     [HideInInspector]
     public string[] bomSlotActions = {
         "Heavy_8", "Heavy_2", "Heavy_7", "combo_02", "Heavy_Katana",
-        "Heavy_Assassin", "Vol10_CmnAtemi", "Frank_GreatSword_Attack_Execution1", "Heavy_6", "Heavy_5"
+        "Heavy_Assassin", "SlapFace_Sequence1", "Frank_GreatSword_Attack_Execution1", "Heavy_6", "Heavy_5"
     };
     [Header("BOM Ultimate")]
-    public string bomUltimateAction = "Heavy_Eragon_Standing";
+    public string bomUltimateAction = "Rage_Ultimate";
 
     public CombatTripletData BomMove(PlayerUI.Side side, int? slot)
     {
@@ -69,9 +69,13 @@ public partial class GameManager
             " visualHits=" + damagePlan.VisualHitCount + " totalHpLoss=" + damagePlan.TotalHpLoss +
             " totalBlockLoss=" + damagePlan.TotalBlockLoss);
         var playback = attacker.SourcePlayback;
-        if (playback != null) playback.ShouldHoldReceiverDown = () => _bom.Display(target).hp <= 0;
+        if (playback != null)
+        {
+            playback.ShouldHoldReceiverDown = () => _bom.Display(target).hp <= 0;
+            playback.HoldTerminalPoseOnComplete = BomBattleState.HoldBetweenActions(action);
+        }
         // ExecuteAttack equips the exact move's authored prop/source rig, including execution-pack variants.
-        _bomWeaponVfx?.Begin(action, weaponId, move, attacker, defender);
+        if (!_bom.IsRage) _bomWeaponVfx?.Begin(action, weaponId, move, attacker, defender);
         playback?.AllowLocalEscape(false);
         bool nearSent = false;
         int next = 0;
@@ -82,7 +86,7 @@ public partial class GameManager
         try
         {
             MortalKombatCamera.Instance?.OnCharacterAttack(attacker.Animator.transform);
-            _bomEffects?.BeginAction(action);
+            if (!_bom.IsRage) _bomEffects?.BeginAction(action);
             Present(0);
             float elapsed = 0;
             while (attacker.IsBusy || defender.IsBusy)
@@ -107,7 +111,8 @@ public partial class GameManager
                 _bomLastFinished = action.Value<string>("actionId");
                 Debug.Log("[BOM] Animation completed action=" + actionId + " contacts=" + next);
                 SendBomSignal("meme_battle_animation_ended", action, damagePlan.ServerHitCount);
-                positioningController?.FinishExchange(leftCombat, rightCombat);
+                if (!BomBattleState.HoldBetweenActions(action))
+                    positioningController?.FinishExchange(leftCombat, rightCombat);
                 MortalKombatCamera.Instance?.EndAttackFocus();
             }
         }
@@ -130,8 +135,8 @@ public partial class GameManager
                 var hit = damagePlan.VisualHit(next);
                 _bom.PresentDistributedHit(actionId, next);
                 _bomHud?.Refresh();
-                _bomEffects?.Contact(action, hit);
-                _bomWeaponVfx?.Contact(hit);
+                _bomEffects?.Contact(action, hit, !_bom.IsRage);
+                if (!_bom.IsRage) _bomWeaponVfx?.Contact(hit);
                 int serverHits = damagePlan.ServerHitsThroughVisual(next);
                 if (serverHits > publishedServerHits)
                 {

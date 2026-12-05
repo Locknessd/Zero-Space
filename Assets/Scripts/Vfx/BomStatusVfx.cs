@@ -11,6 +11,7 @@ public sealed class BomStatusVfx : MonoBehaviour
         public readonly BomCartoonEffect[] Slots = new BomCartoonEffect[MaximumStatuses];
         public readonly Dictionary<string, BomCartoonEffect> Cached = new Dictionary<string, BomCartoonEffect>();
         public BomCartoonEffect Heal;
+        public BomCartoonEffect Ready;
     }
 
     private readonly FighterEffects[] fighters = { new FighterEffects(), new FighterEffects() };
@@ -50,12 +51,29 @@ public sealed class BomStatusVfx : MonoBehaviour
         // All cached roots stay inactive; only the existing three slots are rendered.
         foreach (var fighter in fighters)
         {
-            foreach (var entry in catalog.statuses)
-                if (entry != null && entry.prefab && !string.IsNullOrEmpty(entry.kind))
-                    GetStatus(fighter, entry);
+            if (!game.BomUsesRageRules)
+                foreach (var entry in catalog.statuses)
+                    if (entry != null && entry.prefab && !string.IsNullOrEmpty(entry.kind))
+                        GetStatus(fighter, entry);
             if (catalog.healing?.prefab) fighter.Heal = new BomCartoonEffect(pool, catalog.healing, true);
+            var ready = catalog.Find("CRIT");
+            if (ready?.prefab) fighter.Ready = new BomCartoonEffect(pool, ready, false);
         }
     }
+
+    public void SyncRage(string side, bool ready, string condition)
+    {
+        var fighter = For(side);
+        if (fighter == null) return;
+        foreach (var effect in fighter.Slots) effect?.Stop();
+        bool show = ready && condition != "KO" && condition != "DYING";
+        if (show && fighter.Ready?.Active == false) fighter.Ready.Restart();
+        if (!show) fighter.Ready?.Stop();
+        if (condition == "KO") fighter.Heal?.Stop();
+        Tick();
+    }
+
+    public bool UltimateAuraActive(string side) => For(side)?.Ready?.Active == true;
 
     public void Sync(string side, JObject status, int turn, string condition)
     {
@@ -164,6 +182,7 @@ public sealed class BomStatusVfx : MonoBehaviour
             for (int slot = 0; slot < MaximumStatuses; slot++)
                 fighters[i].Slots[slot]?.Tick(feet, height, slot, cameraSource);
             fighters[i].Heal?.Tick(feet, height, 0, cameraSource);
+            fighters[i].Ready?.Tick(feet, height, 1, cameraSource);
         }
     }
 
@@ -173,6 +192,7 @@ public sealed class BomStatusVfx : MonoBehaviour
         {
             foreach (var effect in fighter.Slots) effect?.Stop();
             fighter.Heal?.Stop();
+            fighter.Ready?.Stop();
         }
     }
 
@@ -185,6 +205,7 @@ public sealed class BomStatusVfx : MonoBehaviour
             foreach (var effect in fighter.Cached.Values) effect.Dispose();
             fighter.Cached.Clear();
             fighter.Heal?.Dispose();
+            fighter.Ready?.Dispose();
         }
         if (!pool) return;
         if (Application.isPlaying) Destroy(pool.gameObject);

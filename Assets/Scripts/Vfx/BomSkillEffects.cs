@@ -72,7 +72,7 @@ public sealed class BomSkillEffects : MonoBehaviour
             Show(action.Value<string>("target"), "VULNERABILITY");
     }
 
-    public void Contact(JObject action, JObject hit)
+    public void Contact(JObject action, JObject hit, bool allowSkillEffects = true)
     {
         string target = action.Value<string>("target");
         if (hit.Value<bool?>("miss") == true)
@@ -81,6 +81,7 @@ public sealed class BomSkillEffects : MonoBehaviour
             return;
         }
         Show(target, "-" + BomArenaHud.Hp(hit.Value<long?>("damage") ?? 0));
+        if (!allowSkillEffects) return;
         if (action["modifiers"]?.Value<bool?>("crit") == true) Show(target, "CRITICAL_HIT");
         if (action["modifiers"]?.Value<long?>("armorBreakPpm") > 0) Show(target, "ARMOR_BREAK");
         if (action["effect"] is JObject effect && effect.Value<bool?>("procced") == true)

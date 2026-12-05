@@ -9,10 +9,12 @@ public sealed class BomApprovedResourceBar
     private readonly Rect region;
     private readonly bool right;
     private readonly Text label;
+    private readonly GameObject root;
 
     public BomApprovedResourceBar(BomArenaHud hud, BomApprovedHudSkin skin, Image background,
         string name, string prefix, string fillKey, bool alignRight, int fontSize)
     {
+        root = background.gameObject;
         right = alignRight;
         var item = skin.ItemFor(fillKey);
         region = item.fillRect.width > 0 ? item.fillRect : new Rect(Vector2.zero, item.logicalSize);
@@ -37,6 +39,8 @@ public sealed class BomApprovedResourceBar
         label.rectTransform.anchoredPosition = new Vector2(safe.x, -safe.y);
         label.rectTransform.sizeDelta = safe.size;
     }
+
+    public void SetVisible(bool visible) => root.SetActive(visible);
 
     public void Set(float fraction, string text)
     {

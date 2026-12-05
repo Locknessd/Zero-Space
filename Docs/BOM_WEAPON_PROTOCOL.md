@@ -1,9 +1,29 @@
 # BOM renderer — slot BE, pool vũ khí và animation
 
-Cập nhật 2026-11-11. ID theo thứ tự người dùng yêu cầu, độc lập với enum đã serialize trong asset Unity.
-Tài liệu nền: `UNITY_INTEGRATION.md` người dùng cung cấp, bản stack effect/turnNo/status.effects.
+Cập nhật 2026-12-03 theo `UNITY_INTEGRATION (3).md` do người dùng cung cấp.
 
-## Slot BE đang sử dụng
+## Luật production RAGE
+
+`snapshot.rules = "RAGE"` chọn luật mới. `ACTION_STARTED kind=ATTACK, slot:null` chọn riêng
+`SlapFace_Sequence1/2` hoặc `KickGroin_Sequence1/2`, mỗi action có một contact. Bốn FBX KickGroin
+là hai cặp đánh/nhận; cả hai avatar dùng được mỗi cặp. Ba `Vol10_CmnAtemi/2/3` đã được bỏ khỏi
+registry và pool của BattleScene; không xóa asset nguồn.
+
+`SKILL_USED kind=ATTACK` chỉ cập nhật `energy/threshold`, không diễn animation. Snapshot cung cấp
+nộ và ngưỡng ban đầu; `ULTIMATE_READY` bật aura. `ACTION_STARTED kind=ULTIMATE` đưa nộ về 0,
+tắt aura và dùng `Rage_Ultimate` với ba contact. `finalOfTurn:false` giữ pose cuối, gửi
+`animation_ended` rồi chờ đòn tiếp theo; không gửi `near_turn_end` cho action này.
+
+HP tối đa đọc từ `maxHp` hoặc `MATCH_CREATED.hp`, hiển thị centi / 100. Không suy ra HP tối đa
+từ HP hiện tại và không dùng ví dụ HP cũ làm mặc định. Ngưỡng nộ cũng không hardcode 10.
+Block luôn 0 và được ẩn trong HUD RAGE. Không hiện status/skill VFX từ `effect`, bỏ qua
+`BLOCK_ADDED`, `EFFECT_APPLIED`, `EFFECT_TICK`, `ENERGY_DRAINED`, `AUTO_HIT_ADDED`, `SLOT_LOCKED`.
+Giữ VFX hồi máu, aura Ultimate sẵn sàng và presentation va chạm của animation.
+
+Các bảng slot/vũ khí và hiệu ứng phía dưới chỉ mô tả chế độ **SLOTS cũ**. RAGE không chọn
+đòn thường từ mười pool skill. Socket.IO và tín hiệu renderer vẫn dùng giao thức hiện có.
+
+## Slot BE trong SLOTS (legacy)
 
 Payload trong tài liệu BE dùng `slot`, không dùng cùng thứ tự với pool ID ở bảng tiếp theo.
 Khi có slot và `bomAllowLegacySlotFallback=true` (mặc định), Unity ưu tiên slot kể cả payload có weaponId khác.
@@ -31,7 +51,7 @@ Menu Validate Slot Mapping and Authored HUD kiểm tra source asset, cả hai ph
 
 | weaponId | Loại | Animation đăng ký hiện có | VFX khi chạm |
 | --- | --- | --- | --- |
-| 0 | None / tay không | Light_1, Light_3, 3 Atemi, 3 throw, 2 SlapFace | Hai vòng xung lực trắng/vàng, bụi |
+| 0 | None / tay không | Light_1, Light_3, 3 throw, 2 SlapFace, 2 KickGroin | Hai vòng xung lực trắng/vàng, bụi |
 | 1 | Heavy Axe | Heavy_2 | Cung rìu cam dày, tia va đập, mảnh vỡ |
 | 2 | Assassin Sword | Heavy_Assassin | Vệt đâm đỏ, tia mảnh |
 | 3 | Dual Swords | Heavy_8 | Hai đường chém chữ X xanh ngọc |
@@ -44,8 +64,9 @@ Menu Validate Slot Mapping and Authored HUD kiểm tra source asset, cả hai ph
 
 Tên đầy đủ của nhóm 9: `Frank_GreatSword_Attack_Execution1/2/3` và `Frank_GreatSword_Attack_Ambush`.
 Samurai Execution dùng Katana nên thuộc ID 5; không trộn với Execution Greatsword ID 9.
-None có các move: Light_1, Light_3, Vol10_CmnAtemi/2/3, Light_JPBOM, Light_SIHO, Light_GSWING,
-SlapFace_Sequence1/2. Ultimate `Heavy_Eragon_Standing` giữ riêng, không rơi vào random Attack.
+None có các move: Light_1, Light_3, Light_JPBOM, Light_SIHO, Light_GSWING,
+SlapFace_Sequence1/2, KickGroin_Sequence1/2. Ultimate `Rage_Ultimate` giữ riêng,
+không rơi vào random Attack. Clip `Heavy_Eragon_Standing` gốc vẫn giữ cho các công cụ xem animation.
 
 Các nhóm có một animation hợp lệ dùng animation đó. Không tạo clip giả hoặc dùng clip sai loại vũ khí
 để làm pool có vẻ đa dạng. Thêm animation đã author đầy đủ vào fighter pool rồi bổ sung tên trong

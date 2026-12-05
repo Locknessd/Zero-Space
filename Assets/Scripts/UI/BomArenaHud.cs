@@ -196,10 +196,10 @@ public sealed partial class BomArenaHud : MonoBehaviour
             var side = i == 0 ? MemeBattleUI.Side.Left : MemeBattleUI.Side.Right;
             bool changed = displayedHp[i].HasValue && displayedHp[i].Value != values.hp;
             bool damaged = changed && values.hp < displayedHp[i].Value;
-            ui?.UpdateServerHealth(side, values.hp, state.MaxHp, changed, damaged);
+            if (state.MaxHp > 0) ui?.UpdateServerHealth(side, values.hp, state.MaxHp, changed, damaged);
             displayedHp[i] = values.hp;
-            ui?.UpdateRage(side, fighter.Energy, Math.Max(1, fighter.Threshold));
-            resources[i]?.Refresh(values.block, state.MaxHp, fighter.Energy, fighter.Threshold, fighter.Level);
+            if (fighter.Threshold > 0) ui?.UpdateRage(side, fighter.Energy, fighter.Threshold);
+            resources[i]?.Refresh(values.block, state.MaxHp, fighter.Energy, fighter.Threshold, fighter.Level, state.IsRage);
         }
         duel?.ServerState(state);
         approved?.Refresh(state);
@@ -219,9 +219,13 @@ public sealed partial class BomArenaHud : MonoBehaviour
             if (information[i]) information[i].text = approved != null ? condition : "RESCUES " + fighter.Rescues +
                 "  |  TURN " + state.TurnNo +
                 (condition.Length > 0 ? "\n" + condition : "");
-            statusLabels[i]?.Refresh(fighter.Status, state.TurnNo,
+            statusLabels[i]?.Refresh(state.IsRage ? null : fighter.Status, state.TurnNo,
                 recentUntil[i] > Time.unscaledTime ? recentKind[i] : null, recentMessage[i]);
-            if (statusVfx) statusVfx.Sync(name, fighter.Status, state.TurnNo, fighter.Condition);
+            if (statusVfx)
+            {
+                if (state.IsRage) statusVfx.SyncRage(name, fighter.UltimateReady, fighter.Condition);
+                else statusVfx.Sync(name, fighter.Status, state.TurnNo, fighter.Condition);
+            }
         }
     }
 

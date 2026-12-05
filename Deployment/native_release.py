@@ -35,21 +35,34 @@ def exports(path):
     return names
 
 
-def inspect(path, attestation=None):
-    missing = sorted(set(REQUIRED) - exports(path))
+def inspect(path, attestation=None, software=False, automatic=False):
+    if software and automatic:
+        raise ValueError("AUTO requires both NVENC and software capabilities, not a SOFTWARE-only artifact.")
+    required = REQUIRED + (["livekit_bom_software_simulcast_v1"] if software or automatic else [])
+    missing = sorted(set(required) - exports(path))
     report = read(attestation) if attestation and Path(attestation).is_file() else {}
     abi = report.get("abi", report.get("abiProbe", {}))
     verified = (not missing and report.get("sha256") == sha(path) and abi.get("eagerLoadVerified") is True
                 and report.get("policyAbi") == 1 and report.get("simulcastAbi") == 2
-                and report.get("exact480Contract") == 1 and report.get("nvencCompiled") is True
+                and report.get("exact480Contract") == 1
+                and (report.get("softwareSimulcastAbi") == 1 and report.get("encoderPolicy") == "SOFTWARE"
+                     if software else report.get("nvencCompiled") is True)
                 and abi.get("hostGlibc") == "2.35")
+    if automatic:
+        verified = verified and report.get("encoderPolicy") == "NVENC_REQUIRED" and (
+            report.get("softwareSimulcastAbi") == 1) and (
+            report.get("cpuOnlyHostEagerLoadVerified") is True)
     return {"sha256":sha(path), "missingExports":missing, "architecture":"ELF64 x86_64",
             "status":"NATIVE_ARTIFACT_ATTESTED" if verified else "BLOCKED_NATIVE_DISTRIBUTION",
             "glibcBaselineRequired":"2.35", "attestationMatches":verified,
             "policyAbi":report.get("policyAbi"), "simulcastAbi":report.get("simulcastAbi"),
             "exact480Contract":report.get("exact480Contract"), "nvencCompiled":report.get("nvencCompiled",False),
+            "encoderPolicy":"AUTO_DEVICE" if automatic else "SOFTWARE" if software else "NVENC_REQUIRED",
+            "cpuOnlyHostEagerLoadVerified":report.get("cpuOnlyHostEagerLoadVerified",False),
+            "softwareSimulcastAbi":report.get("softwareSimulcastAbi",0),
             "hardwareSessionsVerified":report.get("hardwareSessionsVerified",False),
             "runtimeLayersVerified":False, "frontendVerified":False,
-            "remainingRequirement":("Actual NVIDIA VM sessions, WebRTC hardware frames, all three RIDs and frontend FPS."
-                if verified else "Supply a compatible pinned FFI and matching Linux ABI/compiled-NVENC report. "
-                "Private native source is not approved for public distribution.")}
+            "remainingRequirement":(("Actual CPU VM OpenH264 frames, all three RIDs and frontend FPS." if software else
+                "Actual NVIDIA VM sessions, WebRTC hardware frames, all three RIDs and frontend FPS.")
+                if verified else "Supply a compatible pinned FFI and matching Linux ABI/encoder-policy report. "
+                "Private native source is not approved for runtime distribution.")}

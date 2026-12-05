@@ -37,6 +37,16 @@ def prepare(build, destination, settings, tag, private_env=None):
     tag = version(tag)
     build = Path(build).resolve(strict=True)
     old = validate(build)
+    override = settings.get("runtimeVariantOverride")
+    if override not in {None, "AUTO"}:
+        raise ValueError("Only explicit AUTO repackaging of the unchanged graphical Player is supported.")
+    profile = read(ROOT / "Tools/BomRenderer/stream-profile.json" if override else
+                   build / "Tools/BomRenderer/stream-profile.json")
+    variant = profile.get("runtimeVariant", "GPU")
+    if override and variant != "AUTO":
+        raise ValueError("AUTO repackaging requires the actual AUTO deployment profile/example/flavor.")
+    if variant not in {"GPU", "CPU", "AUTO"}:
+        raise ValueError("Unsupported runtime variant.")
     destination = outside_project(destination)
     if destination.exists():
         raise ValueError("Staging already exists; preserve it and choose a new release version/output.")
@@ -58,13 +68,16 @@ def prepare(build, destination, settings, tag, private_env=None):
         shutil.copyfile(source, target)
         selected.append(name)
     for name in ROOT_FILES + tool_paths():
-        source = ROOT / name if name.startswith("Tools/") else ROOT / "Tools/BomRenderer" / name
+        # Preserve built variant-specific profile/example/flavor; runtime Python modules may receive deployment fixes.
+        variant_files = {"renderer.env.example", "renderer-flavor", "Tools/BomRenderer/stream-profile.json"}
+        source = build / name if name in variant_files and not override else (
+            ROOT / name if name.startswith("Tools/") else ROOT / "Tools/BomRenderer" / name)
         if not source.is_file():
             raise ValueError("Missing approved runtime tool: " + name)
         target = runtime / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, target)
-        if target.suffix in {".py", ".sh", ".example"}:
+        if target.suffix in {".py", ".sh", ".example"} or name == "renderer-flavor":
             target.write_bytes(target.read_bytes().replace(b"\r\n", b"\n"))
         if name == "renderer.env.example":
             # Public new-host defaults must not assume a developer's display or Pulse session.
@@ -77,7 +90,9 @@ def prepare(build, destination, settings, tag, private_env=None):
     native = runtime / "BomRenderer_Data/Plugins/liblivekit_ffi.so"
     if settings.get("nativePlugin"):
         shutil.copyfile(Path(settings["nativePlugin"]), native)
-    native_report = inspect(native, settings.get("nativeValidationReport"))
+    native_report = inspect(native, settings.get("nativeValidationReport"), automatic=True) if variant == "AUTO" else (
+        inspect(native, settings.get("nativeValidationReport"), software=True) if variant == "CPU" else
+        inspect(native, settings.get("nativeValidationReport")))
     write(destination / "native-validation.json", native_report)
     known = credentials(private_env)
     files = []
@@ -97,7 +112,8 @@ def prepare(build, destination, settings, tag, private_env=None):
     stamp = datetime.datetime.now(datetime.timezone.utc).isoformat()
     manifest = {"schema":1, "buildId":tag, "releaseVersion":tag, "buildUtc":old["buildUtc"],
                 "packagedUtc":stamp, "unityVersion":old["unityVersion"], "target":old["target"],
-                "productionVideoProfile":read(ROOT / "Tools/BomRenderer/stream-profile.json"),
+                "runtimeVariant":variant, "productionVideoProfile":profile,
+                "unityPlayerReusedFromBuild":old.get("buildId"),
                 "distribution":{"kind":"public-runtime", "nativeStrategy":"prebuilt",
                                 "nativeStatus":native_report["status"], "privateNativeSourceIncluded":False},
                 "releaseStatus":"PENDING_VM_VALIDATION",
@@ -127,16 +143,23 @@ def prepare(build, destination, settings, tag, private_env=None):
         if package.testzip():
             raise ValueError("Archive CRC validation failed.")
     notes = ("# BOM Renderer " + tag + "\n\nPENDING_VM_VALIDATION\n\n" +
-             "1080p60/6500,720p60/2500,854x480p60/1000 kbps target; H264 NVENC_REQUIRED, ABI2.\n\n" +
+             variant + ": 1080p60/6500,720p60/2500,854x480p60/1000 kbps target; H264 " +
+             profile["encoderPolicy"] + ", ABI2.\n\n" +
              "Native artifact: " + native_report["status"] + ".\n\n" +
              "Hot standby: stable BOM_RENDERER_ID, unique publisher identity, measured one-second heartbeat, " +
              "dynamic YOU/OTHER role and same-action promotion checkpoints. Both renderers keep publishing.\n\n" +
-             "No new NVIDIA VM/LiveKit/frontend measurements. Actual NVENC sessions and all three outbound RIDs remain pending.\n")
+             "No new VM/LiveKit/frontend measurements. " +
+             ("Actual NVENC sessions and " if variant == "GPU" else
+              "Actual GPU/CPU mode, NVENC/OpenH264 throughput and " if variant == "AUTO" else
+              "Actual OpenH264 throughput and ") +
+             "all three outbound RIDs remain pending.\n")
     (assets / "release-notes.md").write_text(notes)
     checksum_names = ["BomRenderer-Linux-x86_64.zip", "build-manifest.json", "release-notes.md"]
     (assets / "SHA256SUMS").write_text("".join(sha(assets/name)+"  "+name+"\n" for name in checksum_names))
     for name, source in [("bootstrap.sh", "Deployment/bootstrap.sh"), ("README.md", "Deployment/PRIVATE-README.md")]:
         shutil.copyfile(ROOT / source, public / name)
+    for name in ["DEPLOY-GPU.md", "DEPLOY-CPU.md", "DEPLOY-AUTO.md"]:
+        shutil.copyfile(ROOT / "Deployment" / name, public / name)
     write(public / "release-channel.json", {"schema":1, "stable":None, "candidate":None,
                                             "note":"Populated only after authorized verified publication."})
     write(destination / "public-artifact-allowlist.json", description())
@@ -148,7 +171,7 @@ def prepare(build, destination, settings, tag, private_env=None):
                 "thirdPartyRedistribution":"OWNER_APPROVAL_REQUIRED", "published":False}
     write(destination / "publication-security-report.json", security)
     result = {"version":tag, "archive":str(archive), "bytes":archive.stat().st_size,
-              "nativeStatus":native_report["status"],
+              "nativeStatus":native_report["status"], "runtimeVariant":variant,
               "sha256":sha(archive), "blockers":blockers, "publishable":not blockers, "published":False}
     write(destination / "release-summary.json", result)
     print(json.dumps(result, indent=2))

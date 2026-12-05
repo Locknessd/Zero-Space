@@ -12,7 +12,7 @@ from deploy_gpu import gpu_check, native_environment
 from deploy_manifest import validate
 from deploy_native import ensure as ensure_native, quarantine_old_backups, verify
 from deploy_process import find_renderer
-from deploy_profile import configure as configure_profile
+from deploy_profile import configure as configure_profile, is_cpu
 
 DEFAULTS = {"BOM_RENDERER_MODE": "1", "BOM_SOCKET_URL": "https://bom.0space.ai",
             "LIVEKIT_TOKEN_ENDPOINT": "https://bom.0space.ai/api/livekit/publisher-token",
@@ -72,12 +72,20 @@ def setup(root, stable=None, username=None, skip_dependencies=False, quality="pr
     if quality == "sharp":
         patch_env(config_path, {"LIVEKIT_VIDEO_BITRATE_KBPS": "6500"}, replace=True)
     config = read_env(config_path)
-    if config.get("LIVEKIT_VIDEO_ENCODER") != "NVENC_REQUIRED" or config.get("LIVEKIT_VIDEO_CODEC") != "H264":
-        raise DeployError("Production setup requires H264/NVENC_REQUIRED. Existing config was not silently downgraded.")
+    expected_encoder = "SOFTWARE" if is_cpu() else "NVENC_REQUIRED"
+    if config.get("LIVEKIT_VIDEO_ENCODER") != expected_encoder or config.get("LIVEKIT_VIDEO_CODEC") != "H264":
+        raise DeployError("Selected device requires H264/" + expected_encoder + ". Re-run setup; no silent mode change.")
     env = native_environment(root, config)
-    gpu = gpu_check(env)
+    if is_cpu():
+        from deploy_cpu import system_check
+        gpu = system_check(env)
+    else:
+        gpu = gpu_check(env)
     if not skip_dependencies:
         runtime_dependencies(env)
+        if is_cpu():
+            from deploy_cpu import install_dependencies
+            install_dependencies(env)
     display = ensure_display(shared, env, username)
     audio = ensure_audio(shared, env, username)
     changed = {key: env[key] for key in ["DISPLAY", "XAUTHORITY", "PULSE_RUNTIME_PATH", "PULSE_SERVER", "PULSE_SINK"]
@@ -101,7 +109,7 @@ def setup(root, stable=None, username=None, skip_dependencies=False, quality="pr
     write_json(root / "setup-state.json", pending)
     try:
         native = ensure_native(root, config, env, None if skip_dependencies else
-                               lambda: native_dependencies(root, gpu["ubuntu"], env))
+                               lambda: native_dependencies(root, gpu["ubuntu"], env, require_cuda=not is_cpu()))
     finally:
         # Failed/interrupted setup is retryable, but an unverified candidate cannot pass launch preflight.
         pending["native"]["sha256"] = digest(plugin)
@@ -130,15 +138,22 @@ def setup(root, stable=None, username=None, skip_dependencies=False, quality="pr
         # Probe the installed library as the exact final service user, without token arguments.
         public_env = {key: value for key, value in env.items() if "TOKEN" not in key and "SECRET" not in key}
         layers = "1" if config.get("LIVEKIT_VIDEO_SIMULCAST") == "0" else "3"
-        as_user(["python3", root / "Tools/BomRenderer/Native/verify-nvenc-plugin.py", "--plugin",
-                 root / "BomRenderer_Data/Plugins/liblivekit_ffi.so", "--sessions", layers], public_env, username)
+        if is_cpu():
+            as_user(["python3", root / "Tools/BomRenderer/Native/verify-software-plugin.py", "--plugin",
+                     root / "BomRenderer_Data/Plugins/liblivekit_ffi.so"], public_env, username)
+        else:
+            as_user(["python3", root / "Tools/BomRenderer/Native/verify-nvenc-plugin.py", "--plugin",
+                     root / "BomRenderer_Data/Plugins/liblivekit_ffi.so", "--sessions", layers], public_env, username)
     if os.geteuid() == 0:
         os.chown(config_path, account.pw_uid, account.pw_gid)
     state = {"schema": 1, "setupUtc": utc(), "stablePath": str(stable), "sharedDir": str(shared),
              "rendererUser": username, "buildId": manifest["buildId"], "gpu": gpu, "display": display,
-             "audio": audio, "native": native, "unityStarted": False, "liveMediaVerified": False}
+             "audio": audio, "native": native, "runtimeVariant": "CPU" if is_cpu() else "GPU",
+             "unityStarted": False, "liveMediaVerified": False}
+    from deploy_profile import PROFILE
+    state["packageRuntimeVariant"] = PROFILE.get("runtimeVariant", "GPU")
     write_json(root / "setup-state.json", state)
     if os.geteuid() == 0:
         os.chown(root / "setup-state.json", account.pw_uid, account.pw_gid)
-    emit("Setup", "done", "GPU/X11/native setup passed. Unity was not started; WebRTC/FE remain unverified.")
+    emit("Setup", "done", state["runtimeVariant"] + "/X11/native setup passed. Unity not started; media unverified.")
     return state

@@ -101,14 +101,15 @@ public sealed class BomApprovedFighterCard : IDisposable
         return new BomApprovedResourceBar(hud, skin, background, name, prefix, fill, right, fontSize);
     }
 
-    public void Refresh(BomBattleState.Fighter fighter, long health, long block, long maximumHp)
+    public void Refresh(BomBattleState.Fighter fighter, long health, long block, long maximumHp, bool rage = false)
     {
         hp.Set(Mathf.Clamp01((float)((double)health / Math.Max(1, maximumHp))),
-            BomArenaHud.Hp(health) + " / " + BomArenaHud.Hp(maximumHp));
+            maximumHp > 0 ? BomArenaHud.Hp(health) + " / " + BomArenaHud.Hp(maximumHp) : "--");
+        shield.SetVisible(!rage);
         shield.Set(Mathf.Clamp01((float)((double)block / Math.Max(1, maximumHp))), "SHIELD " + BomArenaHud.Hp(block));
         ultimateFraction = Mathf.Clamp01((float)((double)fighter.Energy / Math.Max(1, fighter.Threshold)));
-        ultimate.Set(ultimateFraction, "ULT " + fighter.Energy + "/" + Math.Max(1, fighter.Threshold) +
-            "  LV " + fighter.Level);
+        string tickets = fighter.Threshold > 0 ? fighter.Energy + "/" + fighter.Threshold : "--";
+        ultimate.Set(ultimateFraction, rage ? tickets : "ULT " + tickets + "  LV " + fighter.Level);
         rescuesText.text = fighter.Rescues.ToString();
         nameText.text = (right ? ui?.right : ui?.left)?.nameText?.text ?? (right ? "FIGHTER B" : "FIGHTER A");
         var combat = right ? game.rightCombat : game.leftCombat;
@@ -117,7 +118,7 @@ public sealed class BomApprovedFighterCard : IDisposable
             ? appearance.catalog.Find(appearance.CurrentCharacterId)?.portrait : null;
         if (!next && ui && ui.comicCutIn) next = right ? ui.comicCutIn.rightPortrait : ui.comicCutIn.leftPortrait;
         portrait.sprite = next;
-        ultimateTip.enabled = ultimateFraction >= 1;
+        ultimateTip.enabled = rage ? fighter.UltimateReady : ultimateFraction >= 1;
     }
 
     public void Animate(float time)

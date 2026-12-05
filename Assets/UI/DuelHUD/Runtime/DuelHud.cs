@@ -116,7 +116,7 @@ public sealed class DuelHud : MonoBehaviour
             var value = state.Display(key);
             fighters[i].SetHealth(value.hp, state.MaxHp, true, false);
             fighters[i].SetEnergy(data.Energy, data.Threshold, data.Level, false);
-            fighters[i].SetDefense(value.block, data.Rescues, data.Condition);
+            fighters[i].SetDefense(value.block, data.Rescues, data.Condition, !state.IsRage);
         }
         long deadline = state.A.Condition == "DYING" || state.B.Condition == "DYING" ? state.DyingDeadline : 0;
         if (deadline != dyingDeadline) clockSecond = long.MinValue;

@@ -55,7 +55,7 @@ public sealed class BomApprovedHudView : IDisposable
         {
             string side = i == 0 ? "A" : "B";
             var display = state.Display(side);
-            cards[i].Refresh(state.Side(side), display.hp, display.block, state.MaxHp);
+            cards[i].Refresh(state.Side(side), display.hp, display.block, state.MaxHp, state.IsRage);
         }
         turn.text = "TURN " + state.TurnNo;
     }

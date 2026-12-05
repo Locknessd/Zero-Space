@@ -55,7 +55,8 @@ public sealed partial class LiveKitPublisher
             VideoEncoderBackend.EncoderBackendAuto;
         // Native factory guard is independent of SDK preferences, which can otherwise fall back.
         Environment.SetEnvironmentVariable("LIVEKIT_BOM_NVENC_REQUIRED", requireHardwareEncoding ? "1" : "0");
-        Environment.SetEnvironmentVariable("LIVEKIT_PREFERRED_HW_ENCODER", "nvenc");
+        Environment.SetEnvironmentVariable("LIVEKIT_PREFERRED_HW_ENCODER",
+            encoderMode == VideoEncoderMode.Software ? null : "nvenc");
     }
 
     private void PrepareEncoderBackend()

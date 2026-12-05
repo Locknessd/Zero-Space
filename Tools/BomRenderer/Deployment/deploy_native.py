@@ -44,6 +44,10 @@ def parse_last_json(output):
 
 
 def verify(root, env, layers, require_v2=True):
+    from deploy_profile import is_cpu
+    if is_cpu():
+        from deploy_cpu import verify_native
+        return verify_native(root, env, layers)
     if layers != 3 or not require_v2:
         raise DeployError("Require current simulcast ABI v2, 3 layers and low854x480; no downgrade.")
     tools = Path(root) / "Tools/BomRenderer/Native"
@@ -76,7 +80,9 @@ def ensure(root, config, env, prepare_build=None):
         raise DeployError("This production release requires three layers with 480p on ABI2.")
     try:
         result = verify(root, env, layers, require_v2)
-        emit("Native FFI Validation", "done", "Installed native FFI already passes policy, ABI and session checks.")
+        from deploy_profile import is_cpu
+        emit("Native FFI Validation", "done", "Installed native FFI passes CPU ABI/dependency checks; active encoder unverified."
+             if is_cpu() else "Installed native FFI already passes policy, ABI and session checks.")
         return result
     except NativeCapabilityBlocker:
         raise
@@ -89,6 +95,8 @@ def ensure(root, config, env, prepare_build=None):
         prepare_build()
     build_env = dict(env)
     build_env.update(BOM_RENDERER_DIR=str(root), BOM_NATIVE_TOOLS_DIR=str(Path(root) / "Tools/BomRenderer/Native"))
-    run(["bash", Path(root) / "Tools/BomRenderer/Native/install-native-plugin.sh", "--mode", "NVENC_REQUIRED",
+    from deploy_profile import is_cpu
+    mode = "SOFTWARE" if is_cpu() else "NVENC_REQUIRED"
+    run(["bash", Path(root) / "Tools/BomRenderer/Native/install-native-plugin.sh", "--mode", mode,
          "--layers", str(layers)], env=build_env, stream=True)
     return verify(root, env, layers, require_v2)

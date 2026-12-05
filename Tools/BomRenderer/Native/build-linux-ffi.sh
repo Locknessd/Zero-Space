@@ -39,6 +39,7 @@ if [[ "$BOM_NATIVE_BUILD_MODE" == NVENC ]]; then
   python3 "$helper_dir/verify-nvenc-plugin.py" --plugin "$plugin" --compiled-only
 else
   python3 "$helper_dir/verify-nvenc-plugin.py" --plugin "$plugin" --compiled-only --allow-unavailable
+  python3 "$helper_dir/verify-software-plugin.py" --plugin "$plugin"
 fi
 python3 "$helper_dir/write-native-manifest.py" --source "$build_root" --plugin "$plugin"
 echo 'Built library only. Stop renderer and back up the old plugin before installing this matching FFI.'

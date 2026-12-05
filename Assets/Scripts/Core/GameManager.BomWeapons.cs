@@ -7,6 +7,10 @@ public partial class GameManager
 {
     [Header("BOM weapon IDs 0-9 (wire protocol, independent of legacy slots)")]
     public BomWeaponPool[] bomWeaponPools = BomWeaponProtocol.Defaults();
+    [Header("RAGE ordinary attacks (paired, unarmed, one contact)")]
+    public string[] bomRageAttackActions = {
+        "SlapFace_Sequence1", "SlapFace_Sequence2", "KickGroin_Sequence1", "KickGroin_Sequence2"
+    };
     [Tooltip("Use the BE slot table when slot is present; otherwise accept an explicit weaponId.")]
     public bool bomAllowLegacySlotFallback = true;
     [Tooltip("Reserve for approach/network jitter. Never retime or fabricate server hits.")]
@@ -53,26 +57,41 @@ public partial class GameManager
         {
             selected = FindCombatAction(side, bomUltimateAction);
             if (selected == null) error = "ULTIMATE animation is not registered.";
+            else if (_bom.IsRage)
+            {
+                var timeline = battleSfx ? battleSfx.bank : battleVfx ? battleVfx.timeline : null;
+                var contacts = BattleHitDamageSequence.ContactTimes(timeline ? timeline.FindMove(selected) : null,
+                    BomAnimationTimeline.Duration(selected));
+                if (contacts.Length != 3)
+                {
+                    error = "RAGE Ultimate requires an authored three-contact animation.";
+                    selected = null;
+                }
+            }
             return selected != null;
         }
         if (action.Value<string>("kind") != "ATTACK") { error = "Unknown action kind."; return false; }
-        if (!BomWeaponProtocol.TryRead(action, bomAllowLegacySlotFallback, out weapon, out error)) return false;
+        bool ordinary = BomBattleState.IsOrdinaryAttack(action);
+        if (_bom.IsRage && !ordinary) { error = "RAGE ATTACK requires slot:null and no weaponId."; return false; }
+        if (!ordinary && !BomWeaponProtocol.TryRead(action, bomAllowLegacySlotFallback, out weapon, out error))
+            return false;
         string pinned = action.Value<string>("animationId");
         var candidates = new List<CombatTripletData>();
         var names = new List<string>();
         var bank = battleSfx ? battleSfx.bank : battleVfx ? battleVfx.timeline : null;
         double remaining = ((action.Value<long?>("deadline") ?? long.MaxValue) - (double)_bom.ServerNow) / 1000;
-        foreach (var move in BomMoves(side, weapon))
+        var pool = ordinary ? BomRageMoves(side) : BomMoves(side, weapon);
+        foreach (var move in pool)
         {
             if (!string.IsNullOrEmpty(pinned) && move.moveName != pinned) continue;
             var contacts = BattleHitDamageSequence.ContactTimes(bank ? bank.FindMove(move) : null,
                 BomAnimationTimeline.Duration(move));
-            if (contacts.Length == 0 ||
+            if (contacts.Length == 0 || ordinary && contacts.Length != 1 ||
                 BomAnimationTimeline.EstimatedTotal(move) + bomActionSafetySeconds > remaining) continue;
             candidates.Add(move);
             names.Add(move.moveName);
         }
-        int key = (int)side * 10 + (int)weapon;
+        int key = ordinary ? 100 + (int)side : (int)side * 10 + (int)weapon;
         _bomPreviousMoves.TryGetValue(key, out string previous);
         int index = BomWeaponProtocol.Choose(names, previous, _bomVisualRandom);
         if (index < 0)
@@ -88,5 +107,14 @@ public partial class GameManager
             Debug.Log("[BOM] Selected slot=" + (action["slot"]?.ToString() ?? "none") +
                 " weaponPool=" + weapon + " animation=" + selected.moveName);
         return true;
+    }
+
+    private IEnumerable<CombatTripletData> BomRageMoves(PlayerUI.Side side)
+    {
+        foreach (string id in bomRageAttackActions ?? Array.Empty<string>())
+        {
+            var move = FindCombatAction(side, id);
+            if (move != null && BomMoveMatchesWeapon(move, BomWeaponId.None)) yield return move;
+        }
     }
 }

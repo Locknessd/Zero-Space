@@ -57,6 +57,8 @@ printf new-abi > "$BOM_NATIVE_TARGET_DIR/release/liblivekit_ffi.abi.json"
                        ["git", "cargo", "clang-21", "clang++-21", "cmake", "pkg-config", "protoc", "nm",
                         "readelf", "ldd", "flock", "sha256sum", "chmod"]}
             scripts["getconf"] = "#!/usr/bin/env bash\necho 'glibc 2.35'\n"
+            # Git Bash prepends its own /usr/bin on Windows. Keep these synthetic probes first.
+            scripts["fixture-path.sh"] = 'export PATH="$BOM_TEST_MOCKS:$PATH"\n'
             scripts["python3"] = '''#!/usr/bin/env bash
 if [[ "$1" == *verify-plugin-abi.py && "$BOM_TEST_ABI_FAIL" == 1 ]]; then exit 86; fi
 if [[ "$1" == *verify-nvenc-plugin.py ]]; then
@@ -85,6 +87,7 @@ exec "$BOM_TEST_REAL_MV" "$@"
                 environment.pop(name, None)
             backups_path = root.parent / (root.name + "-native-backups")
             environment.update(BOM_NATIVE_BACKUP_ROOT=posix(backups_path),
+                               BASH_ENV=posix(mocks / "fixture-path.sh"), BOM_TEST_MOCKS=posix(mocks),
                                BOM_RENDERER_DIR=posix(root), BOM_FFI_BUILD_ROOT=posix(root / "build"),
                                CUDA_HOME=posix(cuda), BOM_TEST_CUDA=posix(cuda), BOM_NATIVE_BUILD_MODE="SOFTWARE",
                                BOM_TEST_PROBE_FAIL="1" if probe_fail else "0",
