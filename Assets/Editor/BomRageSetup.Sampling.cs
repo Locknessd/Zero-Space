@@ -122,10 +122,12 @@ namespace FrankRetarget.Editor
         {
             var definition = ScriptableObject.CreateInstance<CombatActionDefinition>();
             definition.actionId = move.moveName;
+            definition.motionEndSeconds = move.moveName == "KickGroin_Sequence1" ? 1.9f : 2f;
             definition.displayName = move.moveName.Replace('_', ' ');
             definition.gameplayTrigger = "RAGE ordinary ATTACK, slot:null; one authored contact. Server owns damage.";
             definition.entryAndInterruption = "Existing unarmed Humanoid pair playback and cancellation.";
-            definition.recovery = "Complete native receiver continuation, then existing living standing recovery.";
+            definition.recovery = "End both roles after the kick follow-through, without the conversation tail. " +
+                "Use existing 0.3s living standing recovery and server KO hold; source clips remain unchanged.";
             definition.presentation = "Contact sampled from foot/hip proximity at 120Hz; skin polish requires visual review.";
             definition.contacts = new[] { new CombatActionDefinition.Contact
             {

@@ -10,7 +10,6 @@ public sealed class BomApprovedHudView : IDisposable
     private readonly BomApprovedFighterCard[] cards = new BomApprovedFighterCard[2];
     private readonly BomArenaHud hud;
     private readonly MemeBattleUI legacy;
-    private readonly Text turn;
     private readonly Image noticeBackground;
     public RectTransform DesignRoot { get; }
     public Text Notice { get; }
@@ -35,9 +34,6 @@ public sealed class BomApprovedHudView : IDisposable
             new Vector2(1920, 1080), new Vector2(.5f, .5f));
         cards[0] = new BomApprovedFighterCard(hud, game, ui, skin, DesignRoot, false);
         cards[1] = new BomApprovedFighterCard(hud, game, ui, skin, DesignRoot, true);
-        var turnPanel = Sprite(DesignRoot, "Turn panel", skin.Get("turn_panel_center"),
-            new Vector2(0, 1), new Vector2(skin.turn.x, -skin.turn.y), skin.turn.size, new Vector2(0, 1));
-        turn = Text(owner, turnPanel.transform, "Turn value", 40, skin.font);
         var noticePanel = Sprite(DesignRoot, "Match notice background", skin.Get("notice_neutral"),
             new Vector2(0, 1), new Vector2(skin.notice.x, -skin.notice.y), skin.notice.size, new Vector2(0, 1));
         noticeBackground = noticePanel;
@@ -57,7 +53,6 @@ public sealed class BomApprovedHudView : IDisposable
             var display = state.Display(side);
             cards[i].Refresh(state.Side(side), display.hp, display.block, state.MaxHp, state.IsRage);
         }
-        turn.text = "TURN " + state.TurnNo;
     }
 
     public void Animate(float time)

@@ -1,6 +1,6 @@
 # BOM renderer — slot BE, pool vũ khí và animation
 
-Cập nhật 2026-12-03 theo `UNITY_INTEGRATION (3).md` do người dùng cung cấp.
+Cập nhật 2026-12-06 theo hợp đồng xả bình trong issue #1, giữ tương thích Ultimate tùy chọn.
 
 ## Luật production RAGE
 
@@ -9,8 +9,18 @@ Cập nhật 2026-12-03 theo `UNITY_INTEGRATION (3).md` do người dùng cung c
 là hai cặp đánh/nhận; cả hai avatar dùng được mỗi cặp. Ba `Vol10_CmnAtemi/2/3` đã được bỏ khỏi
 registry và pool của BattleScene; không xóa asset nguồn.
 
+Khi Ultimate tắt, `ACTION_STARTED kind=ATTACK, slot:0..9` là **xả bình**, chọn pool vũ khí
+theo bảng §3.3 bên dưới. Unity chọn biến thể có số contact bằng `hitTimeline.length` và còn đủ deadline.
+VFX vũ khí bật ở cả bắt đầu và contact; chỉ đòn thường RAGE `slot:null` bỏ lớp VFX skill bổ sung.
+Nếu không có biến thể khớp, log ghi `requiredContacts/availableContacts` để BE đối chiếu số hit;
+không dựng thêm hit giả hoặc đổi nhầm sang đòn thường.
+
+`SKILL_CHARGES {side,pending,damage,released}` chỉ cập nhật metadata. Snapshot khôi phục
+`sides.X.ultimate.charges/chargeDamage`; animation luôn đợi `ACTION_STARTED`. Damage dùng Int64 centi
+và tổng HP/Block từ `hitTimeline`; không suy ra sát thương từ số bình hay ép về Int32.
+
 `SKILL_USED kind=ATTACK` chỉ cập nhật `energy/threshold`, không diễn animation. Snapshot cung cấp
-nộ và ngưỡng ban đầu; `ULTIMATE_READY` bật aura. `ACTION_STARTED kind=ULTIMATE` đưa nộ về 0,
+nộ và ngưỡng ban đầu. Khi BE bật Ultimate, `ULTIMATE_READY` bật aura; `ACTION_STARTED kind=ULTIMATE` đưa nộ về 0,
 tắt aura và dùng `Rage_Ultimate` với ba contact. `finalOfTurn:false` giữ pose cuối, gửi
 `animation_ended` rồi chờ đòn tiếp theo; không gửi `near_turn_end` cho action này.
 
@@ -20,8 +30,9 @@ Block luôn 0 và được ẩn trong HUD RAGE. Không hiện status/skill VFX t
 `BLOCK_ADDED`, `EFFECT_APPLIED`, `EFFECT_TICK`, `ENERGY_DRAINED`, `AUTO_HIT_ADDED`, `SLOT_LOCKED`.
 Giữ VFX hồi máu, aura Ultimate sẵn sàng và presentation va chạm của animation.
 
-Các bảng slot/vũ khí và hiệu ứng phía dưới chỉ mô tả chế độ **SLOTS cũ**. RAGE không chọn
-đòn thường từ mười pool skill. Socket.IO và tín hiệu renderer vẫn dùng giao thức hiện có.
+Bảng slot/vũ khí phía dưới dùng chung cho **SLOTS** và **RAGE xả bình**. Đòn thường RAGE `slot:null`
+vẫn dùng pool tay không riêng. Tín hiệu `hit_frame`, `near_turn_end`, `animation_ended` giữ giao thức hiện có;
+đòn `finalOfTurn:true` gửi `near_turn_end` trước completion nếu cửa sổ một giây bị vượt qua.
 
 ## Slot BE trong SLOTS (legacy)
 

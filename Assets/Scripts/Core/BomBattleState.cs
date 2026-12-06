@@ -9,6 +9,7 @@ public sealed partial class BomBattleState
     {
         public long Hp, Block;
         public long Energy, Threshold;
+        public long Charges, ChargeDamage;
         public bool UltimateReady;
         public int Level = 1, Rescues = 3;
         public JObject Status = new JObject();
@@ -49,6 +50,7 @@ public sealed partial class BomBattleState
         {
             side.Hp = MaxHp;
             side.Block = side.Energy = 0;
+            side.Charges = side.ChargeDamage = 0;
             side.Level = 1;
             side.Threshold = 0;
             side.UltimateReady = false;

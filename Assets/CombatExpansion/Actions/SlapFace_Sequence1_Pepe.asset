@@ -15,6 +15,7 @@ MonoBehaviour:
   lethalPairVariant:
     rid: -2
   actionId: SlapFace_Sequence1
+  motionEndSeconds: 1.9
   displayName: "Slap Face \u2014 Sequence 1"
   gameplayTrigger: Explicit light action via EnqueueCombatAction(side, actionId),
     exact server animationId and existing animation browser. requiresExplicitSelection
@@ -25,11 +26,7 @@ MonoBehaviour:
     fingers and are unarmed. Existing pair cancellation owns both roles, cue cleanup
     and equipment restoration. No invented stun, damage, armor or independent receiver
     flinch restart.
-  recovery: 'Complete authored source duration: attacker 10.2000008s, receiver 10.2000008s;
-    paired receiver continuation gives StandingRecoil. Standing recovery is configured
-    for 0.3s after source completion. Runtime standing recovery Play Mode validation
-    is pending. Lethal visual treatment and KO validation remain pending; this is
-    not a complete lethal adaptation.'
+  recovery: End both source roles at 1.9s after the contact follow-through; omit the conversation tail. Use the existing 0.3s living standing blend; keep the existing server KO hold.
   presentation: Per-attacker explicit timeline shared by sound and VFX; light_swing
     at measured contact minus 0.10s and light_hit at measured right-palm/head skin
     contact. Per-victim Head-local anchor, existing routed light_hit/body layers,

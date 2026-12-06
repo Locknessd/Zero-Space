@@ -36,13 +36,18 @@ public sealed class BomApprovedFighterCard : IDisposable
         portrait.preserveAspect = true;
         string side = right ? "right" : "left";
         Picture("Avatar frame", "avatar_frame_" + side, skin.avatar);
-        var title = Picture("Name panel", "nameplate_" + side, skin.nameplate);
-        nameText = Label(title.transform, "Fighter name", 36, skin.ItemFor("nameplate_" + side));
+        // Names are standalone text above HP; retain the skin's text alignment without its long nameplate art.
+        var titleRect = Local(skin.nameplate);
+        var title = BomApprovedHudView.Rect(root, "Fighter name anchor", new Vector2(0, 1),
+            titleRect.position, titleRect.size, new Vector2(0, 1));
+        nameText = Label(title, "Fighter name", 36, skin.ItemFor("nameplate_" + side));
         nameText.alignment = right ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
         hp = Bar("HP", "hp", "hp_fill_" + side, skin.hp, 36);
         shield = Bar("Shield", "shield", "shield_fill_blue", skin.shield, 30);
         ultimate = Bar("Ultimate", "ult", "ult_fill_yellow", skin.ultimate, 30);
+        ultimate.SetVisible(false);
         ultimateTip = Picture("Ultimate ready highlight", "ult_ready_highlight", skin.ultimate);
+        ultimateTip.gameObject.SetActive(false);
         var rescue = Picture("Rescue panel", "rescues_chip_" + side, skin.rescues);
         BomApprovedHudView.Sprite(rescue.transform, "Rescue heart", skin.Get("rescue_heart"),
             new Vector2(0, .5f), new Vector2(21, 0), new Vector2(28, 28), new Vector2(.5f, .5f));

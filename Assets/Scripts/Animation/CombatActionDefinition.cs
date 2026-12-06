@@ -33,6 +33,10 @@ public sealed class CombatActionDefinition : ScriptableObject
 
     public string actionId;
     public string displayName;
+    [Min(0)]
+    [Tooltip("Optional end of the shared attack/reaction clock in source seconds. Zero plays the full pair. " +
+        "Keep every contact and its follow-through before this point; original clips are unchanged.")]
+    public float motionEndSeconds;
     [TextArea] public string gameplayTrigger;
     [TextArea] public string entryAndInterruption;
     [TextArea] public string recovery;
@@ -47,6 +51,11 @@ public sealed class CombatActionDefinition : ScriptableObject
 
     public IEnumerable<string> Validate(CombatTripletData move, BattleSfxBank bank)
     {
+        if (!float.IsFinite(motionEndSeconds) || motionEndSeconds < 0)
+            yield return "Motion end must be finite and nonnegative.";
+        if (motionEndSeconds > 0 && (move?.sourcePair == null || move.grapple ||
+            motionEndSeconds > BomAnimationTimeline.UntrimmedDuration(move)))
+            yield return "Motion end requires a nongrapple pair and must fit its source duration.";
         if (lethalPairVariant != null && !lethalPairVariant.TryValidate(move, bank, null, null, out string variantError))
             yield return "Lethal receiver variant: " + variantError;
         if (move == null || move.moveName != actionId)
@@ -93,6 +102,8 @@ public sealed class CombatActionDefinition : ScriptableObject
             if (!float.IsFinite(contact.seconds) || contact.seconds < 0 || contact.seconds < last ||
                 contact.activeWindowSeconds.x > contact.seconds || contact.activeWindowSeconds.y < contact.seconds)
                 yield return contact.strikeId + ": invalid authoritative contact window in seconds.";
+            if (motionEndSeconds > 0 && contact.activeWindowSeconds.y >= motionEndSeconds)
+                yield return contact.strikeId + ": motion end must retain the complete contact window.";
             last = contact.seconds;
             var group = bank ? bank.FindGroup(contact.presentationGroup) : null;
             if (group == null || group.clips == null || group.clips.Length == 0 || !group.output)

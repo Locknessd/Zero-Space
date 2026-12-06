@@ -15,12 +15,12 @@ MonoBehaviour:
   lethalPairVariant:
     rid: -2
   actionId: KickGroin_Sequence2
+  motionEndSeconds: 2.0
   displayName: KickGroin Sequence2
   gameplayTrigger: RAGE ordinary ATTACK, slot:null; one authored contact. Server
     owns damage.
   entryAndInterruption: Existing unarmed Humanoid pair playback and cancellation.
-  recovery: Complete native receiver continuation, then existing living standing
-    recovery.
+  recovery: End both source roles at 2s after the contact follow-through; omit the conversation tail. Use the existing 0.3s living standing blend; keep the existing server KO hold.
   presentation: Contact sampled from foot/hip proximity at 120Hz; skin polish requires
     visual review.
   presentationProfile:

@@ -70,14 +70,13 @@ public partial class GameManager
             }
             return selected != null;
         }
-        if (action.Value<string>("kind") != "ATTACK") { error = "Unknown action kind."; return false; }
-        bool ordinary = BomBattleState.IsOrdinaryAttack(action);
-        if (_bom.IsRage && !ordinary) { error = "RAGE ATTACK requires slot:null and no weaponId."; return false; }
-        if (!ordinary && !BomWeaponProtocol.TryRead(action, bomAllowLegacySlotFallback, out weapon, out error))
+        if (!_bom.TryReadAttack(action, bomAllowLegacySlotFallback, out bool ordinary, out weapon, out error))
             return false;
+        int requiredContacts = _bom.RequiredContactCount(action);
         string pinned = action.Value<string>("animationId");
         var candidates = new List<CombatTripletData>();
         var names = new List<string>();
+        var availableContacts = new HashSet<int>();
         var bank = battleSfx ? battleSfx.bank : battleVfx ? battleVfx.timeline : null;
         double remaining = ((action.Value<long?>("deadline") ?? long.MaxValue) - (double)_bom.ServerNow) / 1000;
         var pool = ordinary ? BomRageMoves(side) : BomMoves(side, weapon);
@@ -86,7 +85,8 @@ public partial class GameManager
             if (!string.IsNullOrEmpty(pinned) && move.moveName != pinned) continue;
             var contacts = BattleHitDamageSequence.ContactTimes(bank ? bank.FindMove(move) : null,
                 BomAnimationTimeline.Duration(move));
-            if (contacts.Length == 0 || ordinary && contacts.Length != 1 ||
+            availableContacts.Add(contacts.Length);
+            if (contacts.Length == 0 || requiredContacts > 0 && contacts.Length != requiredContacts ||
                 BomAnimationTimeline.EstimatedTotal(move) + bomActionSafetySeconds > remaining) continue;
             candidates.Add(move);
             names.Add(move.moveName);
@@ -98,7 +98,8 @@ public partial class GameManager
         {
             error = "No compatible animation: weaponId=" + (int)weapon +
                 (string.IsNullOrEmpty(pinned) ? "" : ", animationId=" + pinned) +
-                ". Check weapon pool, animationId and deadline.";
+                " requiredContacts=" + requiredContacts + " availableContacts=" + string.Join(",", availableContacts) +
+                ". Check hitTimeline, weapon pool, animationId and deadline.";
             return false;
         }
         selected = candidates[index];

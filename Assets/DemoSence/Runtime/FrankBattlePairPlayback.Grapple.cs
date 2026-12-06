@@ -42,8 +42,7 @@ namespace FrankRetarget
         float MotionDuration => IsGrapple && Move.grapple.For(GrappleOutcome) != null
             ? Move.grapple.decisionSeconds + Move.grapple.For(GrappleOutcome).Duration
             : lethalVariant != null ? lethalVariant.Duration(pair)
-            : Mathf.Max(pair.attacks ? pair.attacks.Duration : pair.attack.length, pair.reactions ? pair.reactions.Duration
-                : pair.reactionDelay + pair.reaction.length);
+            : BomAnimationTimeline.Duration(Move);
 
         AnimationClip RecoveryClip => IsGrapple
             ? Move.grapple.For(GrappleOutcome)?.getUp : pair.getUp;

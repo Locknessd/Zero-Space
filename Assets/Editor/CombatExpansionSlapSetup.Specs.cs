@@ -12,6 +12,7 @@ namespace FrankRetarget.Editor
             public int sequence;
             public string attacker;
             public float seconds;
+            public float endSeconds => sequence == 1 ? 1.9f : 1.45f;
             public string Id => "SlapFace_Sequence" + sequence;
             public string Key => Id + "_" + attacker;
         }

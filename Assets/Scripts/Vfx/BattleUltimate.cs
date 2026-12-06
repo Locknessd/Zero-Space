@@ -58,6 +58,7 @@ public sealed partial class BattleUltimate : MonoBehaviour
         first = hits[0];
         accent = hits[(hits.Length - 1) / 2];
         finish = hits[hits.Length - 1];
+        PrepareTiming(hits, timeline);
         pair = playback;
         playbackId = playback.PlaybackId;
         chest = source.Animator.GetBoneTransform(HumanBodyBones.Chest);
@@ -119,11 +120,7 @@ public sealed partial class BattleUltimate : MonoBehaviour
     internal float Rate(FrankBattlePairPlayback playback)
     {
         if (!Directing(playback) || pair.IsRecovering) return 1;
-        float t = pair.SampleTime;
-        float windup = 1 - Ease(0, Mathf.Min(first, .28f), t);
-        float brace = Ease(finish - .18f, finish - .045f, t);
-        float release = Ease(finish + .012f, finish + .12f, t);
-        return Mathf.Lerp(Mathf.Lerp(1, .68f, windup), .24f, brace * (1 - release));
+        return heavyTiming.Rate(pair.SampleTime, contactSlowMotionEmphasis);
     }
 
     internal float Hold(BattleVfxPlayer.Impact hit, float normal)
@@ -191,6 +188,7 @@ public sealed partial class BattleUltimate : MonoBehaviour
         shotTime = float.NegativeInfinity;
         energy?.ClearTracer();
         pair = null;
+        heavyTiming = default;
         strength = 0;
         effectAge = 1;
         released = false;

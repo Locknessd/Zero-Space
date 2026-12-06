@@ -176,6 +176,9 @@ public partial class GameManager
             case "SKILL_USED":
                 _bom.SkillUsed(p);
                 break;
+            case "SKILL_CHARGES":
+                _bom.SkillCharges(p);
+                break;
             case "BLOCK_ADDED":
             case "HEAL_APPLIED":
             case "EFFECT_APPLIED":

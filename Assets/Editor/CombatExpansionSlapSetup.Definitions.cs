@@ -10,6 +10,7 @@ namespace FrankRetarget.Editor
             var action = ScriptableObject.CreateInstance<CombatActionDefinition>();
             action.name = spec.Key;
             action.actionId = spec.Id;
+            action.motionEndSeconds = spec.endSeconds;
             action.displayName = "Slap Face — Sequence " + spec.sequence;
             action.presentationProfile = measured.profile;
             action.gameplayTrigger = "Explicit light action via EnqueueCombatAction(side, actionId), exact server " +
@@ -19,12 +20,9 @@ namespace FrankRetarget.Editor
                 "maximum alignment error 0.15m and entry blend 0.12s. Both roles transfer fingers and are unarmed. " +
                 "Existing pair cancellation owns both roles, cue cleanup and equipment restoration. " +
                 "No invented stun, damage, armor or independent receiver flinch restart.";
-            action.recovery = FormattableString.Invariant(
-                $"Complete authored source duration: attacker {move.attackAnim.length:R}s, ") +
-                FormattableString.Invariant($"receiver {move.hitAnim.length:R}s; ") +
-                "paired receiver continuation gives StandingRecoil. Standing recovery is configured for 0.3s " +
-                "after source completion. Runtime standing recovery Play Mode validation is pending. " +
-                "Lethal visual treatment and KO validation remain pending; this is not a complete lethal adaptation.";
+            action.recovery = FormattableString.Invariant($"End both source roles at {spec.endSeconds:R}s ") +
+                "after contact follow-through, omitting the conversation tail. Use existing 0.3s living standing " +
+                "recovery and server KO hold. Original source clips remain unchanged.";
             action.presentation = "Per-attacker explicit timeline shared by sound and VFX; light_swing at measured " +
                 "contact minus 0.10s and light_hit at measured right-palm/head skin contact. " +
                 "Per-victim Head-local anchor, existing routed light_hit/body layers, hit-stop, flash, impact light " +

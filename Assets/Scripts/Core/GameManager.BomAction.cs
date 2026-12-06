@@ -65,6 +65,7 @@ public partial class GameManager
         if (action.Value<string>("kind") == "ULTIMATE")
             Duel?.Ultimate(actor == "A" ? 0 : 1, damagePlan.TotalHpLoss);
         _bom.BeginDistributedAction(actionId, target, damagePlan);
+        bool skillPresentation = BomBattleState.UsesSkillPresentation(_bom.IsRage, action);
         Debug.Log("[BOM] Damage plan animation=" + move.moveName + " serverHits=" + damagePlan.ServerHitCount +
             " visualHits=" + damagePlan.VisualHitCount + " totalHpLoss=" + damagePlan.TotalHpLoss +
             " totalBlockLoss=" + damagePlan.TotalBlockLoss);
@@ -75,7 +76,7 @@ public partial class GameManager
             playback.HoldTerminalPoseOnComplete = BomBattleState.HoldBetweenActions(action);
         }
         // ExecuteAttack equips the exact move's authored prop/source rig, including execution-pack variants.
-        if (!_bom.IsRage) _bomWeaponVfx?.Begin(action, weaponId, move, attacker, defender);
+        if (skillPresentation) _bomWeaponVfx?.Begin(action, weaponId, move, attacker, defender);
         playback?.AllowLocalEscape(false);
         bool nearSent = false;
         int next = 0;
@@ -86,7 +87,7 @@ public partial class GameManager
         try
         {
             MortalKombatCamera.Instance?.OnCharacterAttack(attacker.Animator.transform);
-            if (!_bom.IsRage) _bomEffects?.BeginAction(action);
+            if (skillPresentation) _bomEffects?.BeginAction(action);
             Present(0);
             float elapsed = 0;
             while (attacker.IsBusy || defender.IsBusy)
@@ -98,7 +99,7 @@ public partial class GameManager
                 // Remaining motion time follows the same slowed/held presentation clock as contact.
                 // Recovery may add time; sending near_end is optional, completion always waits for both actors.
                 float remaining = BomRemainingSeconds(playback, move, attacker, defender, elapsed, duration);
-                if (!nearSent && action.Value<bool?>("finalOfTurn") == true && remaining <= 1f)
+                if (remaining <= 1f && BomBattleState.ShouldSendNearEnd(action, nearSent))
                 {
                     nearSent = true;
                     SendBomSignal("meme_battle_near_turn_end", action);
@@ -108,6 +109,11 @@ public partial class GameManager
             success = next == contacts.Length && attacker.LastSequenceSucceeded && defender.LastSequenceSucceeded;
             if (success && _bomAction == action)
             {
+                if (BomBattleState.ShouldSendNearEnd(action, nearSent))
+                {
+                    nearSent = true;
+                    SendBomSignal("meme_battle_near_turn_end", action);
+                }
                 _bomLastFinished = action.Value<string>("actionId");
                 Debug.Log("[BOM] Animation completed action=" + actionId + " contacts=" + next);
                 SendBomSignal("meme_battle_animation_ended", action, damagePlan.ServerHitCount);
@@ -135,8 +141,8 @@ public partial class GameManager
                 var hit = damagePlan.VisualHit(next);
                 _bom.PresentDistributedHit(actionId, next);
                 _bomHud?.Refresh();
-                _bomEffects?.Contact(action, hit, !_bom.IsRage);
-                if (!_bom.IsRage) _bomWeaponVfx?.Contact(hit);
+                _bomEffects?.Contact(action, hit, skillPresentation);
+                if (skillPresentation) _bomWeaponVfx?.Contact(hit);
                 int serverHits = damagePlan.ServerHitsThroughVisual(next);
                 if (serverHits > publishedServerHits)
                 {
