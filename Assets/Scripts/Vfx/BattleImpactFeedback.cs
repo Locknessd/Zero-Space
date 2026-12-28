@@ -21,7 +21,7 @@ public sealed partial class BattleImpactFeedback : MonoBehaviour
     [Min(.1f)] public float knockoutSeconds = 1.8f;
     [Min(.05f)] public float knockoutRecovery = .3f;
     public int HitStopCount { get; private set; }
-    public bool IsHolding => HasLivePlayback && remaining > 0;
+    public bool IsHolding => HasLivePlayback && (remaining > 0 || BomFinisherHolding);
     public bool IsSlowing => slowAge < knockoutSeconds + knockoutRecovery;
     public int SlowMotionCount { get; private set; }
     public bool HasPlayedKnockoutSlowMotion => knockoutPlayed;
@@ -42,6 +42,7 @@ public sealed partial class BattleImpactFeedback : MonoBehaviour
         if (!isActiveAndEnabled || !HasLivePlayback || clockPlayback != playback) return 1;
         if (IsHolding) return 0;
         float rate = vfx && vfx.ultimate ? vfx.ultimate.Rate(playback) : 1;
+        rate = Mathf.Min(rate, BomFinisherRate);
         if (!IsSlowing) return rate;
         float recovery = Mathf.SmoothStep(0, 1,
             Mathf.Clamp01((slowAge - knockoutSeconds) / Mathf.Max(.001f, knockoutRecovery)));
@@ -50,6 +51,7 @@ public sealed partial class BattleImpactFeedback : MonoBehaviour
 
     void BeginSequence(CharacterCombat source, CombatTripletData move, bool lethal)
     {
+        ResetBomFinisher();
         clockPlayback = source ? source.SourcePlayback : null;
         clockPlaybackId = clockPlayback ? clockPlayback.PlaybackId : -1;
         remaining = 0;
@@ -126,6 +128,8 @@ public sealed partial class BattleImpactFeedback : MonoBehaviour
         // A paused menu does not consume the cinematic slow-motion envelope.
         if (!Application.isPlaying || Time.timeScale > 0)
         {
+            if (HasLivePlayback) bomFinisher.Advance(delta);
+            else bomFinisher.Reset();
             slowAge += delta;
             flashAge += delta;
             AdvanceSurfaceHighlight(delta);
@@ -135,6 +139,7 @@ public sealed partial class BattleImpactFeedback : MonoBehaviour
 
     public void ResetFeedback()
     {
+        ResetBomFinisher();
         clockPlayback = null; clockPlaybackId = -1; remaining = 0;
         slowAge = float.PositiveInfinity; flashAge = 1; knockoutPlayed = false;
         if (flash) flash.Progress = 1;

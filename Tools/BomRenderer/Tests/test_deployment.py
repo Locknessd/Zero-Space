@@ -24,12 +24,20 @@ import deploy_release as release
 import deploy_dependencies as dependencies
 import deploy_health as health
 import deploy_setup as setup_module
+import deploy_profile as profile
 
 
 class DeploymentTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
+        # These legacy fixtures exercise the explicit GPU package. AUTO selection has separate tests;
+        # never let the build machine's CPU-only hardware silently select a different fixture mode.
+        for patch in [mock.patch.dict(profile.PROFILE, {"runtimeVariant": "GPU"}),
+                      mock.patch.dict(profile.FIXED, {}), mock.patch.object(profile, "_selected", "GPU")]:
+            patch.start()
+            self.addCleanup(patch.stop)
+        profile.activate({})
 
     def tearDown(self):
         self.temp.cleanup()

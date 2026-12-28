@@ -219,7 +219,11 @@ public partial class GameManager : MonoBehaviour
         ApplyPendingCharacters();
         SubscribeSocket();
         ReceivePendingBattleMessages();
-        if (BomRendererSettings.Enabled) return;
+        if (BomRendererSettings.Enabled)
+        {
+            AdvanceBomKoFollowThrough();
+            return;
+        }
         // Incoming match events remain queued while the local animation browser owns playback.
         if (IsAnimationTestMode) return;
         if (enableLocalInputTesting &&

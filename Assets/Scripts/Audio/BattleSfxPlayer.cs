@@ -168,10 +168,17 @@ public sealed partial class BattleSfxPlayer : MonoBehaviour
 
     public void PlayKnockoutOnce()
     {
+        PlayCinematicKnockout(1);
+    }
+
+    public void PlayCinematicKnockout(float volume)
+    {
         if (knockoutPlayed) return;
         knockoutPlayed = true;
-        PlayGroup("ko_impact");
+        PlayGroup("ko_impact", volumeScale: Mathf.Clamp01(volume));
     }
+
+    public void PlayKoEntrance(float volume) => PlayGroup("heavy_swing", volumeScale: Mathf.Clamp01(volume) * .35f);
 
     public void ResetForMatch()
     {
@@ -186,7 +193,7 @@ public sealed partial class BattleSfxPlayer : MonoBehaviour
         StopVoices();
     }
 
-    void PlayGroup(string id, bool isAnnouncement = false, bool allowLayers = true)
+    void PlayGroup(string id, bool isAnnouncement = false, bool allowLayers = true, float volumeScale = 1)
     {
         if (!isActiveAndEnabled || !bank || string.IsNullOrEmpty(id) || menuPaused && id != "ui_click") return;
         var group = bank.FindGroup(id);
@@ -204,7 +211,7 @@ public sealed partial class BattleSfxPlayer : MonoBehaviour
         int priority = group.priority > 0 ? group.priority : DefaultPriority(id, isAnnouncement);
         float gain = group.clipGains != null && index < group.clipGains.Length ? group.clipGains[index] : 1f;
         float variation = (float)(random.NextDouble() * 2 - 1) * Mathf.Clamp(group.gainVariationDb, 0, 2);
-        float level = Mathf.Clamp01(group.volume * Mathf.Max(0, gain) * Mathf.Pow(10, variation / 20f));
+        float level = Mathf.Clamp01(group.volume * Mathf.Max(0, gain) * Mathf.Pow(10, variation / 20f) * volumeScale);
         if (Application.isPlaying)
         {
             var source = GetVoice(isAnnouncement, id, priority, Mathf.Clamp(group.maxConcurrent, 1, 8));
@@ -235,7 +242,7 @@ public sealed partial class BattleSfxPlayer : MonoBehaviour
         CuePlayed?.Invoke(id, clip);
         if (allowLayers && enableContactLayers && group.layers != null)
             foreach (string layer in group.layers)
-                if (!string.IsNullOrEmpty(layer) && layer != id) PlayGroup(layer, false, false);
+                if (!string.IsNullOrEmpty(layer) && layer != id) PlayGroup(layer, false, false, volumeScale);
     }
 
     static int DefaultPriority(string id, bool announcement) => announcement ? 32 : id == "ko_impact" ? 48 :

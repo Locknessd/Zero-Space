@@ -31,6 +31,7 @@ public sealed partial class BomArenaHud : MonoBehaviour
         duel = game.Duel;
         ui = legacy;
         font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        LoadCombatSettings();
         var canvas = legacy ? legacy.GetComponentInParent<Canvas>(true) : null;
         if (!canvas && legacy && legacy.left?.hpSlider)
             canvas = legacy.left.hpSlider.GetComponentInParent<Canvas>(true);
@@ -114,6 +115,8 @@ public sealed partial class BomArenaHud : MonoBehaviour
         statusVfx = game.GetComponent<BomStatusVfx>();
         if (!statusVfx) statusVfx = game.gameObject.AddComponent<BomStatusVfx>();
         statusVfx.Initialize(game);
+        InitializeStartBanner(skin);
+        InitializeCombatPresentation(skin);
         Refresh();
     }
 
@@ -150,6 +153,7 @@ public sealed partial class BomArenaHud : MonoBehaviour
 
     public void SetNotice(string value)
     {
+        if (!string.IsNullOrEmpty(value)) startBanner?.Cancel();
         duel?.Notice(value);
         if (notice) notice.text = value;
         approved?.Animate(Time.unscaledTime);
@@ -196,13 +200,15 @@ public sealed partial class BomArenaHud : MonoBehaviour
             var side = i == 0 ? MemeBattleUI.Side.Left : MemeBattleUI.Side.Right;
             bool changed = displayedHp[i].HasValue && displayedHp[i].Value != values.hp;
             bool damaged = changed && values.hp < displayedHp[i].Value;
-            if (state.MaxHp > 0) ui?.UpdateServerHealth(side, values.hp, state.MaxHp, changed, damaged);
+            if (state.MaxHp > 0)
+                ui?.UpdateServerHealth(side, values.hp, state.MaxHp, changed && approved == null, damaged);
             displayedHp[i] = values.hp;
             if (fighter.Threshold > 0) ui?.UpdateRage(side, fighter.Energy, fighter.Threshold);
             resources[i]?.Refresh(values.block, state.MaxHp, fighter.Energy, fighter.Threshold, fighter.Level, state.IsRage);
         }
         duel?.ServerState(state);
-        approved?.Refresh(state);
+        approved?.Refresh(state, quietHealth);
+        quietHealth = false;
         RefreshInformation();
     }
 
@@ -233,7 +239,8 @@ public sealed partial class BomArenaHud : MonoBehaviour
     {
         if (state == null) return;
         for (int i = 0; i < resources.Length; i++) resources[i]?.Animate(Time.unscaledTime);
-        approved?.Animate(Time.unscaledTime);
+        approved?.Animate(Time.unscaledTime, Time.unscaledDeltaTime);
+        AdvanceCombatPresentation(Time.unscaledDeltaTime);
         bool refresh = false;
         for (int i = 0; i < 2; i++)
             if (recentUntil[i] > 0 && Time.unscaledTime >= recentUntil[i])
@@ -275,6 +282,7 @@ public sealed partial class BomArenaHud : MonoBehaviour
 
     private void OnDestroy()
     {
+        DisposeCombatPresentation();
         Canvas.willRenderCanvases -= Reflow;
         approved?.Dispose();
         if (Application.isPlaying) Cursor.visible = cursorWasVisible;

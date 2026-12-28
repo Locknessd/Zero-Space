@@ -59,6 +59,7 @@ public partial class GameManager
             {
                 // Promotion checkpoint: retain the live timeline and already-consumed milestones.
                 _bom.ContinuingSnapshot(snapshot);
+                _bomHud?.SynchronizeCombatPresentation(_bom.MatchId);
                 RefreshBomDownPoses();
                 _bomHud?.Refresh();
                 return;
@@ -71,6 +72,7 @@ public partial class GameManager
             ResetBomStage(preserveDown);
             if (snapshot == null)
             {
+                _bomHud?.ObserveMatchStart(null, false);
                 _bom.Reset(null, 0, "RAGE");
                 Duel?.ServerBoundary(_bom, false);
                 _matchEnded = false;
@@ -87,6 +89,8 @@ public partial class GameManager
             _bomLastFinished = null;
             _matchEnded = snapshot.Value<string>("status") == "ENDED";
             _bomHud?.SetNotice(_matchEnded ? "BATTLE ENDED" : "");
+            _bomHud?.ObserveMatchStart(_bom.MatchId, !_matchEnded && _bom.TurnNo == 0 &&
+                !(snapshot["action"] is JObject) && !(snapshot["dying"] is JObject));
             if (snapshot["dying"] is JObject dying) BomDying(dying);
             if (snapshot["action"] is JObject action)
             {
@@ -98,7 +102,7 @@ public partial class GameManager
             if (_matchEnded)
             {
                 Debug.Log("[BOM] This match has already ENDED; waiting for a new MATCH_CREATED from BE.");
-                BomMatchEnded(snapshot);
+                BomMatchEnded(snapshot, false);
             }
         }
         else if (type == "meme_battle_state")
@@ -123,6 +127,7 @@ public partial class GameManager
                 _bom.Reset(envelope.Value<string>("matchId"), maxHp, payload.Value<string>("rules"));
                 Duel?.ServerBoundary(_bom, true);
                 _bomHud?.SetNotice("");
+                _bomHud?.ObserveMatchStart(_bom.MatchId, true);
             }
             else if (envelope.Value<string>("matchId") == _bom.MatchId) ApplyBomEvent(eventType, payload);
         }
@@ -169,6 +174,7 @@ public partial class GameManager
                 break;
             case "ACTION_ENDED":
                 if (_bomAction?.Value<string>("actionId") == p.Value<string>("actionId") &&
+                    !(p.Value<string>("reason") == "ANIMATION_ENDED" && _bomResultFinisher) &&
                     !(p.Value<string>("reason") == "ANIMATION_ENDED" &&
                     _bomLastFinished == p.Value<string>("actionId") && BomBattleState.HoldBetweenActions(_bomAction)))
                     StopBomAction();
@@ -220,7 +226,9 @@ public partial class GameManager
                 _bomEffects?.Show(side, "REVIVED");
                 break;
             case "MATCH_ENDED":
-                StopBomAction();
+                // A terminal server event never waits for this visual tail. Keep the already-playing
+                // finishing pose only; do not rewind contacts or block processing the next match.
+                if (!KeepBomKoFollowThrough(p)) StopBomAction();
                 BomMatchEnded(p);
                 break;
             // Unknown, purchase, turn and slot events are intentionally cosmetic/no-ops.
@@ -246,14 +254,15 @@ public partial class GameManager
     {
         string side = dying.Value<string>("side");
         if (_bom.Side(side) == null) return;
-        StopBomAction();
+        bool finishing = HasBomFinishingMotion();
+        if (!finishing) StopBomAction();
         _bom.Side(side).Condition = "DYING";
         _bom.Side(side).Rescues = dying.Value<int?>("rescuesLeft") ?? _bom.Side(side).Rescues;
         _bom.DyingDeadline = dying.Value<long?>("deadline") ?? 0;
-        CombatFor(BomSide(side))?.HoldServerDownPose();
+        if (!finishing) CombatFor(BomSide(side))?.HoldServerDownPose();
     }
 
-    private void BomMatchEnded(JObject p)
+    private void BomMatchEnded(JObject p, bool animate = true)
     {
         _matchEnded = true;
         _bom.CompleteMatch(p);
@@ -264,13 +273,14 @@ public partial class GameManager
             Duel?.Finish(winner == "A" ? 0 : 1);
         }
         bool ko = (p.Value<string>("reason") ?? p.Value<string>("endReason")) == "KO";
-        _bomHud?.SetNotice(ko && (winner == "A" || winner == "B") ? "FIGHTER " + winner + " WINS" : "BATTLE ENDED");
+        _bomHud?.PresentMatchResult(_bom.MatchId, p, animate);
         if (!ko || winner != "A" && winner != "B") return;
         string loser = winner == "A" ? "B" : "A";
         _bom.Side(loser).Condition = "KO";
+        if (_bomResultFinisher && _bomResultFinisher.Playing) return;
         CombatFor(BomSide(loser))?.HoldServerDownPose();
         CombatFor(BomSide(winner))?.PlayVictory();
-        UI?.knockout?.Present(ToUISide(BomSide(loser)), "Fighter " + loser);
+        if (!_bomHud && animate) UI?.knockout?.Present(ToUISide(BomSide(loser)), "Fighter " + loser);
     }
 
     private void SendBomSignal(string name, JObject action, int index = 0)
@@ -280,6 +290,7 @@ public partial class GameManager
 
     private void StopBomAction()
     {
+        ClearBomKoFollowThrough();
         _bom.EndDistributedAction(_bomAction?.Value<string>("actionId"));
         if (_bomWeaponVfx) _bomWeaponVfx.StopAction();
         if (_bomActionRoutine != null && this) StopCoroutine(_bomActionRoutine);

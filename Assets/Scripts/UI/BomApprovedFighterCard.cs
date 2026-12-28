@@ -12,11 +12,13 @@ public sealed class BomApprovedFighterCard : IDisposable
     private readonly bool right;
     private readonly RectTransform root;
     private readonly Image portrait;
-    private readonly BomApprovedResourceBar hp, shield, ultimate;
+    private readonly BomHealthBarView hp;
+    private readonly BomApprovedResourceBar shield, ultimate;
     private readonly Image ultimateTip;
     private readonly Text nameText, rescuesText;
     private float ultimateFraction;
     public Text Details { get; }
+    public BomHealthBarView HealthBar => hp;
 
     public BomApprovedFighterCard(BomArenaHud owner, GameManager manager, MemeBattleUI legacy,
         BomApprovedHudSkin approvedSkin, RectTransform design, bool alignRight)
@@ -42,7 +44,9 @@ public sealed class BomApprovedFighterCard : IDisposable
             titleRect.position, titleRect.size, new Vector2(0, 1));
         nameText = Label(title, "Fighter name", 36, skin.ItemFor("nameplate_" + side));
         nameText.alignment = right ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
-        hp = Bar("HP", "hp", "hp_fill_" + side, skin.hp, 36);
+        var healthRect = Local(skin.hp);
+        hp = BomHealthBarView.Create(hud, root, healthRect.position, healthRect.size,
+            right, skin.font, hud.CombatSettings);
         shield = Bar("Shield", "shield", "shield_fill_blue", skin.shield, 30);
         ultimate = Bar("Ultimate", "ult", "ult_fill_yellow", skin.ultimate, 30);
         ultimate.SetVisible(false);
@@ -106,10 +110,10 @@ public sealed class BomApprovedFighterCard : IDisposable
         return new BomApprovedResourceBar(hud, skin, background, name, prefix, fill, right, fontSize);
     }
 
-    public void Refresh(BomBattleState.Fighter fighter, long health, long block, long maximumHp, bool rage = false)
+    public void Refresh(BomBattleState.Fighter fighter, long health, long block, long maximumHp,
+        bool rage = false, bool quiet = false)
     {
-        hp.Set(Mathf.Clamp01((float)((double)health / Math.Max(1, maximumHp))),
-            maximumHp > 0 ? BomArenaHud.Hp(health) + " / " + BomArenaHud.Hp(maximumHp) : "--");
+        hp.SetHealth(health, maximumHp, quiet);
         shield.SetVisible(!rage);
         shield.Set(Mathf.Clamp01((float)((double)block / Math.Max(1, maximumHp))), "SHIELD " + BomArenaHud.Hp(block));
         ultimateFraction = Mathf.Clamp01((float)((double)fighter.Energy / Math.Max(1, fighter.Threshold)));
@@ -126,8 +130,9 @@ public sealed class BomApprovedFighterCard : IDisposable
         ultimateTip.enabled = rage ? fighter.UltimateReady : ultimateFraction >= 1;
     }
 
-    public void Animate(float time)
+    public void Animate(float time, float delta)
     {
+        hp.Advance(delta, time);
         if (ultimateTip && ultimateTip.enabled)
             ultimateTip.color = new Color(1, 1, 1, .8f + .2f * Mathf.Sin(time * 7));
     }

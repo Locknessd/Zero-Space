@@ -98,6 +98,7 @@ class UbuntuNativeChecks(unittest.TestCase):
                                      posix(root / "build")], env=environment, text=True, capture_output=True)
             return result, posix(cuda)
 
+    @unittest.skipUnless(sys.platform.startswith("linux"), "Requires native Linux/glibc; Git Bash is not glibc")
     def test_required_nvenc_preserves_real_cuda_and_uses_nvenc_only_cache(self):
         result, cuda = self.profile("NVENC", "1")
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -111,6 +112,7 @@ class UbuntuNativeChecks(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertNotIn("FINAL_CUDA", result.stdout)
 
+    @unittest.skipUnless(sys.platform.startswith("linux"), "Requires native Linux/glibc; Git Bash is not glibc")
     def test_software_cache_is_separate_and_shared_override_is_rejected(self):
         software, _ = self.profile("SOFTWARE")
         self.assertEqual(software.returncode, 0, software.stderr)

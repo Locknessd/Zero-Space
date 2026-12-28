@@ -35,6 +35,13 @@ class PackageTests(unittest.TestCase):
             with mock.patch.object(package,"inspect",return_value={"status":"NATIVE_ARTIFACT_ATTESTED"}) as inspect, \
                  mock.patch.object(package,"credentials",return_value=[]):
                 result = package.prepare(build,root/"release",settings,"v2026.12.04.3")
+                public = package.prepare(build, root/"source-repo-build", dict(settings,
+                    distributionVisibility="public", publicPublicationApproved=True,
+                    runtimeReadme="Docs/BOM_BUILD_LINUX_DEPLOY.md"), "v2026.12.28.1")
+                self.assertTrue(public["publishable"])
+                with zipfile.ZipFile(public["archive"]) as archive:
+                    self.assertEqual(archive.read("README-DEPLOY.md"),
+                                     (ROOT/"Docs/BOM_BUILD_LINUX_DEPLOY.md").read_bytes())
             self.assertEqual(result["runtimeVariant"],"AUTO")
             self.assertTrue(inspect.call_args.kwargs["automatic"])
             with zipfile.ZipFile(result["archive"]) as archive:

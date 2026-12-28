@@ -12,6 +12,7 @@ public sealed partial class LiveKitPublisher
     private RenderTexture _displayTexture;
     private RenderTexture _outputTexture;
     private Coroutine _captureRoutine;
+    private bool _captureFlip;
 
     private TrackPublishOptions CreatePublishOptions()
     {
@@ -41,6 +42,11 @@ public sealed partial class LiveKitPublisher
         Diagnostic("Video.Source", "renderTextureCreated=" + _outputTexture.IsCreated() +
             " format=" + _outputTexture.graphicsFormat);
         _videoSource = new LiveKitFrameSource(_outputTexture, readbackRingSize);
+        _captureFlip = LiveKitCaptureOrientation.ResolveFlip(flipVideoVertically);
+        Diagnostic("Capture.Orientation", "platform=" + Application.platform +
+            " graphics=" + SystemInfo.graphicsDeviceType + " uvStartsAtTop=" + SystemInfo.graphicsUVStartsAtTop +
+            " baselineFlip=" + flipVideoVertically + " effectiveCopyFlip=" + _captureFlip +
+            " readbackFlip=True rotation=0 source=" + (streamCamera.targetTexture ? "CameraTarget" : "GameView"));
         _captureSourceEpoch++;
         ResetPerformanceWindow();
         Diagnostic("Video.Conversion", "frameFormat=" + _videoSource.FrameFormat +
@@ -86,7 +92,7 @@ public sealed partial class LiveKitPublisher
                     ScreenCapture.CaptureScreenshotIntoRenderTexture(_displayTexture);
                     frame = _displayTexture;
                 }
-                CopyWithLetterbox(frame, _outputTexture, flipVideoVertically);
+                CopyWithLetterbox(frame, _outputTexture, _captureFlip);
                 double copyMs = (System.Diagnostics.Stopwatch.GetTimestamp() - copyStarted) *
                     1000.0 / System.Diagnostics.Stopwatch.Frequency;
                 _captureCopyMilliseconds += copyMs;
@@ -151,8 +157,8 @@ public sealed partial class LiveKitPublisher
             GL.Clear(false, true, Color.black);
             GL.LoadPixelMatrix(0, destination.width, destination.height, 0);
             var rect = new Rect((destination.width - width) / 2, (destination.height - height) / 2, width, height);
-            // TextureVideoSource performs another Y flip before readback. Compensate here so the
-            // outgoing image is upright for all subscribers, while preserving horizontal orientation.
+            // Apply the resolved backend compensation once here. The bounded ring retains the SDK's
+            // existing readback flip; neither native conversion nor per-layer scaling adds a correction.
             var sourceRect = flipVertically ? new Rect(0, 1, 1, -1) : new Rect(0, 0, 1, 1);
             Graphics.DrawTexture(rect, source, sourceRect, 0, 0, 0, 0);
         }

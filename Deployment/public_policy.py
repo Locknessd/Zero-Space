@@ -13,6 +13,7 @@ DEPLOY_MODULES = ["deploy_apt", "deploy_audio", "deploy_boot_resources", "deploy
 PERF_FILES = ["collect-vfx-performance.py", "summarize-vfx-performance.py", "fe-inbound-diagnostics.js",
               "capture-vm-metrics.sh", "inspect-renderer-gpu.sh"]
 PLUGIN_NAMES = {"liblivekit_ffi.so", "libAppUINativePlugin.so", "lib_burst_generated.so"}
+PLAYER_ROOT_FILES = {"BomRenderer.x86_64", "UnityPlayer.so", "libdecor-0.so.0", "libdecor-cairo.so"}
 REPOSITORY_FILES = ["bootstrap.sh", "README.md", "release-channel.json", "DEPLOY-GPU.md", "DEPLOY-CPU.md", "DEPLOY-AUTO.md"]
 PRIVATE_SUFFIXES = {".cs", ".cpp", ".h", ".rs", ".inc", ".ppk", ".pem", ".key", ".env",
                     ".debug", ".pdb", ".mdb", ".anim", ".prefab", ".unity", ".tar", ".gz",
@@ -34,7 +35,7 @@ def allowed(name):
         return False
     if name in ROOT_FILES + tool_paths() + ["README-DEPLOY.md", "build-manifest.json"]:
         return True
-    if name in {"BomRenderer.x86_64", "UnityPlayer.so"}:
+    if name in PLAYER_ROOT_FILES:
         return True
     if name.startswith("BomRenderer_Data/Plugins/"):
         return len(p.parts) == 3 and p.name in PLUGIN_NAMES
@@ -47,6 +48,7 @@ def description():
     return {"schema":1, "approval":"PROPOSED_OWNER_APPROVAL_REQUIRED", "publicRepositoryFiles":
             REPOSITORY_FILES, "runtimeRootFiles":ROOT_FILES,
             "publicDeploymentPython":tool_paths(), "compiledRuntimeRoots":["BomRenderer_Data", "MonoBleedingEdge"],
+            "compiledPlayerRootFiles":sorted(PLAYER_ROOT_FILES),
             "plugins":sorted(PLUGIN_NAMES), "privateSourceExcluded":True,
             "nativeSourceIncluded":False, "compiledRuntimeReverseEngineeringRisk":True,
             "compiledAndThirdPartyRedistributionApprovalRequired":True}

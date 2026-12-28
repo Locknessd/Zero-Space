@@ -34,6 +34,11 @@ Bảng slot/vũ khí phía dưới dùng chung cho **SLOTS** và **RAGE xả bì
 vẫn dùng pool tay không riêng. Tín hiệu `hit_frame`, `near_turn_end`, `animation_ended` giữ giao thức hiện có;
 đòn `finalOfTurn:true` gửi `near_turn_end` trước completion nếu cửa sổ một giây bị vượt qua.
 
+Pool đòn thường gồm `Light_1`, `Light_3`, `Light_JPBOM`, `Light_SIHO`, hai SlapFace và hai KickGroin.
+Mỗi đòn giữ một contact đã có trong timeline và recovery gốc; lựa chọn vẫn xét deadline và tránh lặp ngay.
+UI READY → FIGHT chỉ xuất hiện đầu một match mới, không trì hoãn animation/tín hiệu BE và không phát lại
+khi vào giữa trận, reconnect hoặc đổi vai primary/standby.
+
 ## Slot BE trong SLOTS (legacy)
 
 Payload trong tài liệu BE dùng `slot`, không dùng cùng thứ tự với pool ID ở bảng tiếp theo.

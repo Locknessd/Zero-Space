@@ -30,8 +30,8 @@ public sealed partial class LiveKitPublisher : MonoBehaviour
     [Range(1, 60)] [SerializeField] private int framesPerSecond = 60;
     [Min(100)] [SerializeField] private int bitrateKbps = 6500;
     [SerializeField] private PublisherCodec codec = PublisherCodec.H264;
-    [Tooltip("Compensates the installed TextureVideoSource Y flip for Game View capture. " +
-        "Toggle this if another graphics backend produces inverted video.")]
+    [Tooltip("Baseline Y compensation for the existing Linux/OpenGL capture. Windows Direct3D top-origin " +
+        "targets are normalized automatically. Toggle only to intentionally invert the source.")]
     [SerializeField] private bool flipVideoVertically = true;
 
     [Header("Lifecycle")]

@@ -33,7 +33,7 @@ def write(path, value):
 
 
 def command(args, cwd=ROOT, timeout=120):
-    result = subprocess.run([str(x) for x in args], cwd=cwd, text=True, stdout=subprocess.PIPE,
+    result = subprocess.run([str(x) for x in args], cwd=cwd, text=True, encoding="utf-8", stdout=subprocess.PIPE,
                             stderr=subprocess.PIPE, timeout=timeout)
     if result.returncode:
         # Do not echo remote arguments, tokens, private paths or GitHub response bodies on failure.

@@ -29,7 +29,9 @@ namespace FrankRetarget.Editor
                     foreach (string id in game.bomRageAttackActions)
                     {
                         var move = fighter.lightCombatMoves.Single(m => m.moveName == id);
-                        RequireValid(move, bank);
+                        if (move.actionDefinition) RequireValid(move, bank);
+                        else Require(move.IsValid && move.sourcePair.Valid && bank.FindMove(move) != null,
+                            id + " retains its existing native light timeline", ref checks);
                         var times = BattleHitDamageSequence.ContactTimes(bank.FindMove(move), BomAnimationTimeline.Duration(move));
                         Require(times.Length == 1 && GameManager.BomMoveMatchesWeapon(move, BomWeaponId.None),
                             id + " is an unarmed one-contact pair on " + fighter.name, ref checks);

@@ -19,6 +19,15 @@ Không dùng Dedicated Server, Windows service Session 0, `-nographics`, `-nosou
 
 ## Video và giới hạn native Windows
 
+Bản cập nhật HP/K.O. dùng HP từ BE, damage trail, phản hồi hit và số damage từ pool.
+K.O. chỉ chạy khi BE xác nhận knockout; snapshot không phát lại hiệu ứng cũ. Sau khi cập nhật,
+kiểm tra một trận thường, multi-hit, hồi máu và trận kết thúc K.O., rồi trận kế tiếp cùng audio.
+Kiểm tra Editor không thay cho nghiệm thu Player/FE và không bảo đảm 60 FPS bằng OpenH264.
+
+Windows Direct3D chuẩn hóa chiều ảnh ngay trên GPU trước AsyncGPUReadback, theo graphics API và UV origin.
+Không lật ảnh thêm ở FE/CSS. Nếu FE còn workaround lật riêng cho bản Windows cũ, hãy bỏ workaround đó.
+Log `step=Capture.Orientation` cho biết baseline/effective flip; đường capture Linux giữ nguyên.
+
 Render bằng Direct3D 11, sử dụng GPU mà Windows/Unity chọn; SystemInfo trong log là bằng chứng adapter thực.
 `runInBackground` được bật. Graphics device phải hỗ trợ AsyncGPUReadback.
 Native Windows FFI được build riêng từ pinned LiveKit commit `7f3ddc08bda60e318d4acdd1625b0723ac6c009f`.

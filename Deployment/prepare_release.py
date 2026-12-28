@@ -9,7 +9,7 @@ import sys
 import zipfile
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from release_common import ROOT, config, read, sha, version, write, outside_project
-from public_policy import ROOT_FILES, allowed, description, tool_paths
+from public_policy import ROOT_FILES, PLAYER_ROOT_FILES, allowed, description, tool_paths
 from native_release import inspect
 from security_audit import scan_file
 
@@ -59,8 +59,7 @@ def prepare(build, destination, settings, tag, private_env=None):
     selected = []
     for entry in old["files"]:
         name = entry["path"]
-        if not allowed(name) or not name.startswith(("BomRenderer_Data/", "MonoBleedingEdge/")) and name not in {
-                "BomRenderer.x86_64", "UnityPlayer.so"}:
+        if not allowed(name) or not name.startswith(("BomRenderer_Data/", "MonoBleedingEdge/")) and name not in PLAYER_ROOT_FILES:
             continue
         source = build / name
         target = runtime / name
@@ -85,7 +84,10 @@ def prepare(build, destination, settings, tag, private_env=None):
             lines = [line for line in target.read_text().splitlines() if not line.startswith(drop)]
             target.write_text("\n".join(lines)+"\nBOM_APT_LOCK_TIMEOUT_SECONDS=900\n")
         selected.append(name)
-    shutil.copyfile(ROOT / "Deployment/PRIVATE-README.md", runtime / "README-DEPLOY.md")
+    readme = settings.get("runtimeReadme", "Deployment/PRIVATE-README.md")
+    if readme not in {"Deployment/PRIVATE-README.md", "Docs/BOM_BUILD_LINUX_DEPLOY.md"}:
+        raise ValueError("Runtime README must be an approved repository document.")
+    shutil.copyfile(ROOT / readme, runtime / "README-DEPLOY.md")
     selected.append("README-DEPLOY.md")
     native = runtime / "BomRenderer_Data/Plugins/liblivekit_ffi.so"
     if settings.get("nativePlugin"):
@@ -103,7 +105,8 @@ def prepare(build, destination, settings, tag, private_env=None):
         scan_file(path, known)
         execute = name.endswith((".sh", ".so")) or name == "BomRenderer.x86_64"
         files.append({"path":name, "size":path.stat().st_size, "sha256":sha(path), "executable":execute})
-    approval = settings.get("distributionVisibility")=="private" and settings.get("privatePublicationApproved")
+    visibility = settings.get("distributionVisibility")
+    approval = visibility in {"private", "public"} and settings.get(visibility + "PublicationApproved")
     blockers = []
     if native_report["status"] != "NATIVE_ARTIFACT_ATTESTED":
         blockers.append("BLOCKED_NATIVE_DISTRIBUTION")

@@ -3,6 +3,16 @@
 This repository and its release assets must remain PRIVATE. It contains deployment entry files and compiled
 runtime releases; Unity/native implementation source and Unity Git history are not distributed here.
 
+## Choose the operating system
+
+| Environment | Download / deployment guide | Encoding |
+|---|---|---|
+| Linux x86_64 VPS | [Linux folder](https://github.com/s0nkate/bom-renderer-deploy/tree/main/Linux) | AUTO: NVIDIA NVENC or explicit CPU software mode |
+| Windows x86_64 desktop/VPS | [Windows folder](https://github.com/s0nkate/bom-renderer-deploy/tree/main/Windows) | Direct3D11 rendering, OpenH264 software encoding |
+
+The platform folders contain guides, checksums and manifests; the complete compiled ZIPs are private Release
+assets. Do not deploy the GitHub source-code ZIP. Use unique renderer IDs if both platforms run concurrently.
+
 Use the new [single AUTO package and deployment guide](DEPLOY-AUTO.md) for NVIDIA and CPU-only VPS hosts.
 Earlier explicit [GPU](DEPLOY-GPU.md) / [CPU](DEPLOY-CPU.md) candidates remain available for rollback.
 

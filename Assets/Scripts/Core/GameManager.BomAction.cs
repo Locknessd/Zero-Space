@@ -139,8 +139,15 @@ public partial class GameManager
             {
                 next++;
                 var hit = damagePlan.VisualHit(next);
+                long beforeHp = _bom.Display(target).hp;
                 _bom.PresentDistributedHit(actionId, next);
                 _bomHud?.Refresh();
+                long contactLoss = Math.Max(0, beforeHp - _bom.Display(target).hp);
+                PresentBomFinishingMotion(action, playback, move, beforeHp, _bom.Display(target).hp,
+                    next, contacts.Length);
+                bool strong = attacker.heavyCombatMoves != null && Array.IndexOf(attacker.heavyCombatMoves, move) >= 0 ||
+                    action["modifiers"]?.Value<bool?>("crit") == true;
+                _bomHud?.PresentContact(actionId, next, target, contactLoss, strong);
                 _bomEffects?.Contact(action, hit, skillPresentation);
                 if (skillPresentation) _bomWeaponVfx?.Contact(hit);
                 int serverHits = damagePlan.ServerHitsThroughVisual(next);

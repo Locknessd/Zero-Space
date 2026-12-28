@@ -15,6 +15,7 @@ public sealed class BomApprovedHudView : IDisposable
     public Text Notice { get; }
     public BomApprovedHudSkin Skin { get; }
     public Text Details(int side) => cards[side].Details;
+    public BomHealthBarView HealthBar(int side) => cards[side].HealthBar;
 
     public BomApprovedHudView(BomArenaHud owner, GameManager game, MemeBattleUI ui, BomApprovedHudSkin skin)
     {
@@ -45,19 +46,19 @@ public sealed class BomApprovedHudView : IDisposable
         Reflow();
     }
 
-    public void Refresh(BomBattleState state)
+    public void Refresh(BomBattleState state, bool quiet = false)
     {
         for (int i = 0; i < 2; i++)
         {
             string side = i == 0 ? "A" : "B";
             var display = state.Display(side);
-            cards[i].Refresh(state.Side(side), display.hp, display.block, state.MaxHp, state.IsRage);
+            cards[i].Refresh(state.Side(side), display.hp, display.block, state.MaxHp, state.IsRage, quiet);
         }
     }
 
-    public void Animate(float time)
+    public void Animate(float time, float delta = 0)
     {
-        foreach (var card in cards) card.Animate(time);
+        foreach (var card in cards) card.Animate(time, delta);
         if (noticeBackground) noticeBackground.enabled = !string.IsNullOrEmpty(Notice.text);
         if (noticeBackground && noticeBackground.enabled)
         {

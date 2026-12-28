@@ -80,7 +80,8 @@ public sealed class BomSkillEffects : MonoBehaviour
             Show(target, "MISS");
             return;
         }
-        Show(target, "-" + BomArenaHud.Hp(hit.Value<long?>("damage") ?? 0));
+        if (!hud || !hud.UsesCombatHealth)
+            Show(target, "-" + BomArenaHud.Hp(hit.Value<long?>("damage") ?? 0));
         if (!allowSkillEffects) return;
         if (action["modifiers"]?.Value<bool?>("crit") == true) Show(target, "CRITICAL_HIT");
         if (action["modifiers"]?.Value<long?>("armorBreakPpm") > 0) Show(target, "ARMOR_BREAK");

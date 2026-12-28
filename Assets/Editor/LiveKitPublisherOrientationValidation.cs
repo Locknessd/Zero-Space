@@ -11,7 +11,7 @@ using Object = UnityEngine.Object;
 
 /// <summary>Check the actual SDK readback bytes before encoding, without changing a game scene.</summary>
 [InitializeOnLoad]
-public static class LiveKitPublisherOrientationValidation
+public static partial class LiveKitPublisherOrientationValidation
 {
     private const string RequestPath = "Temp/LiveKitPublisherOrientation.request";
     private const string ReportPath = "Temp/LiveKitPublisherOrientation.txt";
@@ -37,15 +37,16 @@ public static class LiveKitPublisherOrientationValidation
         if (EditorApplication.isPlayingOrWillChangePlaymode) return;
         Report.Clear();
         Report.AppendLine("Graphics backend: " + SystemInfo.graphicsDeviceType);
+        Report.AppendLine("uvStartsAtTop=" + SystemInfo.graphicsUVStartsAtTop);
         var scene = EditorSceneManager.NewPreviewScene();
         var gameObject = new GameObject("LiveKit orientation validation");
         UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(gameObject, scene);
         var camera = gameObject.AddComponent<Camera>();
         var publisher = gameObject.AddComponent<LiveKitPublisher>();
         Set(publisher, "streamCamera", camera);
-        Set(publisher, "videoResolution", new Vector2Int(8, 8));
+        Set(publisher, "readbackRingSize", 2);
         var patternTexture = CreatePattern();
-        var pattern = new RenderTexture(8, 8, 0, RenderTextureFormat.ARGB32);
+        var pattern = new RenderTexture(patternTexture.width, patternTexture.height, 0, RenderTextureFormat.ARGB32);
         pattern.Create();
         // Exercise the same GPU source type as the Game View capture path.
         Graphics.Blit(patternTexture, pattern);
@@ -53,19 +54,34 @@ public static class LiveKitPublisherOrientationValidation
         try
         {
             using var room = new Room();
-            Call(publisher, "CreateVideo", room);
-            source = (RtcVideoSource)Get(publisher, "_videoSource");
-            source.Start();
-            var before = ReadFrame(publisher, source, pattern, false);
-            var corrected = ReadFrame(publisher, source, pattern, true);
-            if (!(Red(before[0]) && Green(before[1]) && Blue(before[2]) && Yellow(before[3])) &&
-                !(Blue(before[0]) && Yellow(before[1]) && Red(before[2]) && Green(before[3])))
-                throw new InvalidOperationException("The four-corner GPU pattern was not captured correctly.");
-            if (!Same(corrected[0], before[2]) || !Same(corrected[1], before[3]) ||
-                !Same(corrected[2], before[0]) || !Same(corrected[3], before[1]))
-                throw new InvalidOperationException("Compensation must swap top/bottom without changing left/right.");
-            Report.AppendLine("PASS: actual SDK readback bytes swap top/bottom and preserve left/right.");
-            Report.AppendLine("Not tested here: server encoding, browser playback or other graphics backends.");
+            CheckOrientationPolicy();
+            foreach (var size in new[] { new Vector2Int(1920, 1080), new Vector2Int(1280, 720),
+                new Vector2Int(854, 480) })
+            {
+                Set(publisher, "videoResolution", size);
+                Call(publisher, "CreateVideo", room);
+                source = (RtcVideoSource)Get(publisher, "_videoSource");
+                source.Start();
+                bool effective = (bool)Get(publisher, "_captureFlip");
+                if (size.x == 1920)
+                {
+                    var legacy = ReadFrame(publisher, source, pattern, true, false);
+                    if (Application.platform == RuntimePlatform.WindowsEditor &&
+                        SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Direct3D11 &&
+                        SystemInfo.graphicsUVStartsAtTop && (!Blue(legacy[0]) || !Red(legacy[2])))
+                        throw new InvalidOperationException("Could not reproduce the legacy D3D11 inversion.");
+                }
+                var corrected = ReadFrame(publisher, source, pattern, effective, true);
+                if (!Red(corrected[0]) || !Green(corrected[1]) || !Blue(corrected[2]) || !Yellow(corrected[3]))
+                    throw new InvalidOperationException("Corrected frame must be TOP red/green, BOTTOM blue/yellow.");
+                source.Stop();
+                UnityEngine.Rendering.AsyncGPUReadback.WaitAllRequests();
+                Call(publisher, "ReleaseSession");
+                source = null;
+            }
+            Report.AppendLine("PASS: real GPU ring readback and native RGBA->I420 preserve TOP/BOTTOM at all three sizes.");
+            Report.AppendLine("These are pre-encoder resolution probes, not negotiated outbound simulcast evidence.");
+            Report.AppendLine("PENDING: standalone Game View, server encoding/browser playback and Linux GPU runtime.");
         }
         catch (Exception exception)
         {
@@ -94,25 +110,8 @@ public static class LiveKitPublisherOrientationValidation
         }
     }
 
-    private static Texture2D CreatePattern()
-    {
-        var texture = new Texture2D(8, 8, TextureFormat.RGBA32, false);
-        texture.filterMode = FilterMode.Point;
-        for (int y = 0; y < 8; y++)
-        {
-            for (int x = 0; x < 8; x++)
-            {
-                Color color = y >= 4 ? (x < 4 ? Color.red : Color.green) :
-                    (x < 4 ? Color.blue : Color.yellow);
-                texture.SetPixel(x, y, color);
-            }
-        }
-        texture.Apply();
-        return texture;
-    }
-
     private static Color32[] ReadFrame(LiveKitPublisher publisher, RtcVideoSource source,
-        Texture pattern, bool flip)
+        Texture pattern, bool flip, bool validateNative)
     {
         var output = (RenderTexture)Get(publisher, "_outputTexture");
         typeof(LiveKitPublisher).GetMethod("CopyWithLetterbox", BindingFlags.Static | BindingFlags.NonPublic)
@@ -126,20 +125,26 @@ public static class LiveKitPublisherOrientationValidation
         if (ready == null) throw new InvalidOperationException("No completed GPU ring slot.");
         var pixels = (NativeArray<byte>)ready.GetType().GetField("Buffer").GetValue(ready);
         string format = typeof(RtcVideoSource).GetField("_bufferType", PrivateInstance).GetValue(source).ToString();
-        Color32 topLeft = Pixel(pixels, format, 1, 1);
-        Color32 topRight = Pixel(pixels, format, 6, 1);
-        Color32 bottomLeft = Pixel(pixels, format, 1, 6);
-        Color32 bottomRight = Pixel(pixels, format, 6, 6);
-        Report.AppendLine($"Flip={flip}, {format}: row0/left={topLeft}, row0/right={topRight}, " +
-            $"last/left={bottomLeft}, last/right={bottomRight}");
+        int width = source.GetWidth(), height = source.GetHeight();
+        Color32 topLeft = Pixel(pixels, format, width, width / 4, height / 4);
+        Color32 topRight = Pixel(pixels, format, width, width * 3 / 4, height / 4);
+        Color32 bottomLeft = Pixel(pixels, format, width, width / 4, height * 3 / 4);
+        Color32 bottomRight = Pixel(pixels, format, width, width * 3 / 4, height * 3 / 4);
+        Report.AppendLine($"{width}x{height} copyFlip={flip}, {format}: TOP={topLeft}/{topRight}; " +
+            $"BOTTOM={bottomLeft}/{bottomRight}");
+        if (validateNative)
+        {
+            CheckNativeI420(pixels, width, height);
+            SaveCapturedPattern(pixels, width, height);
+        }
         source.GetType().GetMethod("SubmitReady").Invoke(source, new object[] { 10000d });
         return new[] { topLeft, topRight, bottomLeft, bottomRight };
     }
 
-    private static Color32 Pixel(NativeArray<byte> data, string format, int x, int y)
+    private static Color32 Pixel(NativeArray<byte> data, string format, int width, int x, int y)
     {
         int stride = format == "Rgb24" ? 3 : 4;
-        int offset = (y * 8 + x) * stride;
+        int offset = (y * width + x) * stride;
         if (format == "Bgra") return new Color32(data[offset + 2], data[offset + 1], data[offset], 255);
         if (format == "Argb") return new Color32(data[offset + 1], data[offset + 2], data[offset + 3], 255);
         return new Color32(data[offset], data[offset + 1], data[offset + 2], 255);
@@ -149,8 +154,6 @@ public static class LiveKitPublisherOrientationValidation
     private static bool Green(Color32 value) => value.g > 200 && value.r < 40 && value.b < 40;
     private static bool Blue(Color32 value) => value.b > 200 && value.r < 40 && value.g < 40;
     private static bool Yellow(Color32 value) => value.r > 200 && value.g > 200 && value.b < 40;
-    private static bool Same(Color32 left, Color32 right) =>
-        Math.Abs(left.r - right.r) < 16 && Math.Abs(left.g - right.g) < 16 && Math.Abs(left.b - right.b) < 16;
 
     private static void DestroySdkTexture(RtcVideoSource source, Type owner, string name)
     {

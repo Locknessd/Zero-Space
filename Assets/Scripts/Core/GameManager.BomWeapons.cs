@@ -9,6 +9,7 @@ public partial class GameManager
     public BomWeaponPool[] bomWeaponPools = BomWeaponProtocol.Defaults();
     [Header("RAGE ordinary attacks (paired, unarmed, one contact)")]
     public string[] bomRageAttackActions = {
+        "Light_1", "Light_3", "Light_JPBOM", "Light_SIHO",
         "SlapFace_Sequence1", "SlapFace_Sequence2", "KickGroin_Sequence1", "KickGroin_Sequence2"
     };
     [Tooltip("Use the BE slot table when slot is present; otherwise accept an explicit weaponId.")]
